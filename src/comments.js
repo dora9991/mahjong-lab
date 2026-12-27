@@ -5,6 +5,7 @@ import { nearestStyle } from "./styles.js";
 
 const p1 = (v) => (v * 100).toFixed(1) + "%";
 const yen = (v) => (v >= 0 ? "+" : "−") + Math.abs(Math.round(v / 10) * 10).toLocaleString("ja-JP") + "点";
+const HOUOU_DEAL = 0.124;
 const RATE_NAMES = { win: "和了率", deal: "放銃率", riichi: "立直率", call: "副露率" };
 
 export function overallComment(b, st, games, target) {
@@ -36,7 +37,8 @@ export function compareComment(b, target, label) {
   const diffs = Object.entries(RATE_NAMES).filter(([k]) => b[k] !== null)
     .map(([k, name]) => ({ name, v: b[k], ref: target[k], gap: (b[k] - target[k]) / target[k] }))
     .filter((d) => Math.abs(d.gap) >= 0.2).sort((a, c) => Math.abs(c.gap) - Math.abs(a.gap)).slice(0, 2);
-  const near = `いまの数字は${nearestStyle(b)}にいちばん近いです。`;
+  const side = b.deal > HOUOU_DEAL + 0.02 ? "攻め寄り" : b.deal < HOUOU_DEAL - 0.02 ? "守り寄り" : "攻守は中間";
+  const near = `いまの数字は${nearestStyle(b)}にいちばん近く、放銃率で見ると${side}です。`;
   const tail = b.n < 200 ? `（${b.n}局では偶然の幅が大きいので、200局を超えてから判断してください）` : "";
   if (!diffs.length) return `${near}${label}の目安と大きく離れた数字はありません。${tail}`;
   return `${near}${label}の目安と比べると、` + diffs.map((d) => `${d.name}は${d.gap > 0 ? "高め" : "低め"}（${p1(d.v)}と${p1(d.ref)}）`).join("、") + `です。型に合わせること自体が目的ではないので、理由を説明できるかを確かめてください。${tail}`;

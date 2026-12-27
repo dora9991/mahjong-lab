@@ -9,7 +9,7 @@ import { DEFAULT_RATES, CLASS_LABEL, sujiTrap } from "./danger.js";
 import { goalList } from "./goals.js";
 import { roundName, overtakeConditions, policy, isAllLast } from "./situation.js";
 import { SAMPLE_GAMES } from "./sample-data.js";
-import { STYLES, DEFAULT_WEIGHTS, styleShares, styleLabel, blendStyle, styleScore } from "./styles.js";
+import { STYLES, DEFAULT_WEIGHTS, styleShares, styleLabel, leanLabel, blendStyle, styleScore } from "./styles.js";
 import { overallComment, agreementComment, compareComment, callComment, dayComment, conditionComment, sectionComment, placeComment, yakuComment, haipaiComment, flagsComment, pickComment } from "./comments.js";
 import { TIPS, NOTE_TAGS } from "./tips.js";
 import { problemsFrom, scoreDiscards, gradeOf, featuresOf, matchTips, noteTagsOf, actualWaits, practiceSummary } from "./practice.js";
@@ -197,7 +197,8 @@ function renderList() {
 function styleControl() {
   const shares = styleShares(state.weights);
   return `<div class="chips">${Object.keys(STYLES).map((n) => `<button data-preset="${n}" class="${shares.find((x) => x.name === n).share === 1 ? "on" : ""}">${n}</button>`).join("")}</div>
-    <div class="weights">${shares.map((x) => `<label><span>${x.name}</span><input type="range" min="0" max="10" step="1" value="${state.weights[x.name] || 0}" data-weight="${x.name}"><em class="num">${Math.round(x.share * 100)}%</em></label>`).join("")}</div>`;
+    <div class="weights">${shares.map((x) => `<label><span>${x.name}</span><input type="range" min="0" max="10" step="1" value="${state.weights[x.name] || 0}" data-weight="${x.name}"><em class="num">${Math.round(x.share * 100)}%</em></label>`).join("")}</div>
+    <div class="weights lean"><label><span>守り⇔攻め</span><input type="range" min="-5" max="5" step="1" value="${state.weights.lean || 0}" data-weight="lean" aria-label="守り寄りか攻め寄りか"><em class="num">${leanLabel(state.weights).replace("攻守は", "").replace("寄り", "")}</em></label></div>`;
 }
 async function setWeights(weights) {
   state.weights = weights;
@@ -503,6 +504,7 @@ function answerHtml(q, ctx, p, game) {
 
 function renderPractice() {
   const box = $("practice");
+  state.styleOpen = $("styleBox")?.open ?? state.styleOpen;
   if (!drillList().length) { box.innerHTML = "<p>牌譜を読み込むと、その場面が問題になります。「読み込み」の「サンプルで試す」でも試せます。</p>"; return; }
   const history = pref.get("practice") || {};
   if (!state.drill.current || !state.logs.has(state.drill.current.logId) || !drillList().some((q) => q.id === state.drill.current.id)) nextProblem();
@@ -574,7 +576,7 @@ document.addEventListener("click", async (e) => {
   const d = el.dataset;
   if (d.tab) { tab(d.tab); if (d.tab === "practice") renderPractice(); }
   else if (d.pick !== undefined) answer(Number(d.pick));
-  else if (d.preset) await setWeights(Object.fromEntries(Object.keys(STYLES).map((n) => [n, n === d.preset ? 10 : 0])));
+  else if (d.preset) await setWeights({ ...Object.fromEntries(Object.keys(STYLES).map((n) => [n, n === d.preset ? 10 : 0])), lean: state.weights.lean || 0 });
   else if (d.mode) { Object.assign(state.drill, { mode: d.mode, current: null }); renderPractice(); }
   else if (d.drill === "next") { nextProblem(); renderPractice(); window.scrollTo(0, 0); }
   else if (d.drill === "note") {
@@ -635,7 +637,6 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") { state.view.point--; renderReview(); }
   if (e.key === "ArrowRight") { state.view.point++; renderReview(); }
 });
-document.addEventListener("toggle", (e) => { if (e.target.id === "styleBox") state.styleOpen = e.target.open; }, true);
 document.addEventListener("dragover", (e) => e.preventDefault());
 document.addEventListener("drop", (e) => { e.preventDefault(); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
 

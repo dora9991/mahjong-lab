@@ -71,7 +71,7 @@ details.card summary{cursor:pointer;font-weight:700}
 .comment{margin:10px 0 0;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
 .comment b{font-size:12px;color:var(--accent);margin-right:6px}
 #practice>.comment,#review .comment{margin:0 0 12px}
-.weights{display:grid;gap:4px;margin-bottom:10px;max-width:420px}.weights label{display:grid;grid-template-columns:6em 1fr 3.5em;gap:8px;align-items:center;font-size:13px}.weights input{padding:0;border:0;background:none;min-width:0}.weights em{font-style:normal}
+.weights{display:grid;gap:4px;margin-bottom:10px;max-width:420px}.weights label{display:grid;grid-template-columns:6em 1fr 3.5em;gap:8px;align-items:center;font-size:13px}.weights input{padding:0;border:0;background:none;min-width:0}.weights em{font-style:normal;white-space:nowrap}.weights.lean{border-top:1px solid var(--line);padding-top:6px}
 footer{max-width:1100px;margin:24px auto;padding:0 16px;font-size:12px;color:var(--muted)}
 </style>
 </head>
@@ -1823,6 +1823,13 @@ const STYLES = {
 };
 const DEFAULT_WEIGHTS = { バランス型: 10, 面前型: 0, 鳴き型: 0, 打点型: 0 };
 
+/** 守り（-1）〜攻め（+1）。weights.lean は -5〜5 */
+const leanOf = (weights) => Math.max(-5, Math.min(5, weights?.lean || 0)) / 5;
+const leanLabel = (weights) => {
+  const n = Math.round(leanOf(weights) * 5);
+  return n ? `${n > 0 ? "攻め" : "守り"}寄り${Math.abs(n)}` : "攻守は中間";
+};
+
 /** 型ごとの割合（合計1）。すべて0ならバランス型 */
 function styleShares(weights) {
   const names = Object.keys(STYLES);
@@ -1832,7 +1839,8 @@ function styleShares(weights) {
 
 function styleLabel(weights) {
   const used = styleShares(weights).filter((x) => x.share > 0);
-  return used.length === 1 ? used[0].name : used.map((x) => `${x.name}${Math.round(x.share * 100)}%`).join("・");
+  const types = used.length === 1 ? used[0].name : used.map((x) => `${x.name}${Math.round(x.share * 100)}%`).join("・");
+  return leanOf(weights) ? `${types}・${leanLabel(weights)}` : types;
 }
 
 function blendStyle(weights) {
@@ -1842,6 +1850,15 @@ function blendStyle(weights) {
       for (const [k, v] of Object.entries(STYLES[name][part])) out[part][k] = (out[part][k] || 0) + v * share;
     }
   }
+  // 攻めに寄せると和了・立直・放銃が増え、守りの配分が下がる。守りに寄せると逆（配分はこのアプリで決めた目安）
+  const a = leanOf(weights);
+  out.target.win += 0.012 * a;
+  out.target.deal += 0.018 * a;
+  out.target.riichi += 0.02 * a;
+  out.mix.guard += a < 0 ? 40 * -a : -0.8 * out.mix.guard * a;
+  out.mix.speed *= 1 + 0.3 * a;
+  out.mix.value *= 1 + 0.3 * a;
+  out.mix.total *= 1 - 0.3 * Math.max(0, -a);
   return out;
 }
 
@@ -1869,6 +1886,7 @@ function nearestStyle(b) {
 
 const p1 = (v) => (v * 100).toFixed(1) + "%";
 const yen = (v) => (v >= 0 ? "+" : "−") + Math.abs(Math.round(v / 10) * 10).toLocaleString("ja-JP") + "点";
+const HOUOU_DEAL = 0.124;
 const RATE_NAMES = { win: "和了率", deal: "放銃率", riichi: "立直率", call: "副露率" };
 
 function overallComment(b, st, games, target) {
@@ -1900,7 +1918,8 @@ function compareComment(b, target, label) {
   const diffs = Object.entries(RATE_NAMES).filter(([k]) => b[k] !== null)
     .map(([k, name]) => ({ name, v: b[k], ref: target[k], gap: (b[k] - target[k]) / target[k] }))
     .filter((d) => Math.abs(d.gap) >= 0.2).sort((a, c) => Math.abs(c.gap) - Math.abs(a.gap)).slice(0, 2);
-  const near = `いまの数字は${nearestStyle(b)}にいちばん近いです。`;
+  const side = b.deal > HOUOU_DEAL + 0.02 ? "攻め寄り" : b.deal < HOUOU_DEAL - 0.02 ? "守り寄り" : "攻守は中間";
+  const near = `いまの数字は${nearestStyle(b)}にいちばん近く、放銃率で見ると${side}です。`;
   const tail = b.n < 200 ? `（${b.n}局では偶然の幅が大きいので、200局を超えてから判断してください）` : "";
   if (!diffs.length) return `${near}${label}の目安と大きく離れた数字はありません。${tail}`;
   return `${near}${label}の目安と比べると、` + diffs.map((d) => `${d.name}は${d.gap > 0 ? "高め" : "低め"}（${p1(d.v)}と${p1(d.ref)}）`).join("、") + `です。型に合わせること自体が目的ではないので、理由を説明できるかを確かめてください。${tail}`;
@@ -2405,7 +2424,8 @@ function renderList() {
 function styleControl() {
   const shares = styleShares(state.weights);
   return `<div class="chips">${Object.keys(STYLES).map((n) => `<button data-preset="${n}" class="${shares.find((x) => x.name === n).share === 1 ? "on" : ""}">${n}</button>`).join("")}</div>
-    <div class="weights">${shares.map((x) => `<label><span>${x.name}</span><input type="range" min="0" max="10" step="1" value="${state.weights[x.name] || 0}" data-weight="${x.name}"><em class="num">${Math.round(x.share * 100)}%</em></label>`).join("")}</div>`;
+    <div class="weights">${shares.map((x) => `<label><span>${x.name}</span><input type="range" min="0" max="10" step="1" value="${state.weights[x.name] || 0}" data-weight="${x.name}"><em class="num">${Math.round(x.share * 100)}%</em></label>`).join("")}</div>
+    <div class="weights lean"><label><span>守り⇔攻め</span><input type="range" min="-5" max="5" step="1" value="${state.weights.lean || 0}" data-weight="lean" aria-label="守り寄りか攻め寄りか"><em class="num">${leanLabel(state.weights).replace("攻守は", "").replace("寄り", "")}</em></label></div>`;
 }
 async function setWeights(weights) {
   state.weights = weights;
@@ -2711,6 +2731,7 @@ function answerHtml(q, ctx, p, game) {
 
 function renderPractice() {
   const box = $("practice");
+  state.styleOpen = $("styleBox")?.open ?? state.styleOpen;
   if (!drillList().length) { box.innerHTML = "<p>牌譜を読み込むと、その場面が問題になります。「読み込み」の「サンプルで試す」でも試せます。</p>"; return; }
   const history = pref.get("practice") || {};
   if (!state.drill.current || !state.logs.has(state.drill.current.logId) || !drillList().some((q) => q.id === state.drill.current.id)) nextProblem();
@@ -2782,7 +2803,7 @@ document.addEventListener("click", async (e) => {
   const d = el.dataset;
   if (d.tab) { tab(d.tab); if (d.tab === "practice") renderPractice(); }
   else if (d.pick !== undefined) answer(Number(d.pick));
-  else if (d.preset) await setWeights(Object.fromEntries(Object.keys(STYLES).map((n) => [n, n === d.preset ? 10 : 0])));
+  else if (d.preset) await setWeights({ ...Object.fromEntries(Object.keys(STYLES).map((n) => [n, n === d.preset ? 10 : 0])), lean: state.weights.lean || 0 });
   else if (d.mode) { Object.assign(state.drill, { mode: d.mode, current: null }); renderPractice(); }
   else if (d.drill === "next") { nextProblem(); renderPractice(); window.scrollTo(0, 0); }
   else if (d.drill === "note") {
@@ -2843,7 +2864,6 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") { state.view.point--; renderReview(); }
   if (e.key === "ArrowRight") { state.view.point++; renderReview(); }
 });
-document.addEventListener("toggle", (e) => { if (e.target.id === "styleBox") state.styleOpen = e.target.open; }, true);
 document.addEventListener("dragover", (e) => e.preventDefault());
 document.addEventListener("drop", (e) => { e.preventDefault(); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
 

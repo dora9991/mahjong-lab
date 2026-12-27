@@ -230,3 +230,12 @@ test("型の比重：混ぜると中間になり、配分で点が変わる", ()
   assert.ok(styleScore(fast, STYLES.鳴き型.mix) > styleScore(fast, STYLES.打点型.mix));
   assert.equal(nearestStyle({ win: 0.23, deal: 0.13, riichi: 0.15, call: 0.45, winPoints: 5000 }), "鳴き型");
 });
+
+test("攻守の比重：攻めに寄せると目安の放銃率が上がり、危険で速い打牌の点が上がる", () => {
+  const attack = blendStyle({ バランス型: 10, lean: 5 }), defend = blendStyle({ バランス型: 10, lean: -5 });
+  assert.ok(attack.target.deal > defend.target.deal && attack.target.riichi > defend.target.riichi);
+  const risky = { speed: 100, value: 80, guard: 20, total: 70 }, safe = { speed: 20, value: 30, guard: 100, total: 70 };
+  assert.ok(styleScore(risky, attack.mix) > styleScore(safe, attack.mix));
+  assert.ok(styleScore(risky, defend.mix) < styleScore(safe, defend.mix));
+  assert.equal(styleLabel({ 面前型: 1, lean: -3 }), "面前型・守り寄り3");
+});

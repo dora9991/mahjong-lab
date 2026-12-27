@@ -8,6 +8,13 @@ export const STYLES = {
 };
 export const DEFAULT_WEIGHTS = { バランス型: 10, 面前型: 0, 鳴き型: 0, 打点型: 0 };
 
+/** 守り（-1）〜攻め（+1）。weights.lean は -5〜5 */
+export const leanOf = (weights) => Math.max(-5, Math.min(5, weights?.lean || 0)) / 5;
+export const leanLabel = (weights) => {
+  const n = Math.round(leanOf(weights) * 5);
+  return n ? `${n > 0 ? "攻め" : "守り"}寄り${Math.abs(n)}` : "攻守は中間";
+};
+
 /** 型ごとの割合（合計1）。すべて0ならバランス型 */
 export function styleShares(weights) {
   const names = Object.keys(STYLES);
@@ -17,7 +24,8 @@ export function styleShares(weights) {
 
 export function styleLabel(weights) {
   const used = styleShares(weights).filter((x) => x.share > 0);
-  return used.length === 1 ? used[0].name : used.map((x) => `${x.name}${Math.round(x.share * 100)}%`).join("・");
+  const types = used.length === 1 ? used[0].name : used.map((x) => `${x.name}${Math.round(x.share * 100)}%`).join("・");
+  return leanOf(weights) ? `${types}・${leanLabel(weights)}` : types;
 }
 
 export function blendStyle(weights) {
@@ -27,6 +35,15 @@ export function blendStyle(weights) {
       for (const [k, v] of Object.entries(STYLES[name][part])) out[part][k] = (out[part][k] || 0) + v * share;
     }
   }
+  // 攻めに寄せると和了・立直・放銃が増え、守りの配分が下がる。守りに寄せると逆（配分はこのアプリで決めた目安）
+  const a = leanOf(weights);
+  out.target.win += 0.012 * a;
+  out.target.deal += 0.018 * a;
+  out.target.riichi += 0.02 * a;
+  out.mix.guard += a < 0 ? 40 * -a : -0.8 * out.mix.guard * a;
+  out.mix.speed *= 1 + 0.3 * a;
+  out.mix.value *= 1 + 0.3 * a;
+  out.mix.total *= 1 - 0.3 * Math.max(0, -a);
   return out;
 }
 
