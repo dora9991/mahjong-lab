@@ -14,6 +14,7 @@ import { problemsFrom, scoreDiscards, featuresOf, matchTips } from "../src/pract
 import { TIPS } from "../src/tips.js";
 import { pickComment, overallComment, compareComment, callComment, sectionComment, conditionComment, haipaiComment, placeComment, dayComment } from "../src/comments.js";
 import { gameSummary, mergeStats, detail } from "../src/stats.js";
+import { STYLES, blendStyle, styleScore, nearestStyle, styleLabel } from "../src/styles.js";
 
 const counts = (s) => {
   const c = new Array(34).fill(0);
@@ -209,13 +210,23 @@ test("コメント：どの分析にも文が出て、数が少ないときは�
   const game = parseMjlog(makeGame(3, false), sampleId(1));
   const r = analyzeGame(game, 0);
   const b = basic(r.records);
-  const texts = [overallComment(b, mergeStats([r.stat]), 1), compareComment(b), callComment(r.records), conditionComment(r.records), dayComment([r]),
+  const texts = [overallComment(b, mergeStats([r.stat]), 1, STYLES.鳴き型.target), compareComment(b, STYLES.面前型.target, "面前型"), callComment(r.records), conditionComment(r.records), dayComment([r]),
     placeComment(gameSummary([r.game])), haipaiComment(detail(r.records).haipai), ...["和了", "立直", "副露", "守備", "流局"].map((n) => sectionComment(n, r.records))];
   for (const t of texts) assert.ok(t.length > 5 && !/NaN|undefined|null/.test(t), t);
-  assert.match(overallComment(b, r.stat, 1), /参考/);
+  assert.match(overallComment(b, r.stat, 1, STYLES.バランス型.target), /参考/);
   const { ctx } = dealerRiichi();
   const res = evaluateDiscards(ctx);
   const scores = scoreDiscards(res, true);
   for (const t of scores.keys()) assert.ok(!/NaN|undefined/.test(pickComment(res, scores, t, true)));
   assert.match(pickComment(res, scores, res.best.t, true), /推奨と同じ/);
+});
+
+test("型の比重：混ぜると中間になり、配分で点が変わる", () => {
+  const half = blendStyle({ 面前型: 5, 鳴き型: 5 });
+  assert.ok(Math.abs(half.target.call - (STYLES.面前型.target.call + STYLES.鳴き型.target.call) / 2) < 1e-9);
+  assert.equal(blendStyle({}).target.call, STYLES.バランス型.target.call);
+  assert.equal(styleLabel({ 面前型: 3, 打点型: 1 }), "面前型75%・打点型25%");
+  const fast = { speed: 100, value: 20, guard: null, total: 60 };
+  assert.ok(styleScore(fast, STYLES.鳴き型.mix) > styleScore(fast, STYLES.打点型.mix));
+  assert.equal(nearestStyle({ win: 0.23, deal: 0.13, riichi: 0.15, call: 0.45, winPoints: 5000 }), "鳴き型");
 });

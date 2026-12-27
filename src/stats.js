@@ -147,7 +147,7 @@ export function mergeEmpirical(list) {
 }
 
 // 目安の範囲は一般によく言われる値（段位戦の中上級者あたりを想定）。厳密な基準ではない
-export function insights(b, st, n) {
+export function insights(b, st, n, target = { win: 0.225, deal: 0.12, riichi: 0.195, call: 0.33 }) {
   const out = [];
   if (n < 200) out.push({ tone: "note", text: `局数が${n}局なので、率の数字はまだ大きくぶれます。傾向は500局あたりから見えてきます。` });
   const check = (label, v, lo, hi, low, high) => {
@@ -157,10 +157,11 @@ export function insights(b, st, n) {
     else if (v > hi) out.push({ tone: "watch", text: `${s}：${high}` });
     else out.push({ tone: "good", text: `${s}：目安の範囲内です。` });
   };
-  check("和了率", b.win, 0.2, 0.25, "速度が足りない局面がないか、鳴きと牌効率を見直すと効きそうです。", "よく和了れています。打点が落ちていないかも見てください。");
-  check("放銃率", b.deal, 0.1, 0.14, "守りは堅いです。降りすぎで和了を逃していないかも確認を。", "押し引きの「降り推奨で押した場面」を先に見るのがおすすめです。");
-  check("立直率", b.riichi, 0.17, 0.22, "聴牌判断の一覧で、立直を逃した場面を確認してください。", "愚形・追っかけ立直の内容を確認してください。");
-  check("副露率", b.call, 0.28, 0.38, "役牌やタンヤオの仕掛けを見送っていないか確認してください。", "鳴いた後の打点と守備力が下がっていないか確認してください。");
+  const around = (v, w) => [v - w, v + w];
+  check("和了率", b.win, ...around(target.win, 0.025), "速度が足りない局面がないか、鳴きと牌効率を見直すと効きそうです。", "よく和了れています。打点が落ちていないかも見てください。");
+  check("放銃率", b.deal, ...around(target.deal, 0.02), "守りは堅いです。降りすぎで和了を逃していないかも確認を。", "押し引きの「降り推奨で押した場面」を先に見るのがおすすめです。");
+  check("立直率", b.riichi, ...around(target.riichi, 0.025), "聴牌判断の一覧で、立直を逃した場面を確認してください。", "愚形・追っかけ立直の内容を確認してください。");
+  check("副露率", b.call, ...around(target.call, 0.05), "役牌やタンヤオの仕掛けを見送っていないか確認してください。", "鳴いた後の打点と守備力が下がっていないか確認してください。");
   if (st.pushSpots > 10 && st.over / st.pushSpots > 0.15) out.push({ tone: "watch", text: `押し引きの判定できた場面の${((st.over / st.pushSpots) * 100).toFixed(0)}%で、降り推奨のところを押しています。` });
   if (st.effChecked > 50) {
     const m = st.effMatch / st.effChecked;

@@ -1,22 +1,22 @@
 // 分析ごとのひとことコメント。数字から決まった規則で作る。回数が少ないときは言い切らない
 import { basic, callQuality, byDayOrder, rate } from "./stats.js";
 import { tileName } from "./tiles.js";
+import { nearestStyle } from "./styles.js";
 
 const p1 = (v) => (v * 100).toFixed(1) + "%";
 const yen = (v) => (v >= 0 ? "+" : "−") + Math.abs(Math.round(v / 10) * 10).toLocaleString("ja-JP") + "点";
-// 公開されている鳳凰卓（2023年）の値
-const HOUOU = { win: ["和了率", 0.211], deal: ["放銃率", 0.124], riichi: ["立直率", 0.184], call: ["副露率", 0.326] };
+const RATE_NAMES = { win: "和了率", deal: "放銃率", riichi: "立直率", call: "副露率" };
 
-export function overallComment(b, st, games) {
+export function overallComment(b, st, games, target) {
   if (!b.n) return "";
   const good = [], focus = [];
   if (b.win >= 0.2) good.push(`和了率${p1(b.win)}はしっかり取れています`);
   if (b.deal <= 0.13) good.push(`放銃率${p1(b.deal)}は抑えられています`);
   const eff = st.effChecked ? st.effMatch / st.effChecked : null;
   if (eff !== null && eff >= 0.8) good.push("牌効率はよく合っています");
-  if (b.deal > 0.14) focus.push("立直を受けたときの押し引き");
-  if (b.call > 0.42) focus.push("鳴く場面の選び方（遠くて安い鳴きを減らす）");
-  if (b.riichi < 0.14 && b.call <= 0.42) focus.push("聴牌したときの立直判断");
+  if (b.deal > target.deal + 0.02) focus.push("立直を受けたときの押し引き");
+  if (b.call > target.call + 0.09) focus.push("鳴く場面の選び方（遠くて安い鳴きを減らす）");
+  if (b.riichi < target.riichi - 0.04 && b.call <= target.call + 0.09) focus.push("聴牌したときの立直判断");
   if (eff !== null && eff < 0.7) focus.push("受け入れを広く取る打牌");
   const lead = games < 10 ? `まだ${games}戦なので傾向は参考程度ですが、` : "";
   return `${lead}${good.length ? good.slice(0, 2).join("。") : "いまは数字を集めている段階です"}。${focus.length ? `次に見直すなら「${focus[0]}」が効きそうです。` : "大きく崩れているところは見当たりません。"}`;
@@ -31,14 +31,15 @@ export function agreementComment(st) {
   return `いちばん差があるのは${low.name}（${p1(low.v)}・${low.n}場面）です。「気になる局面」で${low.name}を3件だけ見直すのがおすすめです。`;
 }
 
-export function compareComment(b) {
+export function compareComment(b, target, label) {
   if (!b.n) return "";
-  const diffs = Object.entries(HOUOU).filter(([k]) => b[k] !== null)
-    .map(([k, [name, ref]]) => ({ name, v: b[k], ref, gap: (b[k] - ref) / ref }))
+  const diffs = Object.entries(RATE_NAMES).filter(([k]) => b[k] !== null)
+    .map(([k, name]) => ({ name, v: b[k], ref: target[k], gap: (b[k] - target[k]) / target[k] }))
     .filter((d) => Math.abs(d.gap) >= 0.2).sort((a, c) => Math.abs(c.gap) - Math.abs(a.gap)).slice(0, 2);
+  const near = `いまの数字は${nearestStyle(b)}にいちばん近いです。`;
   const tail = b.n < 200 ? `（${b.n}局では偶然の幅が大きいので、200局を超えてから判断してください）` : "";
-  if (!diffs.length) return "鳳凰卓の平均と大きく離れた数字はありません。" + tail;
-  return diffs.map((d) => `${d.name}は鳳凰卓より${d.gap > 0 ? "高め" : "低め"}（${p1(d.v)}と${p1(d.ref)}）`).join("、") + "です。強い人の数字に合わせること自体が目的ではないので、理由を説明できるかを確かめてください。" + tail;
+  if (!diffs.length) return `${near}${label}の目安と大きく離れた数字はありません。${tail}`;
+  return `${near}${label}の目安と比べると、` + diffs.map((d) => `${d.name}は${d.gap > 0 ? "高め" : "低め"}（${p1(d.v)}と${p1(d.ref)}）`).join("、") + `です。型に合わせること自体が目的ではないので、理由を説明できるかを確かめてください。${tail}`;
 }
 
 export function callComment(recs) {
