@@ -14,6 +14,7 @@ import { problemsFrom, scoreDiscards, featuresOf, matchTips } from "../src/pract
 import { TIPS } from "../src/tips.js";
 import { pickComment, overallComment, compareComment, callComment, sectionComment, conditionComment, haipaiComment, placeComment, dayComment } from "../src/comments.js";
 import { gameSummary, mergeStats, detail } from "../src/stats.js";
+import { levelRows, danRows, levelComment } from "../src/levels.js";
 import { STYLES, blendStyle, styleScore, nearestStyle, styleLabel } from "../src/styles.js";
 
 const counts = (s) => {
@@ -238,4 +239,22 @@ test("攻守の比重：攻めに寄せると目安の放銃率が上がり、�
   assert.ok(styleScore(risky, attack.mix) > styleScore(safe, attack.mix));
   assert.ok(styleScore(risky, defend.mix) < styleScore(safe, defend.mix));
   assert.equal(styleLabel({ 面前型: 1, lean: -3 }), "面前型・守り寄り3");
+});
+
+test("卓の分類：GOのtypeから般・上級・特上・鳳凰を読み、卓×段位で全員を集計する", () => {
+  const xml = makeGame(3, false);
+  const at = (type) => parseMjlog(xml.replace('<GO type="9"', `<GO type="${type}"`), sampleId(1));
+  assert.deepEqual([0x09, 0x89, 0x29, 0xa9].map((t) => at(t).level), ["般", "上", "特", "鳳"]);
+  const rows = danRows([at(0x09), at(0xa9)]);
+  assert.equal(rows.reduce((s, r) => s + r.games, 0), 8);
+  assert.equal(rows[0].level, "般");
+  assert.equal(rows[rows.length - 1].level, "鳳");
+  // 全員の集計は、解析側の自分の成績と一致する
+  const game = at(0x09);
+  const mine = basic(analyzeGame(game, 0).records);
+  const one = danRows([{ ...game, dans: ["天鳳位", "四段", "四段", "四段"] }]).find((r) => r.dan === "天鳳位");
+  for (const k of ["n", "win", "deal", "riichi", "call", "delta"]) assert.equal(one[k], mine[k], k);
+  const lv = levelRows([analyzeGame(at(0xa9), 0)]);
+  assert.equal(lv[0].label, "鳳凰卓");
+  assert.match(levelComment(lv), /鳳凰卓の対局だけ/);
 });

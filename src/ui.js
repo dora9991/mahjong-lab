@@ -9,6 +9,7 @@ import { DEFAULT_RATES, CLASS_LABEL, sujiTrap } from "./danger.js";
 import { goalList } from "./goals.js";
 import { roundName, overtakeConditions, policy, isAllLast } from "./situation.js";
 import { SAMPLE_GAMES } from "./sample-data.js";
+import { LEVEL_NAMES, levelRows, danRows, levelComment } from "./levels.js";
 import { STYLES, DEFAULT_WEIGHTS, styleShares, styleLabel, leanLabel, blendStyle, styleScore } from "./styles.js";
 import { overallComment, agreementComment, compareComment, callComment, dayComment, conditionComment, sectionComment, placeComment, yakuComment, haipaiComment, flagsComment, pickComment } from "./comments.js";
 import { TIPS, NOTE_TAGS } from "./tips.js";
@@ -28,7 +29,7 @@ const state = {
   weights: { ...DEFAULT_WEIGHTS },
   styleOpen: false,
   results: [],
-  view: { log: null, kyoku: 0, point: 0, reveal: false, flagKind: "すべて", flagLimit: 100 },
+  view: { log: null, kyoku: 0, point: 0, reveal: false, flagKind: "すべて", flagLimit: 100, level: "すべて" },
   drill: { mode: "気になった局面", list: null, current: null, answer: null },
 };
 
@@ -148,12 +149,21 @@ function chooseMe() {
   state.me = best ? best[0] : names[0]?.[0] || "";
 }
 
+// いちばん新しい牌譜での段位
+function danOf(name) {
+  for (const l of [...state.logs.values()].sort((a, b) => b.id.localeCompare(a.id))) {
+    const i = l.game.names.indexOf(name);
+    if (i >= 0 && l.game.dans[i]) return l.game.dans[i];
+  }
+  return "";
+}
+
 const analysisCache = new Map();
 let running = 0;
 async function refresh() {
   const token = ++running;
   chooseMe();
-  $("me").innerHTML = playerNames().map(([n, c]) => `<option value="${esc(n)}" ${n === state.me ? "selected" : ""}>${esc(n || "（名前なし）")}（${c}戦）</option>`).join("");
+  $("me").innerHTML = playerNames().map(([n, c]) => `<option value="${esc(n)}" ${n === state.me ? "selected" : ""}>${esc(n || "（名前なし）")}${danOf(n) ? "・" + danOf(n) : ""}（${c}戦）</option>`).join("");
   renderPending();
   const rateKey = JSON.stringify(state.rates);
   const results = [];
@@ -185,12 +195,32 @@ async function refresh() {
 }
 
 function renderList() {
-  const rows = state.results.map((r) => `<tr><td>${esc(r.game.date || "–")}</td><td>${r.game.placement ? r.game.placement + "位" : "–"}</td>
+  const rows = state.results.map((r) => `<tr><td>${esc(r.game.date || "–")}</td><td>${LEVEL_NAMES[r.game.level]}・${r.game.hanchan ? "東南" : "東風"}</td><td>${r.game.placement ? r.game.placement + "位" : "–"}</td>
     <td class="num">${pts(r.game.score)}</td><td class="num">${r.records.length}局</td>
     <td><button data-open="${esc(r.game.id)}">見る</button> <button data-del="${esc(r.game.id)}">削除</button></td></tr>`).join("");
   $("list").innerHTML = state.results.length
-    ? `<div class="scroll"><table><tr><th>日付</th><th>順位</th><th>点数</th><th>局数</th><th></th></tr>${rows}</table></div>`
+    ? `<div class="scroll"><table><tr><th>日付</th><th>卓</th><th>順位</th><th>点数</th><th>局数</th><th></th></tr>${rows}</table></div>`
     : "<p>まだ牌譜がありません。</p>";
+}
+
+// ---------- 卓の絞り込み ----------
+function shownResults() {
+  const present = state.results.some((r) => r.game.level === state.view.level);
+  if (!present) state.view.level = "すべて";
+  return state.view.level === "すべて" ? state.results : state.results.filter((r) => r.game.level === state.view.level);
+}
+function levelChips() {
+  const items = [["すべて", "すべての卓", state.results.length], ...Object.entries(LEVEL_NAMES).map(([k, v]) => [k, v, state.results.filter((r) => r.game.level === k).length])];
+  return `<div class="chips" aria-label="卓で絞り込む">${items.map(([k, v, n]) => `<button data-level="${k}" class="${k === state.view.level ? "on" : ""}" ${n ? "" : "disabled"}>${v} ${n}戦</button>`).join("")}</div>`;
+}
+function levelCards() {
+  const cells = (r) => `<td class="num">${r.games}</td><td class="num">${r.place?.toFixed(2) ?? "–"}</td><td class="num">${pct(r.win)}</td><td class="num">${pct(r.deal)}</td><td class="num">${pct(r.riichi)}</td><td class="num">${pct(r.call)}</td><td class="num">${pts(r.winPoints)}</td><td class="num">${signed(r.delta)}</td>`;
+  const head = "<th>対局</th><th>平均順位</th><th>和了率</th><th>放銃率</th><th>立直率</th><th>副露率</th><th>和了打点</th><th>局収支</th>";
+  const mine = levelRows(state.results);
+  const all = danRows([...state.logs.values()].map((l) => l.game));
+  return `<div class="card"><h3>卓ごとの成績（自分）</h3><div class="scroll"><table class="cond"><tr><th>卓</th>${head}</tr>${mine.map((r) => `<tr><th>${r.label}</th>${cells(r)}</tr>`).join("")}</table></div>${say(levelComment(mine))}</div>
+    <div class="card"><h3>卓×段位の成績（読み込んだ牌譜の全員）</h3><div class="scroll"><table class="cond"><tr><th>卓</th><th>段位</th><th>人数</th>${head}</tr>${all.map((r) => `<tr><th>${r.label}</th><th>${esc(r.dan)}</th><td class="num">${r.people}</td>${cells(r)}</tr>`).join("")}</table></div>
+      <p class="muted">相手も含めた集計です。たとえば天鳳位の人が打った牌譜を読み込むと、その卓の「天鳳位」の行に出ます。1人ずつ詳しく見るには、上の「自分」でその人を選びます。対局数は人ごとに数えるので、1半荘で4人分になります。</p></div>`;
 }
 
 // ---------- 型の比重 ----------
@@ -219,11 +249,12 @@ const bars = (items) => {
 };
 
 function renderStats() {
-  const recs = state.results.flatMap((r) => r.records);
+  const shown = shownResults();
+  const recs = shown.flatMap((r) => r.records);
   if (!recs.length) { $("stats").innerHTML = "<p>牌譜を読み込むと成績が表示されます。</p>"; return; }
   const b = basic(recs);
-  const g = gameSummary(state.results.map((r) => r.game));
-  const st = mergeStats(state.results.map((r) => r.stat));
+  const g = gameSummary(shown.map((r) => r.game));
+  const st = mergeStats(shown.map((r) => r.stat));
   const d = detail(recs);
   const style = blendStyle(state.weights).target, label = styleLabel(state.weights);
   const fmt = (v, u) => (u === "%" ? pct(v) : v === null ? "–" : u === "点" ? pts(v) + "点" : v.toFixed(1) + u);
@@ -233,6 +264,7 @@ function renderStats() {
   }).join("");
   const section = (name) => `<div class="card"><h3>${name}</h3><table>${d[name].map(([l, v, u]) => `<tr><th>${l}</th><td class="num">${fmt(v, u)}</td></tr>`).join("")}</table>${say(sectionComment(name, recs))}</div>`;
   $("stats").innerHTML = `
+    ${levelChips()}
     <div class="stats">
       ${tile("対局・局", `${g.games}<small>戦</small> ${b.n}<small>局</small>`)}
       ${tile("平均順位", g.average?.toFixed(2) ?? "–", `トビ率 ${pct(g.tobi)}`)}
@@ -262,8 +294,9 @@ function renderStats() {
       <p class="muted">公開されている集計値です。<a href="https://note.com/u_nada_sasuke/n/n972a30a8580e" target="_blank" rel="noopener">歴代天鳳位（2023年1月時点）</a>／<a href="https://blog.kobalab.net/entry/2024/11/04/215201" target="_blank" rel="noopener">鳳凰卓（2023年）</a>。卓のレベルと時期が違うので目安です。</p>${say(compareComment(b, style, label))}</div>
     <div class="card"><h3>鳴きの場面ごと（1回目の鳴き）</h3><div class="scroll"><table><tr><th>場面</th><th>回数</th><th>和了率</th><th>放銃率</th><th>局収支</th></tr>${callQuality(recs).map((q) => `<tr><th>${q.label}</th><td class="num">${q.n}</td><td class="num">${pct(q.win)}</td><td class="num">${pct(q.deal)}</td><td class="num">${signed(q.delta)}</td></tr>`).join("")}</table></div>
       <p class="muted">近い＝鳴いて1向聴以下。高い＝およそ3翻以上。回数が少ないうちは大きくぶれます。</p>${say(callComment(recs))}</div>
-    <div class="card"><h3>その日の何戦目か（疲れの影響）</h3><div class="scroll"><table><tr><th></th><th>対局</th><th>平均順位</th><th>和了率</th><th>放銃率</th></tr>${byDayOrder(state.results).map((x) => `<tr><th>${x.label}</th><td class="num">${x.games}</td><td class="num">${x.place?.toFixed(2) ?? "–"}</td><td class="num">${pct(x.win)}</td><td class="num">${pct(x.deal)}</td></tr>`).join("")}</table></div>
-      <p class="muted">読み込んだ牌譜の中での順番です。同じ時間帯の対局は順番が入れ替わることがあります。</p>${say(dayComment(state.results))}</div>
+    <div class="card"><h3>その日の何戦目か（疲れの影響）</h3><div class="scroll"><table><tr><th></th><th>対局</th><th>平均順位</th><th>和了率</th><th>放銃率</th></tr>${byDayOrder(shown).map((x) => `<tr><th>${x.label}</th><td class="num">${x.games}</td><td class="num">${x.place?.toFixed(2) ?? "–"}</td><td class="num">${pct(x.win)}</td><td class="num">${pct(x.deal)}</td></tr>`).join("")}</table></div>
+      <p class="muted">読み込んだ牌譜の中での順番です。同じ時間帯の対局は順番が入れ替わることがあります。</p>${say(dayComment(shown))}</div>
+    ${levelCards()}
     <div class="card"><h3>条件ごとの比較</h3><div class="scroll"><table class="cond"><tr><th>条件</th><th>局数</th><th>和了率</th><th>放銃率</th><th>立直率</th><th>副露率</th><th>和了打点</th><th>放銃点</th><th>局収支</th></tr>${cond}</table></div>${say(conditionComment(recs))}</div>
     <div class="grid">${["和了", "立直", "副露", "守備", "流局"].map(section).join("")}
       <div class="card"><h3>順位の分布</h3>${g.games ? bars(g.places.map((n, i) => ({ label: `${i + 1}位`, v: n, text: `${n}回` }))) : "<p>–</p>"}${say(placeComment(g))}</div>
@@ -281,10 +314,10 @@ function csvText() {
 
 // ---------- 気になる局面 ----------
 function renderFlags() {
-  const all = state.results.flatMap((r) => r.flags.map((f) => ({ ...f, date: r.game.date, name: r.records[f.kyoku].name })));
+  const all = shownResults().flatMap((r) => r.flags.map((f) => ({ ...f, date: r.game.date, name: r.records[f.kyoku].name })));
   const kinds = ["すべて", "点数状況", "放銃", "押し引き", "牌効率", "聴牌判断", "鳴き"];
   const list = all.filter((f) => state.view.flagKind === "すべて" || f.kind === state.view.flagKind).sort((a, b) => b.severity - a.severity);
-  $("flags").innerHTML = `<div class="chips">${kinds.map((k) => `<button data-kind="${k}" class="${k === state.view.flagKind ? "on" : ""}">${k} ${k === "すべて" ? all.length : all.filter((f) => f.kind === k).length}</button>`).join("")}</div>
+  $("flags").innerHTML = `${levelChips()}<div class="chips">${kinds.map((k) => `<button data-kind="${k}" class="${k === state.view.flagKind ? "on" : ""}">${k} ${k === "すべて" ? all.length : all.filter((f) => f.kind === k).length}</button>`).join("")}</div>
     <p class="muted">影響が大きそうな順です。推定による指摘なので、「なぜそう打ったか」を思い出しながら見てください。</p>
     ${say(flagsComment(list))}
     <ul class="flags">${list.slice(0, state.view.flagLimit).map((f) => `<li><button data-flag="${esc(f.gameId)}|${f.kyoku}|${f.index}"><b>${f.kind}</b><span>${esc(f.date)} ${f.name}</span>${esc(f.text)}</button></li>`).join("")}</ul>
@@ -604,6 +637,7 @@ document.addEventListener("click", async (e) => {
     await refresh();
   } else if (d.open) openPosition(d.open, 0, 0);
   else if (d.flag) { const [id, k, i] = d.flag.split("|"); openPosition(id, Number(k), Number(i)); }
+  else if (d.level) { state.view.level = d.level; state.view.flagLimit = 100; renderStats(); renderFlags(); }
   else if (d.kind) { state.view.flagKind = d.kind; state.view.flagLimit = 100; renderFlags(); }
   else if (el.id === "more") { state.view.flagLimit += 100; renderFlags(); }
   else if (d.step) { state.view.point += Number(d.step); renderReview(); }

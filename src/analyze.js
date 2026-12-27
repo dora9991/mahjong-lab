@@ -219,7 +219,7 @@ export function analyzeGame(game, me, rates = DEFAULT_RATES) {
 
   let placement = null, score = null;
   if (game.final) { score = game.final[me]; placement = rankOf(game.final, me); }
-  return { records, flags, stat, empirical, game: { id: game.id, date: gameDate(game.id), placement, score, name: game.names[me] } };
+  return { records, flags, stat, empirical, game: { id: game.id, date: gameDate(game.id), placement, score, name: game.names[me], level: game.level, hanchan: game.hanchan, dan: game.dans[me] || "" } };
 }
 
 // 読み込んだ牌譜から、立直に対する実際の放銃率を数える（全員の打牌が対象）
