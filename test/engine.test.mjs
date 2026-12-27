@@ -10,6 +10,8 @@ import { initState } from "../src/replay.js";
 import { makeContext, evaluateDiscards, evaluateCall } from "../src/evaluate.js";
 import { sortIds } from "../src/tiles.js";
 import { makeGame, sampleId } from "../tools/make-sample.mjs";
+import { problemsFrom, scoreDiscards, featuresOf, matchTips } from "../src/practice.js";
+import { TIPS } from "../src/tips.js";
 
 const counts = (s) => {
   const c = new Array(34).fill(0);
@@ -172,4 +174,31 @@ test("親の立直に安い手の聴牌は、危険牌を押さない", () => {
   const res = evaluateDiscards(ctx);
   assert.equal(res.verdict, "降り");
   assert.equal(res.best.danger, 0);
+});
+
+test("練習：牌譜の場面が問題になり、点数は0〜100で推奨が100点", () => {
+  const game = parseMjlog(makeGame(3, false), sampleId(1));
+  const list = problemsFrom(game.id, game, 0, new Set());
+  assert.ok(list.length > 10);
+  assert.equal(new Set(list.map((q) => q.id)).size, list.length);
+  for (const q of list.slice(0, 40)) {
+    const kyoku = game.kyokus[q.kyoku];
+    const p = decisionPoints(kyoku, 0).points.find((x) => x.kind === "discard" && x.index === q.index);
+    const ctx = makeContext(game, kyoku, p.state, 0);
+    const res = evaluateDiscards(ctx);
+    const scores = scoreDiscards(res, ctx.threats.length > 0);
+    assert.equal(scores.get(res.best.t).total, 100);
+    for (const s of scores.values()) for (const v of Object.values(s)) assert.ok(v === null || (v >= 0 && v <= 100));
+    for (const t of scores.keys()) assert.ok(Array.isArray(matchTips(featuresOf(ctx, res, t))));
+  }
+});
+
+test("練習：親立直の場面では守りの点が現物100、当てはまる考え方が出る", () => {
+  const { ctx } = dealerRiichi();
+  const res = evaluateDiscards(ctx);
+  const scores = scoreDiscards(res, true);
+  assert.equal(scores.get(res.best.t).guard, 100);
+  const tips = matchTips(featuresOf(ctx, res, 12));
+  assert.ok(tips.some((x) => x.tag === "押し引き"));
+  for (const x of TIPS) assert.match(x.url, /^https:\/\//);
 });

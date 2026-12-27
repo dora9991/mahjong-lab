@@ -57,4 +57,9 @@ em.riichi{color:var(--man);border-color:var(--man)}
 .judge{font-size:18px;margin-right:8px}
 .review{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
 @media (max-width:760px){.review{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:minmax(0,1fr)}.river{max-width:none}.tile{width:24px;height:33px}.hand .tile{width:23px;height:36px}.hand .tile b{font-size:15px}th,td{padding:4px 3px}table{font-size:12px}}
+#practice .verdict{scroll-margin-top:56px}#practice p>button{margin-left:8px}
+.pick{padding:0;border:0;background:none;border-radius:6px}.pick:hover .tile,.pick:focus-visible .tile{transform:translateY(-4px)}
+details.card summary{cursor:pointer;font-weight:700}
+.tips{padding-left:0;list-style:none}.tips li{padding:6px 0;border-bottom:1px solid var(--line)}
+.bars small{display:block;margin-bottom:4px}
 footer{max-width:1100px;margin:24px auto;padding:0 16px;font-size:12px;color:var(--muted)}

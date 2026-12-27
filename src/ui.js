@@ -9,6 +9,8 @@ import { DEFAULT_RATES, CLASS_LABEL, sujiTrap } from "./danger.js";
 import { goalList } from "./goals.js";
 import { roundName, overtakeConditions, policy, isAllLast } from "./situation.js";
 import { SAMPLE_GAMES } from "./sample-data.js";
+import { TIPS, NOTE_TAGS } from "./tips.js";
+import { problemsFrom, scoreDiscards, gradeOf, featuresOf, matchTips, noteTagsOf, actualWaits, practiceSummary } from "./practice.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -23,6 +25,7 @@ const state = {
   rates: { ...DEFAULT_RATES },
   results: [],
   view: { log: null, kyoku: 0, point: 0, reveal: false, flagKind: "すべて", flagLimit: 100 },
+  drill: { mode: "気になった局面", list: null, current: null, answer: null },
 };
 
 // ---------- 保存（使えない環境では黙って省略） ----------
@@ -173,6 +176,8 @@ async function refresh() {
   renderFlags();
   renderReview();
   renderSettings();
+  state.drill.list = null;
+  if (!$("tab-practice").hidden) renderPractice();
 }
 
 function renderList() {
@@ -285,14 +290,14 @@ function currentPoints() {
   return { log, seat, kyoku, points: usable };
 }
 
-function renderBoard(log, seat, kyoku, p) {
+function renderBoard(log, seat, kyoku, p, reveal = state.view.reveal) {
   const st = p.state, game = log.game;
   const panel = (q) => {
     const rel = ["自分", "下家", "対面", "上家"][(q - seat + 4) % 4];
     const hand = st.hands[q];
     const c = countsOf(hand);
     let waits = "";
-    if (q !== seat && state.view.reveal) {
+    if (q !== seat && reveal) {
       if (hand.length % 3 === 1) {
         const u = ukeire(c, st.melds[q].length, c);
         waits = u.shanten === 0 ? `<div class="waits">待ち ${typesHtml(u.tiles.map((x) => x.t))}</div>` : `<div class="waits">${u.shanten}向聴</div>`;
@@ -390,6 +395,123 @@ function renderReview() {
     `<div class="review"><div>${p.kind === "discard" ? renderDiscardAdvice(ctx, p, log.game) : renderCallAdvice(ctx, p, log.game)}</div><div>${renderSide(ctx, p, kyoku, log.game, seat)}</div></div>`;
 }
 
+// ---------- 練習 ----------
+const DRILL_MODES = ["気になった局面", "押し引き", "牌効率", "解き直し", "ぜんぶ"];
+const SEAT_NAMES = ["自分", "下家", "対面", "上家"];
+
+function drillList() {
+  if (state.drill.list) return state.drill.list;
+  const flagged = new Set(state.results.flatMap((r) => r.flags.filter((f) => f.kind !== "鳴き").map((f) => `${f.gameId}|${f.kyoku}|${f.index}`)));
+  state.drill.list = [...state.logs.values()].flatMap((l) => (seatOf(l) === null ? [] : problemsFrom(l.id, l.game, seatOf(l), flagged)));
+  return state.drill.list;
+}
+function drillPool(history) {
+  const m = state.drill.mode;
+  return drillList().filter((q) => m === "ぜんぶ" || (m === "気になった局面" ? q.flagged : m === "解き直し" ? history[q.id]?.total < 75 : q.category === m));
+}
+// まだ解いていない問題を優先して、ランダムに選ぶ
+function nextProblem() {
+  const history = pref.get("practice") || {};
+  const pool = drillPool(history).filter((q) => q.id !== state.drill.current?.id);
+  const fresh = pool.filter((q) => !history[q.id]);
+  const from = fresh.length ? fresh : pool.length ? pool : drillPool(history);
+  state.drill.current = from[Math.floor(Math.random() * from.length)] || null;
+  state.drill.answer = null;
+}
+function drillContext(q) {
+  const log = state.logs.get(q.logId);
+  const kyoku = log.game.kyokus[q.kyoku];
+  const p = decisionPoints(kyoku, q.seat).points.find((x) => x.kind === "discard" && x.index === q.index);
+  return { log, kyoku, p, ctx: makeContext(log.game, kyoku, p.state, q.seat, state.rates) };
+}
+
+const tipHtml = (x) => `<li><span class="tag">${x.tag}</span> ${x.text}<br><small><a href="${x.url}" target="_blank" rel="noopener">${x.who}</a></small></li>`;
+
+function answerHtml(q, ctx, p, game) {
+  const res = evaluateDiscards(ctx, { deep: true });
+  const scores = scoreDiscards(res, ctx.threats.length > 0);
+  const pick = state.drill.answer;
+  const mine = scores.get(pick);
+  const chosen = typeOf(p.tile);
+  const f = featuresOf(ctx, res, pick);
+  const who = (s) => SEAT_NAMES[(s - q.seat + 4) % 4];
+  const row = (label, v, note) => `<div class="bar"><span>${label}</span><i><u style="width:${v ?? 0}%"></u></i><em>${v === null ? "攻めなし" : v + "点"}</em></div><small>${note}</small>`;
+  const rows = [...res.cands].sort((a, b) => scores.get(b.t).total - scores.get(a.t).total || b.ev - a.ev).map((c) => {
+    const s = scores.get(c.t);
+    const tags = [c.t === pick ? "あなた" : "", c.t === chosen ? "実戦" : ""].filter(Boolean);
+    return `<tr class="${c.t === pick ? "chosen" : ""}"><td>${tileHtml(c.t)} ${tags.map((t) => `<span class="tag">${t}</span>`).join("")}</td>
+      <td class="num"><b>${s.total}</b></td><td class="num">${s.speed}</td><td class="num">${s.value}</td><td class="num">${s.guard ?? "–"}</td>
+      <td class="num">${c.shanten === 0 ? "聴牌" : c.shanten}<small>${c.ukeire}枚</small></td><td class="num">${signed(Math.round(c.ev / 10) * 10)}</td></tr>`;
+  }).join("");
+  const good = res.cands.filter((c) => scores.get(c.t).total >= 93).map((c) => c.t);
+  const c = res.cands.find((x) => x.t === pick);
+  const riichi = c.modes && c.modes.length > 1 ? `<p>聴牌の取り方：${c.modes.map((m) => `${m.mode === "riichi" ? "立直" : "ダマ"} ${signed(Math.round(m.ev / 10) * 10)}`).join(" ／ ")}（期待値）</p>` : "";
+  const waits = actualWaits(ctx).map((w) => w.waits.length
+    ? `<p>${who(w.seat)}の実際の待ち ${typesHtml(w.waits)}　${w.waits.includes(pick) ? "<b>あなたの牌は当たりでした</b>" : "あなたの牌は当たりではありません"}</p>`
+    : `<p>${who(w.seat)}は、この時点では聴牌していませんでした</p>`).join("");
+  const tips = matchTips(f);
+  const tags = noteTagsOf(f);
+  const notes = (pref.get("notes") || []).filter((n) => tags.includes(n.tag));
+  return `<div class="verdict"><div><b class="judge">${gradeOf(mine.total)} ${mine.total}点</b> ${tileHtml(pick)} を選びました（実戦は ${idHtml(p.tile, game)}）</div>
+      <div>点数が高いのは ${typesHtml(good)}${good.length > 1 ? "（どちらもあり）" : ""}</div>
+      ${res.verdict ? `<div>押し引き：<b>${res.verdict}</b> ${res.reasons.join("／")}</div>` : ""}</div>
+    <div class="card"><h3>4つの視点</h3><div class="bars">
+      ${res.verdict === "降り" ? row("総合（降り）", mine.total, "降り推奨の場面なので、安全な打牌との放銃率の差で採点") : row("総合（期待値）", mine.total, "いちばん高い打牌との期待値の差。3,000点差で0点")}
+      ${row("速さ", mine.speed, "受け入れ枚数の比。向聴戻しは30点以下")}
+      ${row("打点", mine.value, "打点の見込みの比")}
+      ${row("守り", mine.guard, "放銃率の目安が低いほど高得点")}
+    </div></div>
+    <div class="card"><h3>打牌ごとの点数</h3><div class="scroll"><table><tr><th>打牌</th><th>総合</th><th>速さ</th><th>打点</th><th>守り</th><th>向聴</th><th>期待値</th></tr>${rows}</table></div>
+      ${riichi}<p class="muted">点数は簡略化したモデルの推定です。迷ったら「なぜそう打つか」を自分の言葉にするほうが大事です。</p></div>
+    ${waits ? `<div class="card"><h3>相手の手の答え合わせ</h3>${waits}<p class="muted">結果の良し悪しと、判断の良し悪しは別です。</p></div>` : ""}
+    <div class="card"><h3>プロなどの考え方</h3>${tips.length ? `<ul class="tips">${tips.map(tipHtml).join("")}</ul>` : "<p>この局面に当てはまる項目はありません。</p>"}
+      ${notes.length ? `<h3>あなたのノート</h3><ul class="tips">${notes.map((n) => `<li><span class="tag">${esc(n.tag)}</span> ${esc(n.text)}</li>`).join("")}</ul>` : ""}</div>
+    <div class="controls"><button class="primary" data-drill="next">次の問題</button><button data-flag="${esc(q.logId)}|${q.kyoku}|${q.index}">局面検討で詳しく見る</button></div>`;
+}
+
+function renderPractice() {
+  const box = $("practice");
+  if (!drillList().length) { box.innerHTML = "<p>牌譜を読み込むと、その場面が問題になります。「読み込み」の「サンプルで試す」でも試せます。</p>"; return; }
+  const history = pref.get("practice") || {};
+  if (!state.drill.current || !state.logs.has(state.drill.current.logId) || !drillList().some((q) => q.id === state.drill.current.id)) nextProblem();
+  const q = state.drill.current;
+  const sum = practiceSummary(history);
+  const head = `<div class="chips">${DRILL_MODES.map((m) => `<button data-mode="${m}" class="${m === state.drill.mode ? "on" : ""}">${m}</button>`).join("")}</div>
+    <p class="muted">${sum.length ? "これまで：" + sum.map((s) => `${s.category} ${s.n}問・平均${Math.round(s.avg)}点`).join(" ／ ") : "解いた点数はこの端末に記録されます。"}</p>`;
+  const notes = pref.get("notes") || [];
+  const tail = `<details class="card"><summary>考え方ノート（${notes.length}件）</summary>
+      <p class="muted">動画や本で学んだことを、自分の言葉で書いておくと、似た場面の解説に出ます。</p>
+      <select id="noteTag">${NOTE_TAGS.map((t) => `<option>${t}</option>`).join("")}</select>
+      <textarea id="noteText" rows="2" maxlength="300" placeholder="例：親の立直には、安い手なら早めに降りる"></textarea>
+      <button data-drill="note">ノートに追加</button>
+      <ul class="tips">${notes.map((n, i) => `<li><span class="tag">${esc(n.tag)}</span> ${esc(n.text)} <button data-unnote="${i}">削除</button></li>`).join("")}</ul></details>
+    <details class="card"><summary>プロなどの考え方の一覧（${TIPS.length}件）</summary>
+      <p class="muted">公開されている記事をこのアプリ向けに短く要約したものです。条件やルールが違うことがあるので、詳しくは出典を読んでください。</p>
+      <ul class="tips">${TIPS.map(tipHtml).join("")}</ul></details>`;
+  if (!q) { box.innerHTML = head + `<p>「${state.drill.mode}」の問題はありません。ほかの種類を選んでください。</p>` + tail; return; }
+  const { log, kyoku, p, ctx } = drillContext(q);
+  const answered = state.drill.answer !== null;
+  const st = p.state;
+  const pickable = (id) => (answered ? idHtml(id, log.game) : `<button class="pick" data-pick="${typeOf(id)}" aria-label="${tileName(typeOf(id))}を切る">${idHtml(id, log.game)}</button>`);
+  const hand = st.hands[q.seat];
+  const handHtml = `<div class="hand">${hand.filter((id) => id !== st.draw).map(pickable).join("")}${st.draw !== null && hand.includes(st.draw) ? `<span class="draw">${pickable(st.draw)}</span>` : ""}${st.melds[q.seat].map((m) => `<span class="meld">${m.tiles.map((id) => idHtml(id, log.game)).join("")}</span>`).join("")}</div>`;
+  box.innerHTML = head + renderBoard(log, q.seat, kyoku, p, answered) + handHtml +
+    (answered ? answerHtml(q, ctx, p, log.game) : `<p><b>何を切る？</b> 牌を押してください。<button data-drill="next">別の問題</button></p>`) + tail;
+}
+
+function answer(t) {
+  const q = state.drill.current;
+  const { ctx } = drillContext(q);
+  const res = evaluateDiscards(ctx, { deep: true });
+  const s = scoreDiscards(res, ctx.threats.length > 0).get(t);
+  state.drill.answer = t;
+  const history = pref.get("practice") || {};
+  history[q.id] = { total: s.total, category: q.category };
+  pref.set("practice", history);
+  renderPractice();
+  document.querySelector("#practice .verdict").scrollIntoView({ block: "start" });
+}
+
 // ---------- 設定 ----------
 function renderSettings() {
   const emp = mergeEmpirical(state.results.map((r) => r.empirical));
@@ -418,7 +540,19 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("button");
   if (!el) return;
   const d = el.dataset;
-  if (d.tab) tab(d.tab);
+  if (d.tab) { tab(d.tab); if (d.tab === "practice") renderPractice(); }
+  else if (d.pick !== undefined) answer(Number(d.pick));
+  else if (d.mode) { Object.assign(state.drill, { mode: d.mode, current: null }); renderPractice(); }
+  else if (d.drill === "next") { nextProblem(); renderPractice(); window.scrollTo(0, 0); }
+  else if (d.drill === "note") {
+    const text = $("noteText").value.trim();
+    if (!text) return;
+    pref.set("notes", [...(pref.get("notes") || []), { tag: $("noteTag").value, text }]);
+    renderPractice();
+  } else if (d.unnote !== undefined) {
+    pref.set("notes", (pref.get("notes") || []).filter((_, i) => i !== Number(d.unnote)));
+    renderPractice();
+  }
   else if (el.id === "download") download();
   else if (el.id === "sample") {
     for (const s of SAMPLE_GAMES) addLog(s.xml, { id: s.id, seat: 0 }, true);
