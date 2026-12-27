@@ -9,6 +9,7 @@ import { DEFAULT_RATES, CLASS_LABEL, sujiTrap } from "./danger.js";
 import { goalList } from "./goals.js";
 import { roundName, overtakeConditions, policy, isAllLast } from "./situation.js";
 import { SAMPLE_GAMES } from "./sample-data.js";
+import { overallComment, agreementComment, compareComment, callComment, dayComment, conditionComment, sectionComment, placeComment, yakuComment, haipaiComment, flagsComment, pickComment } from "./comments.js";
 import { TIPS, NOTE_TAGS } from "./tips.js";
 import { problemsFrom, scoreDiscards, gradeOf, featuresOf, matchTips, noteTagsOf, actualWaits, practiceSummary } from "./practice.js";
 
@@ -190,6 +191,7 @@ function renderList() {
 }
 
 // ---------- 成績 ----------
+const say = (text) => (text ? `<p class="comment"><b>コメント</b> ${esc(text)}</p>` : "");
 const tile = (label, value, sub = "") => `<div class="stat"><span>${label}</span><b>${value}</b><small>${sub}</small></div>`;
 const bars = (items) => {
   const max = Math.max(...items.map((i) => i.v), 0.001);
@@ -208,7 +210,7 @@ function renderStats() {
     const x = basic(recs.filter(f));
     return `<tr><th>${name}</th><td>${x.n}</td><td>${pct(x.win)}</td><td>${pct(x.deal)}</td><td>${pct(x.riichi)}</td><td>${pct(x.call)}</td><td>${pts(x.winPoints)}</td><td>${pts(x.dealPoints)}</td><td>${signed(x.delta)}</td></tr>`;
   }).join("");
-  const section = (name) => `<div class="card"><h3>${name}</h3><table>${d[name].map(([l, v, u]) => `<tr><th>${l}</th><td class="num">${fmt(v, u)}</td></tr>`).join("")}</table></div>`;
+  const section = (name) => `<div class="card"><h3>${name}</h3><table>${d[name].map(([l, v, u]) => `<tr><th>${l}</th><td class="num">${fmt(v, u)}</td></tr>`).join("")}</table>${say(sectionComment(name, recs))}</div>`;
   $("stats").innerHTML = `
     <div class="stats">
       ${tile("対局・局", `${g.games}<small>戦</small> ${b.n}<small>局</small>`)}
@@ -219,6 +221,7 @@ function renderStats() {
       ${tile("副露率", pct(b.call))}
       ${tile("局収支", signed(b.delta), "点／局")}
     </div>
+    <div class="card"><h3>総評</h3>${say(overallComment(b, st, g.games))}<p class="muted">各コメントは、読み込んだ牌譜の数字から自動で作っています。</p></div>
     <div class="card"><h3>振り返りのヒント</h3><ul class="hints">${insights(b, st, b.n).map((i) => `<li class="${i.tone}"><b>${{ good: "✓ 良い", watch: "▲ 確認", note: "ℹ 参考" }[i.tone]}</b>${esc(i.text)}</li>`).join("")}</ul></div>
     <div class="card"><h3>判断の一致率（このアプリの推定との比較）</h3><table>
       <tr><th>牌効率（脅威がない場面で受け入れ最大を選んだ）</th><td class="num">${pct(st.effChecked ? st.effMatch / st.effChecked : null)}</td><td class="num">${st.effChecked}場面</td></tr>
@@ -227,23 +230,23 @@ function renderStats() {
       <tr><th>鳴き判断</th><td class="num">${pct(st.callSpots ? st.callAgree / st.callSpots : null)}</td><td class="num">${st.callSpots}場面</td></tr>
       <tr><th>他家立直に現物を切った</th><td class="num">${pct(st.facing ? st.genbutsuCut / st.facing : null)}</td><td class="num">${st.facing}打</td></tr>
       <tr><th>現物以外を切ったときの危険度（平均の目安）</th><td class="num">${pct(st.riskCut ? st.riskSum / st.riskCut : null)}</td><td class="num">${st.riskCut}打</td></tr>
-    </table></div>
+    </table>${say(agreementComment(st))}</div>
     <div class="card"><h3>強い人との比較</h3><div class="scroll"><table><tr><th></th><th>あなた</th><th>天鳳位の平均</th><th>鳳凰卓全体</th></tr>
       <tr><th>和了率</th><td class="num">${pct(b.win)}</td><td class="num">–</td><td class="num">21.1%</td></tr>
       <tr><th>放銃率</th><td class="num">${pct(b.deal)}</td><td class="num">11%台が多い</td><td class="num">12.4%</td></tr>
       <tr><th>立直率</th><td class="num">${pct(b.riichi)}</td><td class="num">16.9%</td><td class="num">18.4%</td></tr>
       <tr><th>副露率</th><td class="num">${pct(b.call)}</td><td class="num">34.1%</td><td class="num">32.6%</td></tr>
       <tr><th>平均打点</th><td class="num">${pts(b.winPoints)}</td><td class="num">–</td><td class="num">5,789</td></tr></table></div>
-      <p class="muted">公開されている集計値です。<a href="https://note.com/u_nada_sasuke/n/n972a30a8580e" target="_blank" rel="noopener">歴代天鳳位（2023年1月時点）</a>／<a href="https://blog.kobalab.net/entry/2024/11/04/215201" target="_blank" rel="noopener">鳳凰卓（2023年）</a>。卓のレベルと時期が違うので目安です。</p></div>
+      <p class="muted">公開されている集計値です。<a href="https://note.com/u_nada_sasuke/n/n972a30a8580e" target="_blank" rel="noopener">歴代天鳳位（2023年1月時点）</a>／<a href="https://blog.kobalab.net/entry/2024/11/04/215201" target="_blank" rel="noopener">鳳凰卓（2023年）</a>。卓のレベルと時期が違うので目安です。</p>${say(compareComment(b))}</div>
     <div class="card"><h3>鳴きの場面ごと（1回目の鳴き）</h3><div class="scroll"><table><tr><th>場面</th><th>回数</th><th>和了率</th><th>放銃率</th><th>局収支</th></tr>${callQuality(recs).map((q) => `<tr><th>${q.label}</th><td class="num">${q.n}</td><td class="num">${pct(q.win)}</td><td class="num">${pct(q.deal)}</td><td class="num">${signed(q.delta)}</td></tr>`).join("")}</table></div>
-      <p class="muted">近い＝鳴いて1向聴以下。高い＝およそ3翻以上。回数が少ないうちは大きくぶれます。</p></div>
+      <p class="muted">近い＝鳴いて1向聴以下。高い＝およそ3翻以上。回数が少ないうちは大きくぶれます。</p>${say(callComment(recs))}</div>
     <div class="card"><h3>その日の何戦目か（疲れの影響）</h3><div class="scroll"><table><tr><th></th><th>対局</th><th>平均順位</th><th>和了率</th><th>放銃率</th></tr>${byDayOrder(state.results).map((x) => `<tr><th>${x.label}</th><td class="num">${x.games}</td><td class="num">${x.place?.toFixed(2) ?? "–"}</td><td class="num">${pct(x.win)}</td><td class="num">${pct(x.deal)}</td></tr>`).join("")}</table></div>
-      <p class="muted">読み込んだ牌譜の中での順番です。同じ時間帯の対局は順番が入れ替わることがあります。</p></div>
-    <div class="card"><h3>条件ごとの比較</h3><div class="scroll"><table class="cond"><tr><th>条件</th><th>局数</th><th>和了率</th><th>放銃率</th><th>立直率</th><th>副露率</th><th>和了打点</th><th>放銃点</th><th>局収支</th></tr>${cond}</table></div></div>
+      <p class="muted">読み込んだ牌譜の中での順番です。同じ時間帯の対局は順番が入れ替わることがあります。</p>${say(dayComment(state.results))}</div>
+    <div class="card"><h3>条件ごとの比較</h3><div class="scroll"><table class="cond"><tr><th>条件</th><th>局数</th><th>和了率</th><th>放銃率</th><th>立直率</th><th>副露率</th><th>和了打点</th><th>放銃点</th><th>局収支</th></tr>${cond}</table></div>${say(conditionComment(recs))}</div>
     <div class="grid">${["和了", "立直", "副露", "守備", "流局"].map(section).join("")}
-      <div class="card"><h3>順位の分布</h3>${g.games ? bars(g.places.map((n, i) => ({ label: `${i + 1}位`, v: n, text: `${n}回` }))) : "<p>–</p>"}</div>
-      <div class="card"><h3>和了した役（目標の形の傾向）</h3>${d.yaku.length ? bars(d.yaku.map((y) => ({ label: y.name, v: y.n, text: `${y.n}回 ${pct(y.share)}` }))) : "<p>–</p>"}</div>
-      <div class="card"><h3>配牌の向聴数ごと</h3><table><tr><th>配牌</th><th>局数</th><th>和了率</th><th>放銃率</th></tr>${d.haipai.map((h) => `<tr><th>${h.s === 0 ? "聴牌" : h.s + (h.s === 6 ? "向聴以上" : "向聴")}</th><td class="num">${h.n}</td><td class="num">${pct(h.win)}</td><td class="num">${pct(h.deal)}</td></tr>`).join("")}</table></div>
+      <div class="card"><h3>順位の分布</h3>${g.games ? bars(g.places.map((n, i) => ({ label: `${i + 1}位`, v: n, text: `${n}回` }))) : "<p>–</p>"}${say(placeComment(g))}</div>
+      <div class="card"><h3>和了した役（目標の形の傾向）</h3>${d.yaku.length ? bars(d.yaku.map((y) => ({ label: y.name, v: y.n, text: `${y.n}回 ${pct(y.share)}` }))) : "<p>–</p>"}${say(yakuComment(d.yaku, recs.filter((r) => r.won).length))}</div>
+      <div class="card"><h3>配牌の向聴数ごと</h3><table><tr><th>配牌</th><th>局数</th><th>和了率</th><th>放銃率</th></tr>${d.haipai.map((h) => `<tr><th>${h.s === 0 ? "聴牌" : h.s + (h.s === 6 ? "向聴以上" : "向聴")}</th><td class="num">${h.n}</td><td class="num">${pct(h.win)}</td><td class="num">${pct(h.deal)}</td></tr>`).join("")}</table>${say(haipaiComment(d.haipai))}</div>
     </div>
     <p><button id="csv">局ごとのデータをCSVで出力（欄からコピーもできます）</button></p><textarea id="csvbox" rows="4" hidden></textarea>`;
 }
@@ -261,6 +264,7 @@ function renderFlags() {
   const list = all.filter((f) => state.view.flagKind === "すべて" || f.kind === state.view.flagKind).sort((a, b) => b.severity - a.severity);
   $("flags").innerHTML = `<div class="chips">${kinds.map((k) => `<button data-kind="${k}" class="${k === state.view.flagKind ? "on" : ""}">${k} ${k === "すべて" ? all.length : all.filter((f) => f.kind === k).length}</button>`).join("")}</div>
     <p class="muted">影響が大きそうな順です。推定による指摘なので、「なぜそう打ったか」を思い出しながら見てください。</p>
+    ${say(flagsComment(list))}
     <ul class="flags">${list.slice(0, state.view.flagLimit).map((f) => `<li><button data-flag="${esc(f.gameId)}|${f.kyoku}|${f.index}"><b>${f.kind}</b><span>${esc(f.date)} ${f.name}</span>${esc(f.text)}</button></li>`).join("")}</ul>
     ${list.length > state.view.flagLimit ? `<button id="more">さらに表示（残り${list.length - state.view.flagLimit}件）</button>` : ""}`;
 }
@@ -338,6 +342,7 @@ function renderDiscardAdvice(ctx, p, game) {
       ${res.endsGame ? "<div><b>最終局：和了ればトップで終了。打点より和了りやすさを優先して評価しています。</b></div>" : ""}
       ${res.verdict ? `<div><b class="judge">${res.verdict}</b> ${res.reasons.join("／")}</div>` : ""}
       ${trap ? `<div>▲ ${trap}</div>` : ""}</div>
+    ${say(pickComment(res, scoreDiscards(res, hasThreat), chosen, hasThreat))}
     <div class="card"><h3>打牌の比較</h3><div class="scroll"><table><tr><th>打牌</th><th>向聴</th><th>受け入れ</th><th>放銃率の目安</th><th>和了率</th><th>打点</th><th>期待値</th></tr>${rows}</table></div>
       <p>実戦の受け入れ：${accept.length ? accept.map((x) => `${tileHtml(x.t)}<small>${x.n}</small>`).join("") : "なし"}</p></div>
     ${riichiText}${waits}`;
@@ -455,6 +460,7 @@ function answerHtml(q, ctx, p, game) {
   return `<div class="verdict"><div><b class="judge">${gradeOf(mine.total)} ${mine.total}点</b> ${tileHtml(pick)} を選びました（実戦は ${idHtml(p.tile, game)}）</div>
       <div>点数が高いのは ${typesHtml(good)}${good.length > 1 ? "（どちらもあり）" : ""}</div>
       ${res.verdict ? `<div>押し引き：<b>${res.verdict}</b> ${res.reasons.join("／")}</div>` : ""}</div>
+    ${say(pickComment(res, scores, pick, ctx.threats.length > 0))}
     <div class="card"><h3>4つの視点</h3><div class="bars">
       ${res.verdict === "降り" ? row("総合（降り）", mine.total, "降り推奨の場面なので、安全な打牌との放銃率の差で採点") : row("総合（期待値）", mine.total, "いちばん高い打牌との期待値の差。3,000点差で0点")}
       ${row("速さ", mine.speed, "受け入れ枚数の比。向聴戻しは30点以下")}

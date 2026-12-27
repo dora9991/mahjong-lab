@@ -12,6 +12,8 @@ import { sortIds } from "../src/tiles.js";
 import { makeGame, sampleId } from "../tools/make-sample.mjs";
 import { problemsFrom, scoreDiscards, featuresOf, matchTips } from "../src/practice.js";
 import { TIPS } from "../src/tips.js";
+import { pickComment, overallComment, compareComment, callComment, sectionComment, conditionComment, haipaiComment, placeComment, dayComment } from "../src/comments.js";
+import { gameSummary, mergeStats, detail } from "../src/stats.js";
 
 const counts = (s) => {
   const c = new Array(34).fill(0);
@@ -201,4 +203,19 @@ test("練習：親立直の場面では守りの点が現物100、当てはま�
   const tips = matchTips(featuresOf(ctx, res, 12));
   assert.ok(tips.some((x) => x.tag === "押し引き"));
   for (const x of TIPS) assert.match(x.url, /^https:\/\//);
+});
+
+test("コメント：どの分析にも文が出て、数が少ないときは言い切らない", () => {
+  const game = parseMjlog(makeGame(3, false), sampleId(1));
+  const r = analyzeGame(game, 0);
+  const b = basic(r.records);
+  const texts = [overallComment(b, mergeStats([r.stat]), 1), compareComment(b), callComment(r.records), conditionComment(r.records), dayComment([r]),
+    placeComment(gameSummary([r.game])), haipaiComment(detail(r.records).haipai), ...["和了", "立直", "副露", "守備", "流局"].map((n) => sectionComment(n, r.records))];
+  for (const t of texts) assert.ok(t.length > 5 && !/NaN|undefined|null/.test(t), t);
+  assert.match(overallComment(b, r.stat, 1), /参考/);
+  const { ctx } = dealerRiichi();
+  const res = evaluateDiscards(ctx);
+  const scores = scoreDiscards(res, true);
+  for (const t of scores.keys()) assert.ok(!/NaN|undefined/.test(pickComment(res, scores, t, true)));
+  assert.match(pickComment(res, scores, res.best.t, true), /推奨と同じ/);
 });

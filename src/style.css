@@ -62,4 +62,7 @@ em.riichi{color:var(--man);border-color:var(--man)}
 details.card summary{cursor:pointer;font-weight:700}
 .tips{padding-left:0;list-style:none}.tips li{padding:6px 0;border-bottom:1px solid var(--line)}
 .bars small{display:block;margin-bottom:4px}
+.comment{margin:10px 0 0;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+.comment b{font-size:12px;color:var(--accent);margin-right:6px}
+#practice>.comment,#review .comment{margin:0 0 12px}
 footer{max-width:1100px;margin:24px auto;padding:0 16px;font-size:12px;color:var(--muted)}
