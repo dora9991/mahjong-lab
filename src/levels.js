@@ -2,7 +2,7 @@
 import { basic, gameSummary } from "./stats.js";
 import { rankOf } from "./situation.js";
 
-export const LEVEL_NAMES = { 般: "般卓（通常）", 上: "上級卓", 特: "特上卓", 鳳: "鳳凰卓" };
+export const LEVEL_NAMES = { 般: "般卓（通常）", 上: "上級卓", 特: "特上卓", 鳳: "鳳凰卓", 練: "対CPU" };
 const DAN_ORDER = ["天鳳位", "十段", "九段", "八段", "七段", "六段", "五段", "四段", "三段", "二段", "初段", "1級", "2級", "3級", "4級", "5級", "6級", "7級", "8級", "9級", "新人", "段位なし"];
 
 /** 成績の解析結果を、卓ごとにまとめる */
@@ -32,7 +32,7 @@ function seatRecords(game, seat) {
 /** 読み込んだ牌譜の全員を、卓×段位でまとめる */
 export function danRows(games) {
   const groups = new Map();
-  for (const game of games) {
+  for (const game of games.filter((g) => !g.cpu)) {
     for (let seat = 0; seat < 4; seat++) {
       const dan = game.dans[seat] || "段位なし";
       const key = `${game.level}|${dan}`;
@@ -51,10 +51,12 @@ export function danRows(games) {
 
 export function levelComment(rows) {
   if (!rows.length) return "";
-  const enough = rows.filter((r) => r.games >= 5);
+  const tenhou = rows.filter((r) => r.level !== "練");
+  if (!tenhou.length) return "対CPUの成績は、天鳳の成績と分けて数えます。";
+  const enough = tenhou.filter((r) => r.games >= 5);
   if (enough.length < 2) {
-    return rows.length === 1
-      ? `いま読み込んでいるのは${rows[0].label}の対局だけです。別の卓の牌譜を足すと比べられます。`
+    return tenhou.length === 1
+      ? `いま読み込んでいる天鳳の対局は${tenhou[0].label}だけです。別の卓の牌譜を足すと比べられます。`
       : "卓ごとに比べるには、2つ以上の卓でそれぞれ5戦以上が目安です。";
   }
   const [low, high] = [enough[0], enough[enough.length - 1]];

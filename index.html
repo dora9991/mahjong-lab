@@ -75,6 +75,75 @@ details.card summary{cursor:pointer;font-weight:700}
 #practice>.comment,#review .comment{margin:0 0 12px}
 .weights{display:grid;gap:4px;margin-bottom:10px;max-width:420px}.weights label{display:grid;grid-template-columns:6em 1fr 3.5em;gap:8px;align-items:center;font-size:13px}.weights input{padding:0;border:0;background:none;min-width:0}.weights em{font-style:normal;white-space:nowrap}.weights.lean{border-top:1px solid var(--line);padding-top:6px}
 button:disabled{opacity:.45;cursor:default}
+#play{scroll-margin-top:52px}
+.battle{--surface:#151a21;--ink:#f4f1e6;--muted:#a9b0bb;--line:#3b3522;--accent:#e2a21b;color:var(--ink);background:radial-gradient(120% 80% at 50% 0%,#3a0d14 0%,#12141b 45%,#07090d 100%);border:1px solid #6b5213;border-radius:18px;box-shadow:0 10px 30px rgb(0 0 0/.35),inset 0 0 0 1px rgb(255 216 106/.15)}
+.lobby{padding:12px;position:relative;overflow:hidden}.lobby .card{box-shadow:inset 0 1px 0 rgb(255 216 106/.18)}
+.lobby h2{letter-spacing:.08em;color:#ffd86a}
+.battle button.primary{background:linear-gradient(180deg,#ffd86a,#c8860a);border-color:#ffe9a8;color:#221600;font-weight:800;box-shadow:0 3px 0 #6d4700,0 0 14px rgb(255 190 40/.35)}
+.lobby .primary{font-size:18px;padding:10px 32px;letter-spacing:.1em}
+.arena{max-width:clamp(344px,calc(100vh - 225px),700px);margin:0 auto;padding:6px 4px 8px;overflow:hidden}
+.pbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 6px;font-size:13px;font-weight:700;color:#ffe9a8}
+.pbar button{font-size:12px;padding:3px 10px;color:var(--ink)}
+.stage{position:relative;perspective:1300px}
+.arena #ptable{max-width:none}
+.arena .table{transform:rotateX(17deg) scale(1.015);transform-origin:50% 62%;filter:drop-shadow(0 18px 14px rgb(0 0 0/.55));margin-top:-6px}
+.arena .result{color:var(--ink);background:linear-gradient(180deg,rgb(24 30 40/.97),rgb(8 10 15/.97));border:2px solid #c8930f;box-shadow:0 0 30px rgb(255 180 30/.35)}
+.arena .result h3{color:#ffd86a;font-size:17px}
+.result.reveal{animation:pop .45s cubic-bezier(.2,1.6,.4,1) 1.15s both}
+.rankname{font-size:clamp(28px,8vw,52px);font-weight:900;letter-spacing:.15em;margin:0;line-height:1.1;background:linear-gradient(180deg,#fff6cf,#ffb300 55%,#c0391b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000)}
+.stage.tense .table{animation:tense 1.6s ease-in-out infinite}
+.pactions{position:relative;z-index:2;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:54px;padding:2px 4px;margin-top:-30px}
+.pactions button{min-height:44px;min-width:84px;font-weight:900;font-size:17px;letter-spacing:.08em;color:#fff;border:2px solid rgb(255 255 255/.55);border-radius:10px;background:linear-gradient(180deg,#2f7fd6,#14407a);box-shadow:0 4px 0 #07182e;text-shadow:0 1px 2px #000}
+.pactions button:active{transform:translateY(3px);box-shadow:0 1px 0 #07182e}
+.pactions .a-ron,.pactions .a-tsumo{background:linear-gradient(180deg,#ff5a3c,#8f0d0d);box-shadow:0 4px 0 #3c0505;animation:beat .8s ease-in-out infinite;font-size:21px;min-width:110px}
+.pactions .a-riichi{background:linear-gradient(180deg,#ffcf4a,#b4560a);box-shadow:0 4px 0 #4d2200;animation:beat 1.1s ease-in-out infinite}
+.pactions .a-pass,.pactions .a-peek{background:linear-gradient(180deg,#59616e,#2a2f38)}
+.pactions .a-next{background:linear-gradient(180deg,#ffd86a,#c8860a);color:#221600;text-shadow:none}
+.pactions .tile{width:18px;height:25px}
+.phand{display:flex;justify-content:center;padding:2px 2px 0;border-radius:10px;border:2px solid transparent}
+.phand.myturn{border-color:rgb(255 216 106/.75);box-shadow:0 0 18px rgb(255 190 40/.35),inset 0 0 18px rgb(255 190 40/.18)}
+.ptile{flex:0 1 46px;min-width:0;padding:10px 1px 4px;border:0;background:none;border-radius:4px}
+.ptile .tile{width:100%;height:auto;margin:0;aspect-ratio:30/42;transition:transform .09s;filter:drop-shadow(0 5px 3px rgb(0 0 0/.55))}
+.ptile.drawn{margin-left:8px}.ptile.sel .tile{transform:translateY(-10px) scale(1.06)}.ptile.off .tile{filter:brightness(.5)}
+@media (hover:hover){.ptile:not([aria-disabled]):hover .tile{transform:translateY(-8px) scale(1.06);filter:drop-shadow(0 8px 6px rgb(255 190 40/.55))}}
+.ptoggles{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:12px;color:var(--muted);margin-top:6px}
+.table .drop{animation:drop .22s ease-out}
+.fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+.lobby.over>.fx{position:fixed}
+.cut{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.cut .band{position:absolute;left:-10%;right:-10%;top:37%;height:26%;transform:skewY(-6deg);background:linear-gradient(90deg,transparent,var(--c) 18%,var(--c) 82%,transparent);border-top:3px solid #fff;border-bottom:3px solid #fff;animation:band 1s ease-out both}
+.cut .word{position:relative;font-size:clamp(56px,17vw,120px);font-weight:900;font-style:italic;letter-spacing:.08em;line-height:1;color:#fff;text-shadow:0 0 18px var(--c),3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;animation:slam .42s cubic-bezier(.2,1.7,.35,1) both}
+.cut .sub{position:relative;font-size:clamp(14px,3.6vw,22px);font-weight:800;color:#fff;text-shadow:2px 2px 0 #000;animation:slam .42s .12s both}
+.cut.from1 .word{--from:120%}.cut.from3 .word{--from:-120%}
+.cut-pon{--c:#d9480f}.cut-chi{--c:#1b8a4b}.cut-kan{--c:#7b2fd0}.cut-riichi{--c:#d10f2f}.cut-win{--c:#b3121f}.cut-mywin{--c:#d99400}.cut-kyoku{--c:#1b2a44}.cut-draw{--c:#4a515e}
+.cut-riichi{background:radial-gradient(circle,rgb(255 40 40/.28),transparent 65%)}
+.cut-win,.cut-mywin{animation:flash .5s ease-out}
+.cut-win .band,.cut-mywin .band,.cut-riichi .band{animation-duration:1.4s}
+.cut-kyoku .word{font-size:clamp(40px,11vw,76px);color:#ffd86a;font-style:normal}
+.burst{position:absolute;inset:0}
+.burst i{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:2px;animation:spark 1.2s var(--d) cubic-bezier(.1,.7,.3,1) both}
+.burst .rays{position:absolute;left:50%;top:50%;width:160%;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(rgb(255 216 106/.3) 0 6deg,transparent 6deg 18deg);mask:radial-gradient(circle,#000 0,transparent 62%);-webkit-mask:radial-gradient(circle,#000 0,transparent 62%);animation:rays 1.5s ease-out both}
+.shake{animation:shake .45s linear}
+.finish{text-align:center;position:relative}.finish table td,.finish table th{text-align:left}.finish table .num{text-align:right}
+.bigplace{font-size:92px;font-weight:900;font-style:italic;margin:0;line-height:1.1;background:linear-gradient(180deg,#f3f6fa,#8b95a5);-webkit-background-clip:text;background-clip:text;color:transparent;animation:slam .6s cubic-bezier(.2,1.7,.35,1) both}
+.bigplace small{font-size:28px;color:var(--muted)}
+.finish.place1 .bigplace{background-image:linear-gradient(180deg,#fff6cf,#ffb300 60%,#a96800)}
+.finish.place4 .bigplace{background-image:linear-gradient(180deg,#9fb4d8,#3d4b6b)}
+@keyframes slam{from{opacity:0;transform:translateX(var(--from,0)) scale(2.6)}to{opacity:1;transform:none}}
+@keyframes band{0%{opacity:0;transform:translateX(-60%) skewY(-6deg)}18%{opacity:.95;transform:skewY(-6deg)}80%{opacity:.95}100%{opacity:0;transform:translateX(30%) skewY(-6deg)}}
+@keyframes flash{0%{background:rgb(255 255 255/.85)}100%{background:transparent}}
+@keyframes spark{from{opacity:1;transform:translate(0,0) scale(1.4) rotate(0)}to{opacity:0;transform:translate(var(--x),var(--y)) scale(.4) rotate(340deg)}}
+@keyframes rays{0%{opacity:0;rotate:0deg;scale:.3}20%{opacity:1}100%{opacity:0;rotate:50deg;scale:1.1}}
+@keyframes shake{0%,100%{translate:0}15%{translate:-9px 4px}30%{translate:8px -5px}45%{translate:-6px -3px}60%{translate:5px 3px}80%{translate:-2px 1px}}
+@keyframes drop{from{opacity:.2;transform:translateY(-16px) scale(1.35)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;scale:.7}to{opacity:1;scale:1}}
+@keyframes beat{50%{scale:1.07;filter:brightness(1.3)}}
+@keyframes tense{50%{filter:drop-shadow(0 0 16px rgb(255 40 40/.85))}}
+@media (max-width:760px){.arena .table{transform:rotateX(12deg) scale(1.01)}.pactions button{min-width:72px;font-size:15px}.arena{padding:4px 2px 8px}}
+@media (prefers-reduced-motion:reduce){.fx .burst,.fx .band{display:none}.cut,.cut .word,.cut .sub,.bigplace,.result.reveal,.shake,.stage.tense .table,.table .drop,.pactions button{animation:none!important}}
+.lastresult{text-align:center}.lastresult .tile{width:22px;height:31px;margin:0}.lastresult .draw,.lastresult .meld{margin-left:8px}
+#play select{margin-right:8px}
+.result[hidden]{display:none}
 footer{max-width:1100px;margin:24px auto;padding:0 16px;font-size:12px;color:var(--muted)}
 </style>
 </head>
@@ -86,6 +155,7 @@ footer{max-width:1100px;margin:24px auto;padding:0 16px;font-size:12px;color:var
 </header>
 <nav>
   <button data-tab="load" class="on">読み込み</button>
+  <button data-tab="play">対局</button>
   <button data-tab="stats">成績</button>
   <button data-tab="flags">気になる局面</button>
   <button data-tab="practice">練習</button>
@@ -111,6 +181,7 @@ footer{max-width:1100px;margin:24px auto;padding:0 16px;font-size:12px;color:var
     <p><button id="sample">サンプルで試す</button></p>
     <div class="card"><h2>読み込んだ対局</h2><div id="list"></div></div>
   </section>
+  <section id="tab-play" hidden><div id="play"></div></section>
   <section id="tab-stats" hidden><div id="stats"></div></section>
   <section id="tab-flags" hidden><div id="flags"></div></section>
   <section id="tab-practice" hidden><div id="practice"></div></section>
@@ -359,7 +430,7 @@ function scoreHand(h) {
     if (yakumanList.length) {
       const n = yakumanList.length;
       const p = pointsFrom(0, 0, h.dealer, h.tsumo, n);
-      results.push({ yaku: yakumanList, han: 13 * n, fu: 0, yakuman: n, ...p });
+      results.push({ yaku: yakumanList, list: yakumanList.map((y) => [y, 13]), han: 13 * n, fu: 0, yakuman: n, ...p });
       return;
     }
     if (!yaku.length) return;
@@ -369,7 +440,9 @@ function scoreHand(h) {
     if (ura) names.push(`裏ドラ${ura}`);
     if (h.aka) names.push(`赤${h.aka}`);
     han += bonus;
-    results.push({ yaku: names, han, fu, yakuman: 0, ...pointsFrom(han, fu, h.dealer, h.tsumo) });
+    // list は役ごとの翻数（牌譜の記録に使う）
+    const list = [...yaku, ...[["ドラ", dora], ["裏ドラ", ura], ["赤ドラ", h.aka]].filter((x) => x[1])];
+    results.push({ yaku: names, list, han, fu, yakuman: 0, ...pointsFrom(han, fu, h.dealer, h.tsumo) });
   };
 
   const commonYakuman = [];
@@ -553,6 +626,8 @@ function parseMjlog(xml, id = "") {
       game.kuitan = !(f & 0x04);
       game.hanchan = !!(f & 0x08);
       game.level = ["般", "上", "特", "鳳"][((f & 0x20) >> 4) | ((f & 0x80) >> 7)];
+      // このアプリでの CPU との対局
+      if (a.cpu) { game.level = "練"; game.cpu = true; }
     } else if (tag === "UN" && a.n0 !== undefined && a.dan) {
       game.names = [0, 1, 2, 3].map((i) => decodeURIComponent(a["n" + i] || ""));
       game.dans = nums(a.dan).map((d) => DAN[d] || "");
@@ -1821,7 +1896,7 @@ function insights(b, st, n, target = { win: 0.225, deal: 0.12, riichi: 0.195, ca
 // 卓（般・上級・特上・鳳凰）と段位ごとの成績
 
 
-const LEVEL_NAMES = { 般: "般卓（通常）", 上: "上級卓", 特: "特上卓", 鳳: "鳳凰卓" };
+const LEVEL_NAMES = { 般: "般卓（通常）", 上: "上級卓", 特: "特上卓", 鳳: "鳳凰卓", 練: "対CPU" };
 const DAN_ORDER = ["天鳳位", "十段", "九段", "八段", "七段", "六段", "五段", "四段", "三段", "二段", "初段", "1級", "2級", "3級", "4級", "5級", "6級", "7級", "8級", "9級", "新人", "段位なし"];
 
 /** 成績の解析結果を、卓ごとにまとめる */
@@ -1851,7 +1926,7 @@ function seatRecords(game, seat) {
 /** 読み込んだ牌譜の全員を、卓×段位でまとめる */
 function danRows(games) {
   const groups = new Map();
-  for (const game of games) {
+  for (const game of games.filter((g) => !g.cpu)) {
     for (let seat = 0; seat < 4; seat++) {
       const dan = game.dans[seat] || "段位なし";
       const key = `${game.level}|${dan}`;
@@ -1870,10 +1945,12 @@ function danRows(games) {
 
 function levelComment(rows) {
   if (!rows.length) return "";
-  const enough = rows.filter((r) => r.games >= 5);
+  const tenhou = rows.filter((r) => r.level !== "練");
+  if (!tenhou.length) return "対CPUの成績は、天鳳の成績と分けて数えます。";
+  const enough = tenhou.filter((r) => r.games >= 5);
   if (enough.length < 2) {
-    return rows.length === 1
-      ? `いま読み込んでいるのは${rows[0].label}の対局だけです。別の卓の牌譜を足すと比べられます。`
+    return tenhou.length === 1
+      ? `いま読み込んでいる天鳳の対局は${tenhou[0].label}だけです。別の卓の牌譜を足すと比べられます。`
       : "卓ごとに比べるには、2つ以上の卓でそれぞれ5戦以上が目安です。";
   }
   const [low, high] = [enough[0], enough[enough.length - 1]];
@@ -2349,11 +2426,18 @@ function faceArt(t, red) {
     return `<rect x="${x - 2}" y="${y - h / 2}" width="4" height="${h - 1}" rx="2" fill="${c}"/><rect x="${x - 2.6}" y="${y - 0.9}" width="5.2" height="1.6" fill="${c}"/>`;
   }).join("");
 }
-const tileSymbol = (id, inner, fill = "#fdfbf3") => `<symbol id="${id}" viewBox="0 0 30 42"><rect x="0.5" y="0.5" width="29" height="41" rx="3.5" fill="#cfc6a8"/><rect x="0.5" y="0.5" width="29" height="39" rx="3.5" fill="${fill}" stroke="#8d876f" stroke-width="0.8"/>${inner}</symbol>`;
-const TILE_SPRITE = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">${
+const tileSymbol = (id, inner, fill = "url(#gFace)") => `<symbol id="${id}" viewBox="0 0 30 42"><rect x="0.5" y="0.5" width="29" height="41" rx="3.5" fill="#b3a57c"/><rect x="0.5" y="0.5" width="29" height="39" rx="3.5" fill="${fill}" stroke="#8d876f" stroke-width="0.8"/>${inner}</symbol>`;
+const TILE_SPRITE = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gFace" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.7" stop-color="#f8f4e6"/><stop offset="1" stop-color="#e4dcc2"/></linearGradient>
+<linearGradient id="gBack" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd86a"/><stop offset="0.5" stop-color="#c78a14"/><stop offset="1" stop-color="#7a4d00"/></linearGradient>
+<radialGradient id="gFelt" cx="0.5" cy="0.5" r="0.7"><stop offset="0" stop-color="#1d7a5c"/><stop offset="0.65" stop-color="#0e4636"/><stop offset="1" stop-color="#061c17"/></radialGradient>
+<linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="0.3" stop-color="#b8860b"/><stop offset="0.6" stop-color="#ffe28a"/><stop offset="1" stop-color="#7a5200"/></linearGradient>
+</defs>${
   Array.from({ length: 34 }, (_, t) => tileSymbol("tf" + t, faceArt(t, false))).join("")
 }${[4, 13, 22].map((t) => tileSymbol("tfr" + t, faceArt(t, true), "#fff0ec")).join("")}${
   tileSymbol("tfb", `<rect x="3" y="3" width="24" height="33" rx="2" fill="#2f6f8f"/>`, "#3d84a6")
+}${
+  tileSymbol("tfbg", `<rect x="3" y="3" width="24" height="33" rx="2" fill="url(#gBack)"/><path d="M15 9 L22 20 L15 31 L8 20 Z" fill="none" stroke="#fff3c4" stroke-width="1.2" opacity="0.7"/>`, "#9a6a08")
 }</svg>`;
 const faceId = (t, red) => "#tf" + (red ? "r" : "") + t;
 
@@ -2364,18 +2448,19 @@ const svgText = (s, x, y, size, { anchor = "middle", fill = "#fff", bold = false
 const escSvg = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /** 牌を1枚置く。side=横向き（占める大きさは 1.4w × w） */
-function put(id, x, y, w, game, { back = false, side = false, dim = false, faded = false, mark = false } = {}) {
+function put(id, x, y, w, game, { back = false, side = false, dim = false, faded = false, mark = false, battle = false, drop = false } = {}) {
   const h = w * 1.4;
   const t = id === null ? 0 : typeOf(id);
   const red = id !== null && isRedId(id, game.aka);
-  const art = `<use href="${back ? "#tfb" : faceId(t, red)}" width="${w}" height="${h}"/>` +
+  const art = (battle ? `<rect x="2.5" y="4" width="${w}" height="${h}" rx="3" fill="#000" opacity="0.34"/>` : "") +
+    `<use href="${back ? (battle ? "#tfbg" : "#tfb") : faceId(t, red)}" width="${w}" height="${h}"/>` +
     (dim ? `<rect width="${w}" height="${h}" rx="3" fill="#000" opacity="0.22"/>` : "") +
     (mark ? `<rect width="${w}" height="${h}" rx="3" fill="none" stroke="#ffd54a" stroke-width="3"/>` : "");
   const place = side ? `translate(${x + h} ${y}) rotate(90)` : `translate(${x} ${y})`;
-  return `<g transform="${place}"${faded ? ' opacity="0.35"' : ""} data-t="${back ? "?" : tileName(t)}">${art}</g>`;
+  return `<g transform="${place}"${faded ? ' opacity="0.35"' : ""} data-t="${back ? "?" : tileName(t)}">${drop ? `<g class="drop">${art}</g>` : art}</g>`;
 }
 
-function riverSvg(river, game, last) {
+function riverSvg(river, game, last, battle, fresh) {
   let x = 250, row = 0, col = 0, pending = false, out = "";
   river.forEach((d, i) => {
     if (col === 6 && row < 2) { row++; col = 0; x = 250; }
@@ -2383,7 +2468,7 @@ function riverSvg(river, game, last) {
     const side = d.riichi || pending;
     pending = side && d.called;
     const y = 438 + row * 43;
-    out += put(d.tile, x, side ? y + 12 : y, 30, game, { side, dim: d.tsumogiri, faded: d.called, mark: last === d.tile && i === river.length - 1 });
+    out += put(d.tile, x, side ? y + 12 : y, 30, game, { side, dim: d.tsumogiri, faded: d.called, mark: last === d.tile && i === river.length - 1, battle, drop: fresh && i === river.length - 1 });
     x += side ? 42 : 30;
     col++;
   });
@@ -2391,7 +2476,7 @@ function riverSvg(river, game, last) {
 }
 
 /** 鳴いた牌。右端から順に置き、鳴いた相手の方向の牌を横にする */
-function meldSvg(melds, p, game) {
+function meldSvg(melds, p, game, battle) {
   let right = 674, out = "";
   const w = 27, h = w * 1.4, bottom = 668.8;
   for (const m of melds) {
@@ -2408,38 +2493,38 @@ function meldSvg(melds, p, game) {
     let x = right - parts.reduce((s, q) => s + (q.side ? h : w), 0);
     right = x - 6;
     for (const q of parts) {
-      out += put(q.id, x, q.side ? bottom - w : bottom - h, w, game, { side: q.side, back: q.back });
-      if (q.added !== undefined) out += put(q.added, x, bottom - 2 * w, w, game, { side: true });
+      out += put(q.id, x, q.side ? bottom - w : bottom - h, w, game, { side: q.side, back: q.back, battle });
+      if (q.added !== undefined) out += put(q.added, x, bottom - 2 * w, w, game, { side: true, battle });
       x += q.side ? h : w;
     }
   }
   return out;
 }
 
-function handSvg(st, p, game, open) {
-  const hand = st.hands[p];
-  const drawn = st.draw !== null && hand.includes(st.draw) ? st.draw : null;
+function handSvg(st, p, game, open, hidden, battle) {
+  const hand = hidden ? [] : st.hands[p];
+  const drawn = !hidden && st.draw !== null && hand.includes(st.draw) ? st.draw : null;
   let x = 80, out = "";
   for (const id of hand) {
     if (id === drawn) continue;
-    out += put(id, x, 624, 32, game, { back: !open });
+    out += put(id, x, 624, 32, game, { back: !open, battle });
     x += 32;
   }
-  if (drawn !== null) out += put(drawn, x + 10, 624, 32, game, { back: !open });
+  if (drawn !== null) out += put(drawn, x + 10, 624, 32, game, { back: !open, battle });
   return out;
 }
 
 /**
  * 卓全体の SVG。seat が手前。
- * open: 他の3人の手牌を見せる／notes: 席ごとの名前の下の一言／banner: {p, text}
+ * open: 他の3人の手牌を見せる（true か、見せる席の Set）／hideOwn: 自分の手牌を描かない／notes: 席ごとの名前の下の一言／banner: {p, text}
  */
-function tableSvg(game, kyoku, st, seat, { open = false, notes = [], banner = null, actor = null } = {}) {
+function tableSvg(game, kyoku, st, seat, { open = false, hideOwn = false, notes = [], banner = null, actor = null, battle = false, fresh = null } = {}) {
   const rel = (q) => (q - seat + 4) % 4;
   const turn = (q) => `rotate(${-90 * rel(q)} 340 340)`;
   const last = st.lastDiscard;
   const all = [0, 1, 2, 3];
   const zones = all.map((q) => `<g transform="${turn(q)}">
-    ${handSvg(st, q, game, open || q === seat)}${meldSvg(st.melds[q], q, game)}${riverSvg(st.rivers[q], game, last?.p === q ? last.tile : null)}
+    ${handSvg(st, q, game, open === true || !!open.has?.(q) || q === seat, hideOwn && q === seat, battle)}${meldSvg(st.melds[q], q, game, battle)}${riverSvg(st.rivers[q], game, last?.p === q ? last.tile : null, battle, fresh === q)}
     ${st.riichi[q] ? `<rect x="300" y="431" width="80" height="6" rx="3" fill="#fff"/><circle cx="340" cy="434" r="2.6" fill="${INK_RED}"/>` : ""}
     ${actor === q ? `<rect x="262" y="424" width="156" height="4" rx="2" fill="#ffd54a"/>` : ""}</g>`).join("");
 
@@ -2451,7 +2536,7 @@ function tableSvg(game, kyoku, st, seat, { open = false, notes = [], banner = nu
     return svgText(`<tspan fill="${q === kyoku.oya ? "#ff9d8a" : "#9fd3b4"}">${wind(q)}</tspan> ${st.scores[q].toLocaleString("ja-JP")}`, x, y, 14, { anchor, bold: true });
   }).join("");
   const dora = [0, 1, 2, 3, 4].map((i) => put(st.doraInd[i] ?? null, 297.5 + i * 17, 300, 17, game, { back: st.doraInd[i] === undefined })).join("");
-  const center = `<rect x="250" y="250" width="180" height="180" rx="10" fill="#0d2a1e" stroke="#4f8a6c"/>
+  const center = `<rect x="250" y="250" width="180" height="180" rx="10" fill="${battle ? "#0a0f14" : "#0d2a1e"}" stroke="${battle ? "url(#gRim)" : "#4f8a6c"}" stroke-width="${battle ? 3 : 1}"/>
     ${svgText(`${roundName(kyoku.round)} ${kyoku.honba}本場`, 340, 292, 18, { bold: true })}${dora}
     ${svgText(`残り ${st.wall}　供託 ${st.sticks}`, 340, 344, 13, { fill: "#cfe3d8" })}${scores}`;
 
@@ -2469,7 +2554,9 @@ function tableSvg(game, kyoku, st, seat, { open = false, notes = [], banner = nu
   const shout = banner ? (([x, y]) => `<rect x="${x - 32}" y="${y - 21}" width="64" height="28" rx="14" fill="#c0202c" stroke="#fff"/>${svgText(banner.text, x, y, 16, { bold: true })}`)(at[rel(banner.p)]) : "";
 
   return `<svg class="table" viewBox="0 0 680 680" role="img" aria-label="${roundName(kyoku.round)}の卓">
-    <rect width="680" height="680" rx="16" fill="#1b5a41"/>${zones}${center}${names}${shout}</svg>`;
+    ${battle
+      ? `<rect width="680" height="680" rx="18" fill="url(#gFelt)"/><rect x="3" y="3" width="674" height="674" rx="16" fill="none" stroke="url(#gRim)" stroke-width="6"/><rect x="11" y="11" width="658" height="658" rx="11" fill="none" stroke="#ffd86a" stroke-opacity="0.25" stroke-width="1.5"/>`
+      : `<rect width="680" height="680" rx="16" fill="#1b5a41"/>`}${zones}${center}${names}${shout}</svg>`;
 }
 
 // ---------- 再生 ----------
@@ -2523,7 +2610,1017 @@ function resultHtml(game, kyoku) {
   }).join("");
 }
 
+// 対局の進行（四人麻雀・喰いタンあり・赤あり）。記録は天鳳と同じ形式で作るので、そのまま分析と再生に使える。
+// playGame は「人やAIの判断がいる所」で止まるジェネレーター。next(返事) で先へ進む。
+
+
+
+
+
+
+function makeRng(seed) {
+  let s = seed >>> 0 || 1;
+  return (n) => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let x = Math.imul(s ^ (s >>> 15), 1 | s);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return Math.floor((((x ^ (x >>> 14)) >>> 0) / 4294967296) * n);
+  };
+}
+
+function waitsOf(hand, meldCount) {
+  const c = countsOf(hand), out = [];
+  for (let t = 0; t < 34; t++) {
+    if (c[t] >= 4) continue;
+    c[t]++;
+    if (shanten(c, meldCount) === -1) out.push(t);
+    c[t]--;
+  }
+  return out;
+}
+const YAOCHU = [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33];
+
+// ---------- 鳴きの符号（parse.js の decodeMeld の逆） ----------
+function chiCode(base, ids, called, offset) {
+  const tiles = sortIds(ids);
+  const pt = (((base / 9) | 0) * 7 + (base % 9)) * 3 + tiles.indexOf(called);
+  return (pt << 10) | ((tiles[0] & 3) << 3) | ((tiles[1] & 3) << 5) | ((tiles[2] & 3) << 7) | 4 | offset;
+}
+function ponCode(t, ids, called, offset) {
+  const tiles = sortIds(ids);
+  const unused = [0, 1, 2, 3].find((i) => !tiles.includes(t * 4 + i));
+  return ((t * 3 + tiles.indexOf(called)) << 9) | (unused << 5) | 8 | offset;
+}
+
+/** 鳴いたあと、すぐには切れない牌（喰い替え） */
+function kuikaeOf(type, t, base) {
+  const out = [t];
+  if (type === "chi") {
+    if (t === base && base % 9 <= 5) out.push(t + 3);
+    if (t === base + 2 && base % 9 >= 1) out.push(t - 3);
+  }
+  return out;
+}
+
+/** 他家の牌に対してできるポン・カン・チー */
+function callOptions(hand, t, fromLeft, canKan) {
+  const out = { pon: null, kan: null, chi: [] };
+  const same = hand.filter((id) => id >> 2 === t);
+  const legal = (use, type, base) => hand.some((id) => !use.includes(id) && !kuikaeOf(type, t, base).includes(id >> 2));
+  // 赤は面子に入れる
+  const take = (x, n) => hand.filter((id) => id >> 2 === x).sort((a, b) => isRedId(b, true) - isRedId(a, true)).slice(0, n);
+  if (same.length >= 2 && legal(take(t, 2), "pon", t)) out.pon = take(t, 2);
+  if (same.length === 3 && canKan) out.kan = same;
+  if (fromLeft && t < 27) {
+    const n = t % 9;
+    for (const s of [n - 2, n - 1, n]) {
+      if (s < 0 || s > 6) continue;
+      const base = t - n + s;
+      const use = [base, base + 1, base + 2].filter((x) => x !== t).map((x) => take(x, 1)[0]);
+      if (use.every((x) => x !== undefined) && legal(use, "chi", base)) out.chi.push({ t: base, use });
+    }
+  }
+  return out.pon || out.kan || out.chi.length ? out : null;
+}
+
+function* playKyoku(env, round, honba, sticksIn) {
+  const { game, rnd, scores, xml } = env;
+  const oya = round % 4;
+  const wall = [...Array(136).keys()];
+  for (let i = 135; i > 0; i--) { const j = rnd(i + 1); [wall[i], wall[j]] = [wall[j], wall[i]]; }
+  if (env.stack) env.stack(wall, round);
+  const rinshanTiles = wall.splice(0, 4), doraTiles = wall.splice(0, 5), uraTiles = wall.splice(0, 5);
+  const haipai = [0, 1, 2, 3].map(() => sortIds(wall.splice(0, 13)));
+  const kyoku = { round, honba, sticks: sticksIn, oya, scores: scores.slice(), doraInd: [doraTiles[0]], haipai, events: [], agari: [], ryuukyoku: null };
+  game.kyokus.push(kyoku);
+  const st = initState(kyoku);
+  xml.push(`<INIT seed="${round},${honba},${sticksIn},1,1,${doraTiles[0]}" ten="${scores.map((s) => s / 100)}" oya="${oya}" ${haipai.map((h, i) => `hai${i}="${h}"`).join(" ")}/>`);
+  const view = () => ({ game, kyoku, st, furiten: furiten(0) });
+  const emit = (text, ev) => { xml.push(text); kyoku.events.push(ev); applyEvent(st, ev); };
+
+  let live = 70, sticks = sticksIn, kans = 0, pendingDora = 0, firstRound = true;
+  const kanOwners = new Set();
+  const discards = [new Set(), new Set(), new Set(), new Set()];
+  const riichi = [null, null, null, null];
+  const ippatsu = [false, false, false, false];
+  const tempFuriten = [false, false, false, false];
+  const riichiFuriten = [false, false, false, false];
+
+  function furiten(p) {
+    return tempFuriten[p] || riichiFuriten[p] || waitsOf(st.hands[p].length % 3 === 1 ? st.hands[p] : [], st.melds[p].length).some((t) => discards[p].has(t));
+  }
+  const flipDora = () => {
+    while (pendingDora > 0 && st.doraInd.length < 5) {
+      const ind = doraTiles[st.doraInd.length];
+      emit(`<DORA hai="${ind}" />`, { type: "dora", ind });
+      pendingDora--;
+    }
+  };
+
+  // 和了の点。役がなければ null
+  function winInfo(p, tile, tsumo, extra = {}) {
+    const hand = tsumo ? st.hands[p] : [...st.hands[p], tile];
+    const concealed = countsOf(hand);
+    if (shanten(concealed, st.melds[p].length) !== -1) return null;
+    const ids = [...hand, ...st.melds[p].flatMap((m) => m.tiles)];
+    let r = scoreHand({
+      concealed, melds: st.melds[p].map((m) => ({ type: m.type, t: m.t })), win: tile >> 2, tsumo,
+      riichi: !!riichi[p], doubleRiichi: !!riichi[p]?.double, ippatsu: ippatsu[p],
+      roundWind: 27 + Math.min(3, (round / 4) | 0), seatWind: 27 + ((p - oya + 4) % 4), dealer: p === oya,
+      doraInd: st.doraInd.map((x) => x >> 2), uraInd: uraTiles.slice(0, st.doraInd.length).map((x) => x >> 2),
+      aka: ids.filter((x) => isRedId(x, true)).length, ...extra,
+    });
+    if (tsumo && firstRound && !discards[p].size && !extra.rinshan) {
+      const name = p === oya ? "天和" : "地和";
+      const n = (r?.yakuman || 0) + 1;
+      const yaku = [name, ...(r?.yakuman ? r.yaku : [])];
+      r = { yaku, list: yaku.map((y) => [y, 13]), han: 13 * n, fu: 0, yakuman: n, ...pointsFrom(0, 0, p === oya, true, n) };
+    }
+    return r;
+  }
+
+  function agariXml(who, from, tile, r, delta) {
+    const tsumo = who === from;
+    const hand = sortIds(tsumo ? st.hands[who] : [...st.hands[who], tile]);
+    const id = (n) => (n === "場風" ? 14 + Math.min(3, (round / 4) | 0) : n === "自風" ? 10 + ((who - oya + 4) % 4) : YAKU_NAMES.indexOf(n));
+    const yaku = r.yakuman ? [] : r.list.flatMap(([n, han]) => [id(n), han]);
+    const yakuman = r.yakuman ? r.yaku.map(id) : [];
+    const melds = env.codes[who];
+    const dora = st.doraInd, ura = riichi[who] ? uraTiles.slice(0, st.doraInd.length) : [];
+    const before = scores.slice();
+    for (let i = 0; i < 4; i++) scores[i] += delta[i];
+    const sc = before.flatMap((s, i) => [s / 100, delta[i] / 100]);
+    xml.push(`<AGARI ba="${honba},${sticks}" hai="${hand}"${melds.length ? ` m="${melds}"` : ""} machi="${tile}" ten="${r.fu},${r.total},0" ${r.yakuman ? `yakuman="${yakuman}"` : `yaku="${yaku}"`} doraHai="${dora}"${ura.length ? ` doraHaiUra="${ura}"` : ""} who="${who}" fromWho="${from}" sc="${sc}" />`);
+    const list = [];
+    for (let i = 0; i < yaku.length; i += 2) list.push({ id: yaku[i], han: yaku[i + 1] });
+    kyoku.agari.push({
+      who, from, fu: r.fu, points: r.total, yaku: list, yakuman, hand, melds: melds.map((m) => decodeMeld(who, m)),
+      winTile: tile, doraInd: dora.slice(), uraInd: ura, deltas: delta,
+    });
+  }
+
+  // wins: [{who, r}]。供託は放銃者から近い人が取る
+  function settleWins(wins, from, tile) {
+    let pot = sticks * 1000;
+    for (const { who, r } of wins) {
+      const delta = [0, 0, 0, 0];
+      for (let q = 0; q < 4; q++) {
+        if (q === who) continue;
+        if (who === from) delta[q] = -((who === oya ? r.each : q === oya ? r.oyaPay : r.koPay) + honba * 100);
+        else if (q === from) delta[q] = -(r.ron + honba * 300);
+      }
+      delta[who] = -delta.reduce((a, b) => a + b, 0) + pot;
+      pot = 0;
+      agariXml(who, from, tile, r, delta);
+    }
+    sticks = 0;
+    return { type: "win", winners: wins.map((w) => w.who), dealerKeeps: wins.some((w) => w.who === oya), sticks };
+  }
+
+  function drawHand(type, delta, show) {
+    const before = scores.slice();
+    for (let i = 0; i < 4; i++) scores[i] += delta[i];
+    const hands = [0, 1, 2, 3].map((i) => (show[i] ? st.hands[i].slice() : null));
+    xml.push(`<RYUUKYOKU ba="${honba},${sticks}"${type ? ` type="${type}"` : ""} sc="${before.flatMap((s, i) => [s / 100, delta[i] / 100])}" ${hands.map((h, i) => (h ? `hai${i}="${h}"` : "")).join(" ")} />`);
+    kyoku.ryuukyoku = { type, deltas: delta, hands };
+  }
+  const abort = (type, show = [false, false, false, false]) => {
+    drawHand(type, [0, 0, 0, 0], show);
+    return { type: "abort", dealerKeeps: true, sticks };
+  };
+
+  function exhaustive() {
+    const tenpai = [0, 1, 2, 3].map((p) => waitsOf(st.hands[p], st.melds[p].length).length > 0);
+    const nagashi = [0, 1, 2, 3].filter((p) => st.rivers[p].length && st.rivers[p].every((d) => !d.called && isYaochu(d.tile >> 2)));
+    const delta = [0, 0, 0, 0];
+    if (nagashi.length) {
+      for (const w of nagashi) {
+        for (let q = 0; q < 4; q++) {
+          if (q === w) continue;
+          const pay = w === oya || q === oya ? 4000 : 2000;
+          delta[q] -= pay;
+          delta[w] += pay;
+        }
+      }
+    } else {
+      const n = tenpai.filter(Boolean).length;
+      if (n && n < 4) for (let p = 0; p < 4; p++) delta[p] = tenpai[p] ? 3000 / n : -3000 / (4 - n);
+    }
+    drawHand(nagashi.length ? "nm" : "", delta, tenpai);
+    return { type: "draw", dealerKeeps: tenpai[oya], sticks };
+  }
+
+  let turn = oya, needDraw = true, rinshan = false, kuikae = [];
+  env.codes = [[], [], [], []];
+  for (;;) {
+    const p = turn;
+    let drawn = null;
+    if (needDraw) {
+      if (!rinshan && live === 0) return exhaustive();
+      drawn = rinshan ? rinshanTiles.shift() : wall.pop();
+      live--;
+      emit(`<${"TUVW"[p]}${drawn}/>`, { type: "draw", p, tile: drawn });
+      yield { type: "show", what: "draw", seat: p, view: view() };
+    }
+    const hand = st.hands[p];
+    const closed = st.melds[p].every((m) => m.type === "ankan");
+    const winR = drawn !== null ? winInfo(p, drawn, true, { rinshan, haitei: live === 0 && !rinshan }) : null;
+    const wasRinshan = rinshan;
+    rinshan = false;
+
+    const offer = { type: "turn", seat: p, drawn, tsumo: !!winR, riichiTiles: [], ankan: [], kakan: [], kyushu: false, riichi: !!riichi[p] };
+    offer.discardable = riichi[p] ? [drawn] : hand.filter((id) => !kuikae.includes(id >> 2));
+    const c = countsOf(hand);
+    if (drawn !== null && live > 0 && kans < 4) {
+      for (let t = 0; t < 34; t++) {
+        if (c[t] !== 4) continue;
+        if (riichi[p]) {
+          // 立直後の暗槓は、ツモった牌で、待ちが変わらないときだけ
+          if (drawn >> 2 !== t) continue;
+          const before = waitsOf(hand.filter((x) => x !== drawn), st.melds[p].length).join();
+          if (waitsOf(hand.filter((x) => x >> 2 !== t), st.melds[p].length + 1).join() !== before) continue;
+        }
+        offer.ankan.push(t);
+      }
+      if (!riichi[p]) offer.kakan = st.melds[p].filter((m) => m.type === "pon" && c[m.t]).map((m) => m.t);
+    }
+    if (!riichi[p] && closed && scores[p] >= 1000 && live >= 4) {
+      offer.riichiTiles = offer.discardable.filter((id) => {
+        const cc = c.slice();
+        cc[id >> 2]--;
+        return shanten(cc, st.melds[p].length) === 0;
+      });
+    }
+    offer.kyushu = drawn !== null && firstRound && !discards[p].size && YAOCHU.filter((t) => c[t]).length >= 9;
+
+    let act;
+    if (riichi[p] && !offer.tsumo && !offer.ankan.length) act = { type: "discard", tile: drawn };
+    else act = yield { ...offer, view: view() };
+
+    if (act.type === "tsumo" && offer.tsumo) return settleWins([{ who: p, r: winR }], p, drawn);
+    if (act.type === "kyushu" && offer.kyushu) return abort("yao9", [0, 1, 2, 3].map((i) => i === p));
+    // 見逃した立直者はフリテン
+    if (offer.tsumo && riichi[p]) riichiFuriten[p] = true;
+
+    if ((act.type === "ankan" && offer.ankan.includes(act.t)) || (act.type === "kakan" && offer.kakan.includes(act.t))) {
+      flipDora();
+      const t = act.t;
+      let code;
+      if (act.type === "ankan") code = (t * 4) << 8;
+      else {
+        const i = env.codes[p].findIndex((m) => decodeMeld(p, m).type === "pon" && decodeMeld(p, m).t === t);
+        code = (env.codes[p][i] & ~8) | 16;
+        env.codes[p].splice(i, 1);
+      }
+      env.codes[p].push(code);
+      const added = act.type === "kakan" ? st.hands[p].find((id) => id >> 2 === t) : null;
+      emit(`<N who="${p}" m="${code}" />`, { type: "call", p, meld: decodeMeld(p, code) });
+      yield { type: "show", what: "call", seat: p, view: view() };
+      if (act.type === "kakan") {
+        // 槍槓
+        const offers = {};
+        for (const q of [1, 2, 3].map((k) => (p + k) % 4)) {
+          if (!waitsOf(st.hands[q], st.melds[q].length).includes(t)) continue;
+          const r = !furiten(q) && winInfo(q, added, false, { chankan: true });
+          if (r) offers[q] = { ron: r };
+        }
+        if (Object.keys(offers).length) {
+          const picks = yield { type: "react", tile: added, from: p, offers, view: view() };
+          const wins = [1, 2, 3].map((k) => (p + k) % 4).filter((q) => offers[q] && picks?.[q]?.type === "ron").map((who) => ({ who, r: offers[who].ron }));
+          if (wins.length) return settleWins(wins, p, added);
+          for (const q of Object.keys(offers)) { tempFuriten[q] = true; if (riichi[q]) riichiFuriten[q] = true; }
+        }
+      }
+      kans++;
+      kanOwners.add(p);
+      firstRound = false;
+      ippatsu.fill(false);
+      pendingDora++;
+      if (act.type === "ankan") flipDora();
+      kuikae = [];
+      needDraw = true;
+      rinshan = true;
+      continue;
+    }
+
+    // 打牌
+    let tile = act.tile;
+    if (!offer.discardable.includes(tile)) tile = offer.discardable.includes(drawn) ? drawn : offer.discardable[offer.discardable.length - 1];
+    const declare = !!act.riichi && offer.riichiTiles.includes(tile);
+    const firstDiscard = !discards[p].size && firstRound;
+    if (declare) emit(`<REACH who="${p}" step="1"/>`, { type: "riichi", p, step: 1 });
+    emit(`<${"DEFG"[p]}${tile}/>`, { type: "discard", p, tile });
+    const t = tile >> 2;
+    discards[p].add(t);
+    tempFuriten[p] = false;
+    ippatsu[p] = false;
+    kuikae = [];
+    if (!wasRinshan || pendingDora) flipDora();
+    yield { type: "show", what: declare ? "riichi" : "discard", seat: p, view: view() };
+
+    // ロン・鳴き
+    const order = [1, 2, 3].map((k) => (p + k) % 4);
+    const offers = {};
+    const waiting = [];
+    for (const q of order) {
+      const o = {};
+      if (waitsOf(st.hands[q], st.melds[q].length).includes(t)) {
+        waiting.push(q);
+        const r = !furiten(q) && winInfo(q, tile, false, { haitei: live === 0 });
+        if (r) o.ron = r;
+      }
+      if (!riichi[q] && live > 0) Object.assign(o, callOptions(st.hands[q], t, q === (p + 1) % 4, kans < 4) || {});
+      if (o.ron || o.pon || o.kan || o.chi?.length) offers[q] = o;
+    }
+    const picks = Object.keys(offers).length ? (yield { type: "react", tile, from: p, offers, view: view() }) || {} : {};
+    const wins = order.filter((q) => offers[q]?.ron && picks[q]?.type === "ron").map((who) => ({ who, r: offers[who].ron }));
+    if (wins.length === 3) return abort("ron3", [0, 1, 2, 3].map((i) => i !== p));
+    if (wins.length) return settleWins(wins, p, tile);
+    for (const q of waiting) { tempFuriten[q] = true; if (riichi[q]) riichiFuriten[q] = true; }
+
+    if (declare) {
+      scores[p] -= 1000;
+      sticks++;
+      riichi[p] = { double: firstDiscard };
+      ippatsu[p] = true;
+      emit(`<REACH who="${p}" ten="${scores.map((s) => s / 100)}" step="2"/>`, { type: "riichi", p, step: 2 });
+      if (riichi.every(Boolean)) return abort("reach4", [true, true, true, true]);
+    }
+    if (kans === 4 && kanOwners.size > 1) return abort("kan4");
+    if (firstRound && t >= 27 && t <= 30 && discards.every((d) => d.size === 1 && d.has(t))) return abort("kaze4");
+
+    const caller = order.find((q) => offers[q] && ((picks[q]?.type === "pon" && offers[q].pon) || (picks[q]?.type === "daiminkan" && offers[q].kan))) ??
+      order.find((q) => picks[q]?.type === "chi" && offers[q]?.chi?.some((x) => x.t === picks[q].t));
+    if (caller === undefined) {
+      turn = (p + 1) % 4;
+      needDraw = true;
+      continue;
+    }
+    const type = picks[caller].type;
+    const offset = (p - caller + 4) % 4;
+    let code;
+    if (type === "pon") code = ponCode(t, [...offers[caller].pon, tile], tile, offset);
+    else if (type === "daiminkan") code = (tile << 8) | offset;
+    else {
+      const chi = offers[caller].chi.find((x) => x.t === picks[caller].t);
+      code = chiCode(chi.t, [...chi.use, tile], tile, offset);
+    }
+    env.codes[caller].push(code);
+    flipDora();
+    emit(`<N who="${caller}" m="${code}" />`, { type: "call", p: caller, meld: decodeMeld(caller, code) });
+    firstRound = false;
+    ippatsu.fill(false);
+    turn = caller;
+    if (type === "daiminkan") {
+      kans++;
+      kanOwners.add(caller);
+      pendingDora++;
+      needDraw = true;
+      rinshan = true;
+    } else {
+      needDraw = false;
+      kuikae = kuikaeOf(type, t, type === "chi" ? picks[caller].t : t);
+    }
+    yield { type: "show", what: "call", seat: caller, view: view() };
+  }
+}
+
+/**
+ * 1ゲーム。cfg: { hanchan, rnd, names, record }。record.xml に記録がたまる。
+ * yield するのは show（画面を見せる）／turn（自分の番）／react（ロン・鳴き）／end（局の終わり）
+ */
+function* playGame({ hanchan = false, rnd, names, record = {}, stack = null }) {
+  const game = { id: "", names, dans: ["", "", "", ""], rates: [], kyokus: [], aka: true, kuitan: true, hanchan, level: "練", cpu: true, final: null };
+  const xml = [`<mjloggm ver="2.3"><GO type="${hanchan ? 9 : 1}" lobby="0" cpu="1"/>`,
+    `<UN ${names.map((n, i) => `n${i}="${encodeURIComponent(n)}"`).join(" ")} dan="-1,-1,-1,-1"/><TAIKYOKU oya="0"/>`];
+  const scores = [25000, 25000, 25000, 25000];
+  const env = { game, rnd, scores, xml, codes: null, stack };
+  let done = xml.length;
+  // 途中でやめても、終わった局までの記録を取り出せる
+  record.xml = () => (done > 2 ? xml.slice(0, done).join("") + "</mjloggm>" : null);
+  const last = hanchan ? 7 : 3;
+  let round = 0, honba = 0, sticks = 0;
+
+  for (;;) {
+    const oya = round % 4;
+    const result = yield* playKyoku(env, round, honba, sticks);
+    sticks = result.sticks;
+    done = xml.length;
+    const renchan = result.dealerKeeps;
+    const top = Math.max(...scores);
+    const dealerTop = scores.indexOf(top) === oya && top >= 30000;
+    let over = scores.some((s) => s < 0);
+    if (renchan) {
+      if (result.type !== "abort" && round >= last && dealerTop) over = true;
+      else if (result.type !== "abort" && round > last && top >= 30000) over = true;
+      honba++;
+    } else {
+      round++;
+      honba = result.type === "win" ? 0 : honba + 1;
+      if (round > last && top >= 30000) over = true;
+      if (round > last + 4) over = true;
+    }
+    if (over) break;
+    yield { type: "end", result, final: false, view: { game, kyoku: game.kyokus[game.kyokus.length - 1], st: null } };
+  }
+
+  // 残った供託はトップへ
+  if (sticks) scores[scores.indexOf(Math.max(...scores))] += sticks * 1000;
+  game.final = scores.slice();
+  xml[xml.length - 1] = xml[xml.length - 1].replace(/ ?\/>$/, ` owari="${scores.flatMap((s) => [s / 100, ((s - 25000) / 1000).toFixed(1)])}" />`);
+  done = xml.length;
+  return { xml: xml.join("") + "</mjloggm>", scores, game };
+}
+
+// CPU の打ち手。強さ（判断の深さ）と打ち方（型）を組み合わせる。
+// 見るのは自分の手牌と公開されている情報だけで、他家の手牌や山は渡さない。
+
+
+
+
+const STRENGTHS = ["初級", "中級", "上級"];
+const AI_STYLES = ["バランス型", "面前型", "鳴き型", "打点型", "守備型"];
+
+const hide = (view, seat) => ({ ...view.st, hands: view.st.hands.map((h, i) => (i === seat ? h : [])) });
+const contextFor = (view, seat) => makeContext(view.game, view.kyoku, hide(view, seat), seat);
+const chance = (rnd, p) => rnd(1000) < p * 1000;
+
+// 同じ種類なら赤でないもの、ツモった牌を先に切る
+function tileFor(t, offer) {
+  const ids = offer.discardable.filter((id) => id >> 2 === t);
+  const plain = ids.filter((id) => !isRedId(id, true));
+  const pool = plain.length ? plain : ids;
+  return pool.includes(offer.drawn) ? offer.drawn : pool[0];
+}
+
+// 受け入れ枚数だけで並べた打牌の候補
+function byEfficiency(ctx, offer) {
+  const hand = ctx.st.hands[ctx.seat], mc = ctx.st.melds[ctx.seat].length;
+  const c = countsOf(hand);
+  return [...new Set(offer.discardable.map((id) => id >> 2))].map((t) => {
+    c[t]--;
+    const u = ukeire(c, mc, ctx.visible);
+    c[t]++;
+    const dora = ctx.doraTypes.includes(t) ? 1 : 0;
+    const d = ctx.threats.length ? tileDanger(ctx.st, ctx.threats, t, ctx.visible, ctx.doraTypes, DEFAULT_RATES).rate : 0;
+    return { t, shanten: u.shanten, ukeire: u.total, dora, danger: d };
+  }).sort((a, b) => a.shanten - b.shanten || b.ukeire - a.ukeire || a.dora - b.dora || isYaochu(b.t) - isYaochu(a.t));
+}
+const safestOf = (list) => [...list].sort((a, b) => a.danger - b.danger || a.shanten - b.shanten || b.ukeire - a.ukeire)[0];
+
+// 打点型：1色に寄っていれば、ほかの色を先に切る
+function flushDiscard(ctx, list) {
+  const c = countsOf(ctx.st.hands[ctx.seat]);
+  const melds = ctx.st.melds[ctx.seat];
+  const all = c.slice();
+  for (const m of melds) for (const id of m.tiles) all[id >> 2]++;
+  const suit = [0, 1, 2].find((s) => all.reduce((n, x, i) => n + (i >= 27 || ((i / 9) | 0) === s ? x : 0), 0) >= 10 &&
+    melds.every((m) => m.t >= 27 || ((m.t / 9) | 0) === s));
+  if (suit === undefined) return null;
+  return list.filter((x) => x.t < 27 && ((x.t / 9) | 0) !== suit && x.shanten <= list[0].shanten + 1)
+    .sort((a, b) => a.shanten - b.shanten || b.ukeire - a.ukeire)[0] || null;
+}
+
+function chooseDiscard(view, offer, profile, rnd) {
+  const seat = offer.seat;
+  const ctx = contextFor(view, seat);
+  const { strength, style } = profile;
+  const riichiThreat = ctx.threats.some((t) => t.riichi);
+  const canRiichi = (t) => offer.riichiTiles.some((id) => id >> 2 === t);
+  const done = (t, riichi) => {
+    const id = riichi ? offer.riichiTiles.find((x) => x === tileFor(t, offer)) ?? offer.riichiTiles.find((x) => x >> 2 === t) : tileFor(t, offer);
+    return { type: "discard", tile: id, riichi };
+  };
+
+  const list = byEfficiency(ctx, offer);
+  let pick = list[0];
+  if (strength < 2 && chance(rnd, strength === 0 ? 0.3 : 0.06)) pick = list[Math.min(list.length - 1, 1 + rnd(strength === 0 ? 3 : 1))];
+  if (style === "打点型" && !riichiThreat) pick = flushDiscard(ctx, list) || pick;
+  const front = list.filter((x) => x.shanten === list[0].shanten);
+
+  // 上級は、聴牌と一向聴では、先の形と打点まで読んで選ぶ
+  let deep = null;
+  if (strength === 2 && list[0].shanten <= 1) {
+    const res = evaluateDiscards(ctx, { deep: true });
+    const worth = (c) => c.pWin * c.value;
+    deep = res.cands.filter((c) => front.some((x) => x.t === c.t)).sort((a, b) => worth(b) - worth(a) || b.ukeire - a.ukeire);
+    if (deep.length && !(style === "鳴き型" && !riichiThreat)) pick = { ...front.find((x) => x.t === deep[0].t), value: deep[0].value, goodShape: deep[0].goodShape };
+  }
+
+  if (riichiThreat) {
+    let fold;
+    if (style === "守備型") fold = strength === 0 ? chance(rnd, 0.7) : list[0].shanten >= 1;
+    else if (strength === 0) fold = list[0].shanten >= 3 && chance(rnd, 0.3);
+    else fold = list[0].shanten >= (style === "鳴き型" || style === "打点型" ? 3 : 2);
+    // 上級は、安い一向聴と、安くて愚形の聴牌も降りる
+    if (deep?.length) {
+      const top = deep[0];
+      const dealerRiichi = ctx.threats.some((t) => t.riichi && t.seat === view.kyoku.oya);
+      if (top.shanten === 1 && top.value < (dealerRiichi ? 5200 : 2600) && style !== "打点型") fold = true;
+      if (top.shanten === 0 && !top.goodShape && top.value < 2000 && safestOf(list).danger < 0.02 && pick.danger > 0.08) fold = true;
+    }
+    if (fold) pick = safestOf(list);
+    else if (strength >= 1 && list[0].shanten === 1) {
+      // 一向聴は、手が遠くならない中で安全な牌を選ぶ
+      pick = [...front].sort((a, b) => a.danger - b.danger || b.ukeire - a.ukeire)[0];
+    }
+  }
+
+  let riichi = pick.shanten === 0 && canRiichi(pick.t) && pick.ukeire > 0;
+  if (riichi && style === "守備型" && strength === 2) riichi = !!pick.goodShape || pick.value >= 5200;
+  return done(pick.t, riichi);
+}
+/** 自分の番の行動 */
+function aiTurn(view, offer, profile, rnd) {
+  if (offer.tsumo) return { type: "tsumo" };
+  const seat = offer.seat;
+  const hand = view.st.hands[seat];
+  const c = countsOf(hand);
+  if (offer.kyushu && [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33].filter((t) => c[t]).length < 10) return { type: "kyushu" };
+  if (offer.ankan.length || offer.kakan.length) {
+    const ctx = contextFor(view, seat);
+    const threat = ctx.threats.some((t) => t.riichi) && !offer.riichi;
+    const mc = view.st.melds[seat].length;
+    const before = shanten(c, mc);
+    for (const t of offer.ankan) {
+      const cc = c.slice();
+      cc[t] = 0;
+      if (shanten(cc, mc + 1) <= before && !(threat && profile.strength > 0)) return { type: "ankan", t };
+    }
+    for (const t of offer.kakan) {
+      const cc = c.slice();
+      cc[t]--;
+      if (shanten(cc, mc) <= before && !(threat && profile.strength > 0) && profile.style !== "守備型") return { type: "kakan", t };
+    }
+  }
+  if (offer.riichi) return { type: "discard", tile: offer.drawn };
+  return chooseDiscard(view, offer, profile, rnd);
+}
+
+/** 他家の牌へのロン・鳴き */
+function aiReact(view, seat, offer, tile, from, profile, rnd) {
+  if (offer.ron) return { type: "ron" };
+  if (!offer.pon && !offer.chi?.length) return null;
+  const ctx = contextFor(view, seat);
+  const ev = evaluateCall(ctx, tile, from);
+  if (!ev) return null;
+  const { top, before } = ev;
+  const t = tile >> 2;
+  let choice = null;
+  if (top.type === "pon" && offer.pon) choice = { type: "pon" };
+  else if (top.type === "chi" && offer.chi?.some((x) => x.t === top.meld.t)) choice = { type: "chi", t: top.meld.t };
+  if (!choice) return null;
+
+  const { strength, style } = profile;
+  const after = top.after;
+  const advance = after.shanten < before;
+  const yaku = !!after.yaku;
+  const yakuhai = top.type === "pon" && [31, 32, 33, ctx.roundWind, ctx.seatWind].includes(t);
+  const hand = view.st.hands[seat];
+  const dora = hand.reduce((n, id) => n + ctx.doraTypes.filter((d) => d === id >> 2).length + (isRedId(id, true) ? 1 : 0), 0);
+  const turn = view.st.rivers[seat].length + 1;
+  const threat = ctx.threats.some((x) => x.riichi);
+  if (threat && after.shanten >= 2 && style !== "鳴き型") return null;
+
+  let call;
+  if (style === "面前型") call = advance && ((yakuhai && (dora >= 2 || turn >= 9 || after.shanten === 0)) || (yaku && after.shanten === 0 && turn >= 12));
+  else if (style === "鳴き型") call = advance && (yaku || yakuhai || (strength === 0 && chance(rnd, 0.15)));
+  else if (style === "打点型") call = advance && (yaku || yakuhai) && after.han >= 2.8;
+  else if (style === "守備型") call = ev.rec === "call" && !threat && after.shanten <= 1;
+  else if (strength === 0) call = advance && (yakuhai || (yaku && chance(rnd, 0.3)));
+  else if (strength === 1) call = ev.rec === "call" || (ev.rec === "either" && yaku && advance && chance(rnd, 0.35));
+  else call = ev.rec === "call" || (ev.rec === "either" && yaku && advance && (after.han >= 2.5 || after.shanten === 0));
+  return call ? choice : null;
+}
+
+// 対局の演出（カットイン・粒・揺れ・効果音）。音はその場で合成し、外部の素材は使わない
+
+let fxAudio = null;
+/** 音は、ボタンを押した操作の中で一度だけ準備する（ブラウザの決まり） */
+function fxUnlock() {
+  try {
+    fxAudio ||= new (window.AudioContext || window.webkitAudioContext)();
+    fxAudio.resume();
+  } catch { /* 音が出せない環境 */ }
+}
+
+function tone(freq, dur, { type = "sine", gain = 0.12, at = 0, to = null } = {}) {
+  const t = fxAudio.currentTime + at;
+  const osc = fxAudio.createOscillator(), vol = fxAudio.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  if (to) osc.frequency.exponentialRampToValueAtTime(to, t + dur);
+  vol.gain.setValueAtTime(gain, t);
+  vol.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.connect(vol).connect(fxAudio.destination);
+  osc.start(t);
+  osc.stop(t + dur);
+}
+function noise(dur, { freq = 2500, gain = 0.2, at = 0 } = {}) {
+  const t = fxAudio.currentTime + at;
+  const buffer = fxAudio.createBuffer(1, Math.ceil(fxAudio.sampleRate * dur), fxAudio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 3;
+  const src = fxAudio.createBufferSource(), band = fxAudio.createBiquadFilter(), vol = fxAudio.createGain();
+  src.buffer = buffer;
+  band.type = "bandpass";
+  band.frequency.value = freq;
+  vol.gain.value = gain;
+  src.connect(band).connect(vol).connect(fxAudio.destination);
+  src.start(t);
+}
+
+const FX_SOUNDS = {
+  tile: () => { noise(0.06, { freq: 2600, gain: 0.5 }); tone(190, 0.05, { gain: 0.1 }); },
+  turn: () => tone(880, 0.07, { gain: 0.04 }),
+  call: () => { noise(0.12, { freq: 1200, gain: 0.5 }); tone(440, 0.1, { type: "square", gain: 0.07 }); tone(660, 0.16, { type: "square", gain: 0.07, at: 0.08 }); },
+  riichi: () => { tone(160, 0.55, { type: "sawtooth", gain: 0.09, to: 960 }); noise(0.3, { freq: 600, gain: 0.6, at: 0.5 }); tone(70, 0.5, { gain: 0.35, at: 0.5, to: 40 }); },
+  win: () => {
+    tone(110, 0.8, { gain: 0.4, to: 35 });
+    noise(0.5, { freq: 900, gain: 0.7 });
+    [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.6, { type: "triangle", gain: 0.1, at: 0.12 + i * 0.07 }));
+  },
+  big: () => {
+    FX_SOUNDS.win();
+    [784, 988, 1175, 1568, 2093].forEach((f, i) => tone(f, 0.9, { type: "triangle", gain: 0.08, at: 0.55 + i * 0.09 }));
+    tone(65, 1.2, { gain: 0.35, at: 0.5, to: 30 });
+  },
+  draw: () => { tone(330, 0.3, { type: "triangle" }); tone(247, 0.45, { type: "triangle", at: 0.22 }); },
+  start: () => { tone(98, 0.5, { gain: 0.3, to: 60 }); noise(0.25, { freq: 500, gain: 0.5 }); },
+};
+function fxSound(name) {
+  if (!fxAudio) return;
+  try { FX_SOUNDS[name](); } catch { /* 音が出せない環境 */ }
+}
+
+function layer(box, cls, html, life) {
+  const node = document.createElement("div");
+  node.className = cls;
+  node.innerHTML = html;
+  box.append(node);
+  setTimeout(() => node.remove(), life);
+  return node;
+}
+
+/** 帯と大きな文字。rel は 0=自分 1=下家 2=対面 3=上家、text と sub はこのアプリが作る文字だけを渡す */
+function fxCutIn(box, { kind, text, sub = "", rel = 0, life = 1100 }) {
+  if (!box) return;
+  layer(box, `cut cut-${kind} from${rel}`, `<div class="band"></div><div class="word">${text}</div>${sub ? `<div class="sub">${sub}</div>` : ""}`, life);
+}
+
+function fxBurst(box, count = 40) {
+  if (!box) return;
+  const colors = ["#ffd54a", "#ffefb0", "#ff5a36", "#ffffff"];
+  const bits = Array.from({ length: count }, (_, i) => {
+    const angle = Math.random() * Math.PI * 2, far = 90 + Math.random() * 260;
+    return `<i style="--x:${Math.round(Math.cos(angle) * far)}px;--y:${Math.round(Math.sin(angle) * far)}px;--d:${(Math.random() * 0.25).toFixed(2)}s;background:${colors[i % colors.length]}"></i>`;
+  }).join("");
+  layer(box, "burst", `<b class="rays"></b>${bits}`, 1700);
+}
+
+function fxShake(node) {
+  if (!node) return;
+  node.classList.remove("shake");
+  void node.offsetWidth; // もう一度アニメーションさせる
+  node.classList.add("shake");
+}
+
+/** 和了の格（満貫以上のとき）。なければ空 */
+function fxRank(agari) {
+  if (agari.yakuman.length) return "役満";
+  const han = agari.yaku.reduce((s, y) => s + y.han, 0);
+  if (han >= 13) return "数え役満";
+  if (han >= 11) return "三倍満";
+  if (han >= 8) return "倍満";
+  if (han >= 6) return "跳満";
+  if (han >= 5 || (han === 4 && agari.fu >= 40) || (han === 3 && agari.fu >= 70)) return "満貫";
+  return "";
+}
+
+// 対局の画面。進行は game.js、相手の判断は ai.js
+
+
+
+
+
+const PLAY_SEATS = ["下家", "対面", "上家"];
+const PLAY_SPEEDS = [["ゆっくり", 900], ["ふつう", 500], ["はやい", 200], ["待たない", 0]];
+const CALL_SHOUT = { chi: "チー", pon: "ポン", daiminkan: "カン", ankan: "カン", kakan: "カン" };
+
+let playHooks = null;
+let playing = null; // 進行中の対局
+let playCfg = null;
+
+function setupPlay(hooks) {
+  playHooks = hooks;
+  const saved = hooks.pref.get("play") || {};
+  playCfg = {
+    hanchan: false, speed: 500, fx: true, sound: true, autoWin: false, noCall: false, tsumogiri: false,
+    twice: typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches,
+    ...saved,
+    cpus: saved.cpus || [{ strength: 1, style: "バランス型" }, { strength: 1, style: "面前型" }, { strength: 1, style: "鳴き型" }],
+  };
+  document.addEventListener("click", onPlayClick);
+  document.addEventListener("change", onPlayChange);
+  renderPlay();
+}
+
+const el = (id) => document.getElementById(id);
+const savePlayCfg = () => playHooks.pref.set("play", playCfg);
+const options = (list, value) => list.map(([label, v]) => `<option value="${v}" ${String(v) === String(value) ? "selected" : ""}>${label}</option>`).join("");
+
+function setupHtml() {
+  const rows = playCfg.cpus.map((c, i) => `<tr><th>${PLAY_SEATS[i]}</th>
+    <td><select data-cpu="${i}" data-key="strength" aria-label="${PLAY_SEATS[i]}の強さ">${options(STRENGTHS.map((n, v) => [n, v]), c.strength)}</select></td>
+    <td><select data-cpu="${i}" data-key="style" aria-label="${PLAY_SEATS[i]}の打ち方">${options(AI_STYLES.map((n) => [n, n]), c.style)}</select></td></tr>`).join("");
+  return `<div class="card"><h2>CPUと対局する</h2>
+    <p><label>長さ <select data-opt="hanchan">${options([["東風戦", false], ["東南戦", true]], playCfg.hanchan)}</select></label>
+      <label>進む速さ <select data-opt="speed">${options(PLAY_SPEEDS, playCfg.speed)}</select></label>
+      <label><input type="checkbox" data-opt="fx" ${playCfg.fx ? "checked" : ""}> 演出</label>
+      <label><input type="checkbox" data-opt="sound" ${playCfg.sound ? "checked" : ""}> 効果音</label></p>
+    <table><tr><th>相手</th><th>強さ</th><th>打ち方</th></tr>${rows}</table>
+    <p><button class="primary" data-play="start">対局を始める</button></p>
+    <p class="muted">四人麻雀・喰いタンあり・赤ドラ3枚。終わった対局は自動で保存され、成績では天鳳の対局と分けて「対CPU」に集計します。CPU同士の対戦では上級・中級・初級の順に強く、初級との差は大きく、上級と中級の差は小さめです。天鳳の段位とは対応しません。CPUは自分の手牌と公開されている情報だけを見て打ちます。包（パオ）の支払いには対応していません。</p></div>`;
+}
+
+function renderPlay() {
+  const box = el("play");
+  if (!playing) { box.innerHTML = `<div class="battle lobby">${setupHtml()}</div>`; return; }
+  if (playing.phase === "over") return;
+  if (!el("ptable")) {
+    box.innerHTML = `<div class="battle arena"><div class="pbar"><span id="pstatus"></span><button data-play="quit">中断する</button></div>
+      <div class="stage"><div class="tablebox" id="ptable"></div><div class="fx" id="pfx" aria-hidden="true"></div></div>
+      <div class="pactions" id="pactions"></div>
+      <div class="phand" id="phand"></div>
+      <div class="ptoggles">${[["autoWin", "自動で和了"], ["noCall", "鳴かない"], ["tsumogiri", "ツモ切り"], ["twice", "2回押して切る"], ["fx", "演出"], ["sound", "効果音"]]
+        .map(([k, n]) => `<label><input type="checkbox" data-opt="${k}" ${playCfg[k] ? "checked" : ""}> ${n}</label>`).join("")}</div></div>`;
+  }
+  drawTable();
+  drawActions();
+  drawHand();
+}
+
+function drawTable() {
+  const { y, game, kyoku, st, phase } = playing;
+  if (!st) return;
+  const open = new Set();
+  if (phase === "kyokuEnd") {
+    for (const a of kyoku.agari) open.add(a.who);
+    kyoku.ryuukyoku?.hands.forEach((h, i) => h && open.add(i));
+  }
+  const actor = y.type === "show" ? y.seat : y.type === "turn" ? y.seat : y.type === "react" ? y.from : null;
+  const fresh = playCfg.fx && y.type === "show" && (y.what === "discard" || y.what === "riichi") ? y.seat : null;
+  el("ptable").innerHTML = tableSvg(game, kyoku, st, 0, { open, hideOwn: true, actor, battle: true, fresh }) +
+    (phase === "kyokuEnd" ? resultPanel() : "");
+  el("ptable").parentElement.classList.toggle("tense", phase === "play" && st.riichi.some(Boolean));
+  el("pstatus").textContent = `${roundName(kyoku.round)} ${kyoku.honba}本場　残り${st.wall}枚　あなた ${st.scores[0].toLocaleString("ja-JP")}点`;
+}
+function resultPanel() {
+  const { game, kyoku } = playing;
+  const rank = kyoku.agari.map(fxRank).find(Boolean);
+  return `<div class="result${playCfg.fx ? " reveal" : ""}">${rank ? `<p class="rankname">${rank}</p>` : ""}${resultHtml(game, kyoku)}<p><button class="primary" data-play="next">${playing.final ? "終局へ" : "次の局へ"}</button> <button data-play="peek">卓を見る</button></p></div>`;
+}
+
+// ---------- 演出と音 ----------
+const sound = (name) => playCfg.sound && fxSound(name);
+function showEffect(y) {
+  const box = el("pfx");
+  if (y.what === "discard") return sound("tile");
+  if (y.what !== "call" && y.what !== "riichi") return;
+  const last = [...playing.kyoku.events].reverse().find((e) => e.type === "call");
+  const kind = y.what === "riichi" ? "riichi" : last.meld.type;
+  const word = y.what === "riichi" ? "立直" : CALL_SHOUT[kind];
+  sound(y.what === "riichi" ? "riichi" : "call");
+  if (!playCfg.fx) return;
+  fxCutIn(box, { kind: y.what === "riichi" ? "riichi" : word === "カン" ? "kan" : kind, text: word, sub: playHooks.esc(playing.game.names[y.seat]), rel: y.seat, life: y.what === "riichi" ? 1500 : 900 });
+  if (y.what === "riichi") { fxShake(box.parentElement); fxBurst(box, 24); }
+}
+function endEffect() {
+  const { kyoku, game } = playing;
+  const win = kyoku.agari[0];
+  if (!win) {
+    sound("draw");
+    if (playCfg.fx) fxCutIn(el("pfx"), { kind: "draw", text: "流局", life: 1100 });
+    return;
+  }
+  const rank = kyoku.agari.map(fxRank).find(Boolean);
+  sound(rank ? "big" : "win");
+  if (!playCfg.fx) return;
+  const word = win.who === win.from ? "ツモ" : "ロン";
+  fxCutIn(el("pfx"), { kind: win.who === 0 ? "mywin" : "win", text: word, sub: `${rank ? rank + "　" : ""}${kyoku.agari.map((a) => playHooks.esc(game.names[a.who])).join("・")}`, rel: win.who, life: 1400 });
+  fxShake(el("pfx").parentElement);
+  fxBurst(el("pfx"), rank ? 90 : 45);
+}
+
+// 自分が今えらべること
+const myTurn = () => playing?.phase === "play" && playing.y.type === "turn" && playing.y.seat === 0 && playing.waiting;
+const myReact = () => playing?.phase === "play" && playing.y.type === "react" && playing.waiting;
+
+function drawActions() {
+  const box = el("pactions");
+  const b = (act, label, cls = "") => `<button data-play="${act}" class="${cls} a-${act.split(":")[0]}">${label}</button>`;
+  const tiles = (ts) => ts.map((t) => playHooks.tileHtml(t)).join("");
+  let html = "";
+  if (myTurn()) {
+    const y = playing.y;
+    if (y.tsumo) html += b("tsumo", "ツモ", "primary");
+    if (y.riichiTiles.length) html += b("riichi", playing.riichi ? "リーチをやめる" : "リーチ", playing.riichi ? "" : "primary");
+    html += y.ankan.map((t) => b("ankan:" + t, `暗カン ${tiles([t])}`)).join("");
+    html += y.kakan.map((t) => b("kakan:" + t, `加カン ${tiles([t])}`)).join("");
+    if (y.kyushu) html += b("kyushu", "九種九牌で流す");
+    if (playing.riichi) html += "<span>切る牌を選んでください</span>";
+  } else if (myReact()) {
+    const o = playing.y.offers[0];
+    if (o.ron) html += b("ron", "ロン", "primary");
+    if (o.pon) html += b("pon", "ポン");
+    if (o.kan) html += b("daiminkan", "カン");
+    html += (o.chi || []).map((c) => b("chi:" + c.t, `チー ${tiles(c.use.map((id) => id >> 2))}`)).join("");
+    html += b("pass", "パス");
+  } else if (playing.phase === "kyokuEnd") html = b("next", playing.final ? "終局へ" : "次の局へ", "primary") + b("peek", "卓／結果");
+  if (playing.furiten && playing.phase === "play") html += `<span class="tag">フリテン</span>`;
+  box.innerHTML = html;
+  el("phand").classList.toggle("myturn", !!myTurn());
+}
+
+function drawHand() {
+  const { st, y } = playing;
+  if (!st) return;
+  const hand = st.hands[0];
+  const drawn = st.draw !== null && hand.includes(st.draw) ? st.draw : null;
+  const ids = [...hand.filter((id) => id !== drawn), ...(drawn !== null ? [drawn] : [])];
+  const usable = myTurn() ? new Set(playing.riichi ? y.riichiTiles : y.discardable) : null;
+  el("phand").innerHTML = ids.map((id) => `<button class="ptile${id === drawn ? " drawn" : ""}${playing.selected === id ? " sel" : ""}${usable && !usable.has(id) ? " off" : ""}" data-tile="${id}" ${usable?.has(id) ? "" : 'aria-disabled="true"'}>${playHooks.idHtml(id, playing.game)}</button>`).join("");
+}
+
+// ---------- 進行 ----------
+function startGame() {
+  fxUnlock();
+  const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  const id = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}${pad(now.getHours())}cpu-${seed.toString(36)}`;
+  const names = [playHooks.myName(), ...playCfg.cpus.map((c, i) => `${PLAY_SEATS[i]}:${STRENGTHS[c.strength]}${c.style.slice(0, -1)}`)];
+  const record = {};
+  playing = {
+    id, record, rnd: makeRng(seed + 1), cpus: playCfg.cpus.map((c) => ({ ...c })),
+    gen: playGame({ hanchan: playCfg.hanchan, rnd: makeRng(seed), names, record }),
+    phase: "play", final: null, shown: null, y: null, game: null, kyoku: null, st: null, waiting: false, selected: null, riichi: false, furiten: false, timer: null,
+  };
+  playing.game = { aka: true };
+  el("play").innerHTML = "";
+  advance();
+  el("play").scrollIntoView();
+}
+
+function advance(input) {
+  const g = playing;
+  if (!g) return;
+  clearTimeout(g.timer);
+  g.waiting = false;
+  g.selected = null;
+  g.riichi = false;
+  const { value, done } = g.gen.next(input);
+  if (done) return finishGame(value);
+  handle(value);
+}
+const later = (ms, input) => {
+  const g = playing;
+  g.timer = setTimeout(() => { if (playing === g) advance(input); }, ms);
+};
+
+function handle(y) {
+  const g = playing;
+  g.y = y;
+  if (y.view.st) Object.assign(g, { game: y.view.game, kyoku: y.view.kyoku, st: y.view.st, furiten: !!y.view.furiten });
+  const speed = playCfg.speed;
+  // 新しい局の始まり
+  if (y.view.st && g.shown !== g.kyoku) {
+    g.shown = g.kyoku;
+    renderPlay();
+    sound("start");
+    if (playCfg.fx) fxCutIn(el("pfx"), { kind: "kyoku", text: `${roundName(g.kyoku.round)}`, sub: `${g.kyoku.honba}本場`, life: 1000 });
+  }
+  if (y.type === "show") {
+    g.phase = "play";
+    renderPlay();
+    showEffect(y);
+    later(y.what === "draw" ? (y.seat === 0 ? 0 : speed * 0.5) : y.what === "discard" ? speed : Math.max(speed, playCfg.fx ? 800 : 500));
+  } else if (y.type === "turn") {
+    if (y.seat !== 0) return later(0, aiTurn(y.view, y, g.cpus[y.seat - 1], g.rnd));
+    if (playCfg.autoWin && y.tsumo) return later(200, { type: "tsumo" });
+    const nothing = !y.tsumo && !y.ankan.length && !y.kakan.length && !y.riichiTiles.length && !y.kyushu;
+    if (playCfg.tsumogiri && nothing && y.drawn !== null && y.discardable.includes(y.drawn)) return later(speed, { type: "discard", tile: y.drawn });
+    g.waiting = true;
+    renderPlay();
+    sound("turn");
+  } else if (y.type === "react") {
+    const picks = {};
+    for (const [q, o] of Object.entries(y.offers)) {
+      if (q !== "0") picks[q] = aiReact(y.view, Number(q), o, y.tile, y.from, g.cpus[q - 1], g.rnd);
+    }
+    g.picks = picks;
+    const mine = y.offers[0];
+    if (!mine) return later(0, picks);
+    if (mine.ron && playCfg.autoWin) return later(200, { ...picks, 0: { type: "ron" } });
+    if (playCfg.noCall && !mine.ron) return later(0, picks);
+    g.waiting = true;
+    renderPlay();
+  } else {
+    g.phase = "kyokuEnd";
+    renderPlay();
+    endEffect();
+  }
+}
+
+// 最後の局の結果を卓で見せてから、順位の画面へ
+function finishGame(result) {
+  const g = playing;
+  g.final = result;
+  g.phase = "kyokuEnd";
+  g.y = { type: "end" };
+  g.saved = playHooks.save(result.xml, g.id); // 画面を閉じても残るように、ここで保存する
+  renderPlay();
+  endEffect();
+}
+async function showStandings() {
+  const g = playing;
+  const result = g.final;
+  g.phase = "over";
+  const rank = [0, 1, 2, 3].sort((a, b) => result.scores[b] - result.scores[a] || a - b);
+  const mine = rank.indexOf(0) + 1;
+  const standings = `<table>${rank.map((q, i) => `<tr class="${q === 0 ? "chosen" : ""}"><th>${i + 1}位</th><td>${playHooks.esc(result.game.names[q])}${q === 0 ? "（あなた）" : ""}</td><td class="num">${result.scores[q].toLocaleString("ja-JP")}</td></tr>`).join("")}</table>`;
+  el("play").innerHTML = `<div class="battle lobby over"><div class="fx" id="pfx" aria-hidden="true"></div>
+    <div class="card finish place${mine}"><h2>終局　あなたは${mine}位</h2><p class="bigplace">${mine}<small>位</small></p>${standings}</div>
+    <div id="psummary"><p>振り返りを作っています…</p></div>
+    <p><button class="primary" data-play="again">同じ相手ともう一度</button> <button data-play="setup">設定に戻る</button></p></div>`;
+  el("play").scrollIntoView();
+  if (mine === 1) {
+    sound("big");
+    if (playCfg.fx) fxBurst(el("pfx"), 90);
+  }
+  await g.saved;
+  if (playing === g && el("psummary")) el("psummary").innerHTML = playHooks.summary(g.id);
+}
+
+async function quitGame() {
+  const g = playing;
+  const xml = g.record.xml?.();
+  if (!confirm(xml ? "対局を中断します。終わった局までは保存します。" : "対局を中断します。まだ終わった局がないので、保存はしません。")) return;
+  clearTimeout(g.timer);
+  playing = null;
+  renderPlay();
+  if (xml) await playHooks.save(xml, g.id);
+}
+
+function onPlayClick(e) {
+  const tileButton = e.target.closest("[data-tile]");
+  if (tileButton && myTurn()) {
+    const id = Number(tileButton.dataset.tile);
+    const usable = playing.riichi ? playing.y.riichiTiles : playing.y.discardable;
+    if (!usable.includes(id)) return;
+    if (playCfg.twice && playing.selected !== id) { playing.selected = id; drawHand(); return; }
+    return advance({ type: "discard", tile: id, riichi: playing.riichi });
+  }
+  const button = e.target.closest("[data-play]");
+  if (!button) return;
+  const [act, arg] = button.dataset.play.split(":");
+  if (act === "start" || act === "again") return startGame();
+  if (act === "setup") { playing = null; return renderPlay(); }
+  if (!playing) return;
+  if (act === "quit") return playing.final ? showStandings() : quitGame();
+  if (act === "peek") {
+    const box = el("ptable").querySelector(".result");
+    if (box) box.hidden = !box.hidden;
+    return;
+  }
+  if (act === "next" && playing.phase === "kyokuEnd") return playing.final ? showStandings() : advance();
+  if (myTurn()) {
+    if (act === "tsumo") return advance({ type: "tsumo" });
+    if (act === "kyushu") return advance({ type: "kyushu" });
+    if (act === "ankan" || act === "kakan") return advance({ type: act, t: Number(arg) });
+    if (act === "riichi") { playing.riichi = !playing.riichi; playing.selected = null; drawActions(); drawHand(); }
+  } else if (myReact()) {
+    const mine = act === "pass" ? null : act === "chi" ? { type: "chi", t: Number(arg) } : { type: act };
+    advance({ ...playing.picks, 0: mine });
+  }
+}
+
+function onPlayChange(e) {
+  const t = e.target;
+  if (t.dataset.cpu !== undefined) {
+    playCfg.cpus[t.dataset.cpu][t.dataset.key] = t.dataset.key === "strength" ? Number(t.value) : t.value;
+    savePlayCfg();
+  } else if (t.dataset.opt) {
+    const k = t.dataset.opt;
+    playCfg[k] = t.type === "checkbox" ? t.checked : k === "speed" ? Number(t.value) : t.value === "true";
+    savePlayCfg();
+    if (k === "sound" && t.checked) fxUnlock();
+  }
+}
+
+
 // 画面
+
 
 
 
@@ -2659,10 +3756,11 @@ function renderPending() {
 // ---------- 解析 ----------
 function playerNames() {
   const n = new Map();
-  for (const l of state.logs.values()) for (const name of l.game.names) n.set(name, (n.get(name) || 0) + 1);
+  for (const l of state.logs.values()) if (!l.game.cpu) for (const name of l.game.names) n.set(name, (n.get(name) || 0) + 1);
   return [...n.entries()].sort((a, b) => b[1] - a[1]);
 }
 function seatOf(log) {
+  if (log.game.cpu) return 0; // このアプリで打った対局は、手前の席が自分
   const i = log.game.names.indexOf(state.me);
   return i >= 0 ? i : null;
 }
@@ -2670,7 +3768,7 @@ function chooseMe() {
   const names = playerNames();
   if (names.some(([n]) => n === state.me)) return;
   const tw = new Map();
-  for (const l of state.logs.values()) if (l.seat !== null) tw.set(l.game.names[l.seat], (tw.get(l.game.names[l.seat]) || 0) + 1);
+  for (const l of state.logs.values()) if (l.seat !== null && !l.game.cpu) tw.set(l.game.names[l.seat], (tw.get(l.game.names[l.seat]) || 0) + 1);
   const best = [...tw.entries()].sort((a, b) => b[1] - a[1])[0];
   state.me = best ? best[0] : names[0]?.[0] || "";
 }
@@ -2689,7 +3787,7 @@ let running = 0;
 async function refresh() {
   const token = ++running;
   chooseMe();
-  $("me").innerHTML = playerNames().map(([n, c]) => `<option value="${esc(n)}" ${n === state.me ? "selected" : ""}>${esc(n || "（名前なし）")}${danOf(n) ? "・" + danOf(n) : ""}（${c}戦）</option>`).join("");
+  $("me").innerHTML = playerNames().map(([n, c]) => `<option value="${esc(n)}" ${n === state.me ? "selected" : ""}>${esc(n || "（名前なし）")}${danOf(n) ? "・" + danOf(n) : ""}（${c}戦）</option>`).join("") || "<option>あなた</option>";
   renderPending();
   const rateKey = JSON.stringify(state.rates);
   const results = [];
@@ -2733,10 +3831,15 @@ function renderList() {
 function shownResults() {
   const present = state.results.some((r) => r.game.level === state.view.level);
   if (!present) state.view.level = "すべて";
-  return state.view.level === "すべて" ? state.results : state.results.filter((r) => r.game.level === state.view.level);
+  return state.view.level === "すべて" ? tenhouResults() : state.results.filter((r) => r.game.level === state.view.level);
+}
+// 対CPUは天鳳の成績に混ぜない（天鳳の対局がないときだけ、そのまま出す）
+function tenhouResults() {
+  const list = state.results.filter((r) => r.game.level !== "練");
+  return list.length ? list : state.results;
 }
 function levelChips() {
-  const items = [["すべて", "すべての卓", state.results.length], ...Object.entries(LEVEL_NAMES).map(([k, v]) => [k, v, state.results.filter((r) => r.game.level === k).length])];
+  const items = [["すべて", state.results.some((r) => r.game.level !== "練") ? "天鳳の全卓" : "すべて", tenhouResults().length], ...Object.entries(LEVEL_NAMES).map(([k, v]) => [k, v, state.results.filter((r) => r.game.level === k).length])];
   return `<div class="chips" aria-label="卓で絞り込む">${items.map(([k, v, n]) => `<button data-level="${k}" class="${k === state.view.level ? "on" : ""}" ${n ? "" : "disabled"}>${v} ${n}戦</button>`).join("")}</div>`;
 }
 function levelCards() {
@@ -2834,7 +3937,7 @@ function renderStats() {
 
 function csvText() {
   const head = ["日付", "牌譜ID", "局", "親", "開始順位", "配牌向聴", "和了", "放銃", "立直", "副露数", "和了点", "放銃点", "収支", "役"];
-  const rows = state.results.flatMap((r) => r.records.map((x) => [r.game.date, x.gameId, x.name, x.dealer ? 1 : 0, x.rank, x.haipai, x.won ? 1 : 0, x.dealt ? 1 : 0, x.riichi ? 1 : 0, x.open, x.winPoints ?? "", x.dealPoints ?? "", x.delta, (x.yaku || []).join(" ")]));
+  const rows = shownResults().flatMap((r) => r.records.map((x) => [r.game.date, x.gameId, x.name, x.dealer ? 1 : 0, x.rank, x.haipai, x.won ? 1 : 0, x.dealt ? 1 : 0, x.riichi ? 1 : 0, x.open, x.winPoints ?? "", x.dealPoints ?? "", x.delta, (x.yaku || []).join(" ")]));
   return [head, ...rows].map((r) => r.join(",")).join("\n");
 }
 
@@ -3070,6 +4173,31 @@ function openReplay(logId, kyoku, index, before) {
   window.scrollTo(0, 0);
 }
 
+// ---------- 対局のあと ----------
+async function savePlayed(xml, id) {
+  addLog(xml, { id, seat: 0 });
+  dropSample();
+  await refresh();
+}
+function playSummary(id) {
+  const r = state.results.find((x) => x.game.id === id);
+  if (!r) return "<p>この対局は解析できませんでした。</p>";
+  const s = r.stat, n = r.records.length;
+  const count = (f) => r.records.filter(f).length;
+  const match = (a, b) => (b ? `${Math.round((100 * a) / b)}%（${b}回中${a}回）` : "場面なし");
+  const kyokus = state.logs.get(id).game.kyokus;
+  const flags = [...r.flags].sort((a, b) => b.severity - a.severity).slice(0, 6)
+    .map((f) => ({ ...f, name: `${roundName(kyokus[f.kyoku].round)} ${kyokus[f.kyoku].honba}本場` }));
+  return `<div class="card"><h3>振り返り</h3><table>
+      <tr><th>局</th><td>${n}局（和了${count((x) => x.won)}・放銃${count((x) => x.dealt)}・立直${count((x) => x.riichi)}・副露${count((x) => x.open > 0)}）</td></tr>
+      <tr><th>牌効率の一致</th><td>${match(s.effMatch, s.effChecked)}</td></tr>
+      <tr><th>押し引きの一致</th><td>${match(s.pushAgree, s.pushSpots)}</td></tr>
+      <tr><th>鳴き判断の一致</th><td>${match(s.callAgree, s.callSpots)}</td></tr></table>${say(agreementComment(s))}
+      <p class="muted">一致は、このアプリの推定と比べたもので、正解率ではありません。</p>
+      <p><button data-after="review" data-id="${esc(id)}" class="primary">局面検討を始める</button> <button data-after="replay" data-id="${esc(id)}">牌譜再生で見る</button></p></div>
+    ${flags.length ? `<div class="card"><h3>見直したい場面</h3><ul class="flags">${flags.map((f) => `<li><button data-flag="${esc(f.gameId)}|${f.kyoku}|${f.index}"><b>${f.kind}</b><span>${f.name}</span>${esc(f.text)}</button></li>`).join("")}</ul></div>` : ""}`;
+}
+
 // ---------- 練習 ----------
 const DRILL_MODES = ["気になった局面", "押し引き", "牌効率", "解き直し", "ぜんぶ"];
 const SEAT_NAMES = ["自分", "下家", "対面", "上家"];
@@ -3195,7 +4323,7 @@ function answer(t) {
 
 // ---------- 設定 ----------
 function renderSettings() {
-  const emp = mergeEmpirical(state.results.map((r) => r.empirical));
+  const emp = mergeEmpirical(tenhouResults().map((r) => r.empirical));
   $("rates").innerHTML = `<div class="scroll"><table><tr><th>牌の種類</th><th>使用中の目安(%)</th><th>読み込んだ牌譜での実測</th></tr>${Object.keys(DEFAULT_RATES).map((k) => {
     const [n, h] = emp[k] || [0, 0];
     return `<tr><th>${CLASS_LABEL[k]}</th><td><input type="number" min="0" max="50" step="0.5" data-rate="${k}" value="${state.rates[k]}"></td><td class="num">${n ? `${pct(h / n)}（${h}/${n}打）` : "–"}</td></tr>`;
@@ -3224,6 +4352,8 @@ document.addEventListener("click", async (e) => {
   const d = el.dataset;
   if (d.tab) { tab(d.tab); if (d.tab === "practice") renderPractice(); if (d.tab === "replay") renderReplay(); }
   else if (d.rp) replayMove(d.rp);
+  else if (d.after === "replay") openReplay(d.id, 0, -1, false);
+  else if (d.after === "review") openPosition(d.id, 0, 0);
   else if (el.id === "toReplay") { const p = currentPoints().points[state.view.point]; openReplay(state.view.log, state.view.kyoku, p?.index ?? 0, p?.kind === "discard"); }
   else if (el.id === "toReview") { const d2 = replayData(); stopReplay(); openPosition(d2.log.id, state.replay.kyoku, d2.frames[state.replay.step].index); }
   else if (d.pick !== undefined) answer(Number(d.pick));
@@ -3315,6 +4445,7 @@ document.addEventListener("drop", (e) => { e.preventDefault(); if (e.dataTransfe
 
 (async () => {
   document.body.insertAdjacentHTML("afterbegin", TILE_SPRITE);
+  setupPlay({ pref, esc, tileHtml, idHtml, myName: () => state.me || "あなた", save: savePlayed, summary: playSummary });
   state.me = pref.get("me") || "";
   state.rates = { ...DEFAULT_RATES, ...(pref.get("rates") || {}) };
   state.weights = { ...DEFAULT_WEIGHTS, ...(pref.get("weights") || {}) };

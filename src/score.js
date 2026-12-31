@@ -88,7 +88,7 @@ export function scoreHand(h) {
     if (yakumanList.length) {
       const n = yakumanList.length;
       const p = pointsFrom(0, 0, h.dealer, h.tsumo, n);
-      results.push({ yaku: yakumanList, han: 13 * n, fu: 0, yakuman: n, ...p });
+      results.push({ yaku: yakumanList, list: yakumanList.map((y) => [y, 13]), han: 13 * n, fu: 0, yakuman: n, ...p });
       return;
     }
     if (!yaku.length) return;
@@ -98,7 +98,9 @@ export function scoreHand(h) {
     if (ura) names.push(`裏ドラ${ura}`);
     if (h.aka) names.push(`赤${h.aka}`);
     han += bonus;
-    results.push({ yaku: names, han, fu, yakuman: 0, ...pointsFrom(han, fu, h.dealer, h.tsumo) });
+    // list は役ごとの翻数（牌譜の記録に使う）
+    const list = [...yaku, ...[["ドラ", dora], ["裏ドラ", ura], ["赤ドラ", h.aka]].filter((x) => x[1])];
+    results.push({ yaku: names, list, han, fu, yakuman: 0, ...pointsFrom(han, fu, h.dealer, h.tsumo) });
   };
 
   const commonYakuman = [];

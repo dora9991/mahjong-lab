@@ -14,6 +14,8 @@ import { problemsFrom, scoreDiscards, featuresOf, matchTips } from "../src/pract
 import { TIPS } from "../src/tips.js";
 import { pickComment, overallComment, compareComment, callComment, sectionComment, conditionComment, haipaiComment, placeComment, dayComment } from "../src/comments.js";
 import { gameSummary, mergeStats, detail } from "../src/stats.js";
+import { playGame, makeRng } from "../src/game.js";
+import { aiTurn, aiReact, AI_STYLES } from "../src/ai.js";
 import { replayFrames, tableSvg, resultHtml, TILE_SPRITE } from "../src/table.js";
 import { levelRows, danRows, levelComment } from "../src/levels.js";
 import { STYLES, blendStyle, styleScore, nearestStyle, styleLabel } from "../src/styles.js";
@@ -257,12 +259,12 @@ test("卓の分類：GOのtypeから般・上級・特上・鳳凰を読み、�
   for (const k of ["n", "win", "deal", "riichi", "call", "delta"]) assert.equal(one[k], mine[k], k);
   const lv = levelRows([analyzeGame(at(0xa9), 0)]);
   assert.equal(lv[0].label, "鳳凰卓");
-  assert.match(levelComment(lv), /鳳凰卓の対局だけ/);
+  assert.match(levelComment(lv), /鳳凰卓だけ/);
 });
 
 test("牌譜再生：全局を最後まで再生でき、卓の牌の枚数が合う", () => {
   const game = parseMjlog(makeGame(3, false), sampleId(1));
-  assert.equal((TILE_SPRITE.match(/<symbol /g) || []).length, 38);
+  assert.equal((TILE_SPRITE.match(/<symbol /g) || []).length, 39);
   for (const kyoku of game.kyokus) {
     const frames = replayFrames(kyoku);
     assert.equal(frames[0].type, "start");
@@ -276,4 +278,43 @@ test("牌譜再生：全局を最後まで再生でき、卓の牌の枚数が�
     }
     assert.match(resultHtml(game, kyoku), /ロン|ツモ|流局/);
   }
+});
+
+// CPU4人で1ゲーム打たせる
+function cpuGame(seed, strength) {
+  const rnd = makeRng(seed + 7);
+  const profiles = [0, 1, 2, 3].map((i) => ({ strength, style: AI_STYLES[(seed + i) % AI_STYLES.length] }));
+  const gen = playGame({ hanchan: false, rnd: makeRng(seed), names: ["a", "b", "c", "d"] });
+  let r = gen.next();
+  while (!r.done) {
+    const y = r.value;
+    let input;
+    if (y.type === "turn") input = aiTurn(y.view, y, profiles[y.seat], rnd);
+    else if (y.type === "react") input = Object.fromEntries(Object.entries(y.offers).map(([q, o]) => [q, aiReact(y.view, Number(q), o, y.tile, y.from, profiles[q], rnd)]));
+    r = gen.next(input);
+  }
+  return r.value;
+}
+
+test("対局：CPU同士で最後まで打てて、記録を読み直すと同じ内容になる", () => {
+  for (const [seed, strength] of [[1, 0], [2, 1], [3, 2]]) {
+    const out = cpuGame(seed, strength);
+    const game = parseMjlog(out.xml, "20270101cpu");
+    assert.ok(game.cpu && game.level === "練");
+    assert.equal(game.final.reduce((a, b) => a + b, 0), 100000);
+    assert.deepEqual(game.kyokus.map((k) => k.events), out.game.kyokus.map((k) => k.events));
+    assert.deepEqual(game.kyokus.map((k) => k.agari), out.game.kyokus.map((k) => k.agari));
+    assert.ok(analyzeGame(game, 0).records.length === game.kyokus.length);
+  }
+});
+
+test("対局：CPUの判断は、他家の手牌を差し替えても変わらない", () => {
+  const gen = playGame({ rnd: makeRng(11), names: ["a", "b", "c", "d"] });
+  let r = gen.next();
+  while (r.value.type !== "turn") r = gen.next();
+  const y = r.value;
+  const profile = { strength: 2, style: "バランス型" };
+  const first = aiTurn(y.view, y, profile, makeRng(1));
+  const other = { ...y.view, st: { ...y.view.st, hands: y.view.st.hands.map((h, i) => (i === y.seat ? h : h.map(() => 0))) } };
+  assert.deepEqual(aiTurn(other, y, profile, makeRng(1)), first);
 });

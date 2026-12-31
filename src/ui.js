@@ -9,6 +9,7 @@ import { DEFAULT_RATES, CLASS_LABEL, sujiTrap } from "./danger.js";
 import { goalList } from "./goals.js";
 import { roundName, overtakeConditions, policy, isAllLast } from "./situation.js";
 import { SAMPLE_GAMES } from "./sample-data.js";
+import { setupPlay } from "./play.js";
 import { TILE_SPRITE, faceId, tableSvg, replayFrames, resultHtml } from "./table.js";
 import { LEVEL_NAMES, levelRows, danRows, levelComment } from "./levels.js";
 import { STYLES, DEFAULT_WEIGHTS, styleShares, styleLabel, leanLabel, blendStyle, styleScore } from "./styles.js";
@@ -135,10 +136,11 @@ function renderPending() {
 // ---------- 解析 ----------
 function playerNames() {
   const n = new Map();
-  for (const l of state.logs.values()) for (const name of l.game.names) n.set(name, (n.get(name) || 0) + 1);
+  for (const l of state.logs.values()) if (!l.game.cpu) for (const name of l.game.names) n.set(name, (n.get(name) || 0) + 1);
   return [...n.entries()].sort((a, b) => b[1] - a[1]);
 }
 function seatOf(log) {
+  if (log.game.cpu) return 0; // このアプリで打った対局は、手前の席が自分
   const i = log.game.names.indexOf(state.me);
   return i >= 0 ? i : null;
 }
@@ -146,7 +148,7 @@ function chooseMe() {
   const names = playerNames();
   if (names.some(([n]) => n === state.me)) return;
   const tw = new Map();
-  for (const l of state.logs.values()) if (l.seat !== null) tw.set(l.game.names[l.seat], (tw.get(l.game.names[l.seat]) || 0) + 1);
+  for (const l of state.logs.values()) if (l.seat !== null && !l.game.cpu) tw.set(l.game.names[l.seat], (tw.get(l.game.names[l.seat]) || 0) + 1);
   const best = [...tw.entries()].sort((a, b) => b[1] - a[1])[0];
   state.me = best ? best[0] : names[0]?.[0] || "";
 }
@@ -165,7 +167,7 @@ let running = 0;
 async function refresh() {
   const token = ++running;
   chooseMe();
-  $("me").innerHTML = playerNames().map(([n, c]) => `<option value="${esc(n)}" ${n === state.me ? "selected" : ""}>${esc(n || "（名前なし）")}${danOf(n) ? "・" + danOf(n) : ""}（${c}戦）</option>`).join("");
+  $("me").innerHTML = playerNames().map(([n, c]) => `<option value="${esc(n)}" ${n === state.me ? "selected" : ""}>${esc(n || "（名前なし）")}${danOf(n) ? "・" + danOf(n) : ""}（${c}戦）</option>`).join("") || "<option>あなた</option>";
   renderPending();
   const rateKey = JSON.stringify(state.rates);
   const results = [];
@@ -209,10 +211,15 @@ function renderList() {
 function shownResults() {
   const present = state.results.some((r) => r.game.level === state.view.level);
   if (!present) state.view.level = "すべて";
-  return state.view.level === "すべて" ? state.results : state.results.filter((r) => r.game.level === state.view.level);
+  return state.view.level === "すべて" ? tenhouResults() : state.results.filter((r) => r.game.level === state.view.level);
+}
+// 対CPUは天鳳の成績に混ぜない（天鳳の対局がないときだけ、そのまま出す）
+function tenhouResults() {
+  const list = state.results.filter((r) => r.game.level !== "練");
+  return list.length ? list : state.results;
 }
 function levelChips() {
-  const items = [["すべて", "すべての卓", state.results.length], ...Object.entries(LEVEL_NAMES).map(([k, v]) => [k, v, state.results.filter((r) => r.game.level === k).length])];
+  const items = [["すべて", state.results.some((r) => r.game.level !== "練") ? "天鳳の全卓" : "すべて", tenhouResults().length], ...Object.entries(LEVEL_NAMES).map(([k, v]) => [k, v, state.results.filter((r) => r.game.level === k).length])];
   return `<div class="chips" aria-label="卓で絞り込む">${items.map(([k, v, n]) => `<button data-level="${k}" class="${k === state.view.level ? "on" : ""}" ${n ? "" : "disabled"}>${v} ${n}戦</button>`).join("")}</div>`;
 }
 function levelCards() {
@@ -310,7 +317,7 @@ function renderStats() {
 
 function csvText() {
   const head = ["日付", "牌譜ID", "局", "親", "開始順位", "配牌向聴", "和了", "放銃", "立直", "副露数", "和了点", "放銃点", "収支", "役"];
-  const rows = state.results.flatMap((r) => r.records.map((x) => [r.game.date, x.gameId, x.name, x.dealer ? 1 : 0, x.rank, x.haipai, x.won ? 1 : 0, x.dealt ? 1 : 0, x.riichi ? 1 : 0, x.open, x.winPoints ?? "", x.dealPoints ?? "", x.delta, (x.yaku || []).join(" ")]));
+  const rows = shownResults().flatMap((r) => r.records.map((x) => [r.game.date, x.gameId, x.name, x.dealer ? 1 : 0, x.rank, x.haipai, x.won ? 1 : 0, x.dealt ? 1 : 0, x.riichi ? 1 : 0, x.open, x.winPoints ?? "", x.dealPoints ?? "", x.delta, (x.yaku || []).join(" ")]));
   return [head, ...rows].map((r) => r.join(",")).join("\n");
 }
 
@@ -546,6 +553,31 @@ function openReplay(logId, kyoku, index, before) {
   window.scrollTo(0, 0);
 }
 
+// ---------- 対局のあと ----------
+async function savePlayed(xml, id) {
+  addLog(xml, { id, seat: 0 });
+  dropSample();
+  await refresh();
+}
+function playSummary(id) {
+  const r = state.results.find((x) => x.game.id === id);
+  if (!r) return "<p>この対局は解析できませんでした。</p>";
+  const s = r.stat, n = r.records.length;
+  const count = (f) => r.records.filter(f).length;
+  const match = (a, b) => (b ? `${Math.round((100 * a) / b)}%（${b}回中${a}回）` : "場面なし");
+  const kyokus = state.logs.get(id).game.kyokus;
+  const flags = [...r.flags].sort((a, b) => b.severity - a.severity).slice(0, 6)
+    .map((f) => ({ ...f, name: `${roundName(kyokus[f.kyoku].round)} ${kyokus[f.kyoku].honba}本場` }));
+  return `<div class="card"><h3>振り返り</h3><table>
+      <tr><th>局</th><td>${n}局（和了${count((x) => x.won)}・放銃${count((x) => x.dealt)}・立直${count((x) => x.riichi)}・副露${count((x) => x.open > 0)}）</td></tr>
+      <tr><th>牌効率の一致</th><td>${match(s.effMatch, s.effChecked)}</td></tr>
+      <tr><th>押し引きの一致</th><td>${match(s.pushAgree, s.pushSpots)}</td></tr>
+      <tr><th>鳴き判断の一致</th><td>${match(s.callAgree, s.callSpots)}</td></tr></table>${say(agreementComment(s))}
+      <p class="muted">一致は、このアプリの推定と比べたもので、正解率ではありません。</p>
+      <p><button data-after="review" data-id="${esc(id)}" class="primary">局面検討を始める</button> <button data-after="replay" data-id="${esc(id)}">牌譜再生で見る</button></p></div>
+    ${flags.length ? `<div class="card"><h3>見直したい場面</h3><ul class="flags">${flags.map((f) => `<li><button data-flag="${esc(f.gameId)}|${f.kyoku}|${f.index}"><b>${f.kind}</b><span>${f.name}</span>${esc(f.text)}</button></li>`).join("")}</ul></div>` : ""}`;
+}
+
 // ---------- 練習 ----------
 const DRILL_MODES = ["気になった局面", "押し引き", "牌効率", "解き直し", "ぜんぶ"];
 const SEAT_NAMES = ["自分", "下家", "対面", "上家"];
@@ -671,7 +703,7 @@ function answer(t) {
 
 // ---------- 設定 ----------
 function renderSettings() {
-  const emp = mergeEmpirical(state.results.map((r) => r.empirical));
+  const emp = mergeEmpirical(tenhouResults().map((r) => r.empirical));
   $("rates").innerHTML = `<div class="scroll"><table><tr><th>牌の種類</th><th>使用中の目安(%)</th><th>読み込んだ牌譜での実測</th></tr>${Object.keys(DEFAULT_RATES).map((k) => {
     const [n, h] = emp[k] || [0, 0];
     return `<tr><th>${CLASS_LABEL[k]}</th><td><input type="number" min="0" max="50" step="0.5" data-rate="${k}" value="${state.rates[k]}"></td><td class="num">${n ? `${pct(h / n)}（${h}/${n}打）` : "–"}</td></tr>`;
@@ -700,6 +732,8 @@ document.addEventListener("click", async (e) => {
   const d = el.dataset;
   if (d.tab) { tab(d.tab); if (d.tab === "practice") renderPractice(); if (d.tab === "replay") renderReplay(); }
   else if (d.rp) replayMove(d.rp);
+  else if (d.after === "replay") openReplay(d.id, 0, -1, false);
+  else if (d.after === "review") openPosition(d.id, 0, 0);
   else if (el.id === "toReplay") { const p = currentPoints().points[state.view.point]; openReplay(state.view.log, state.view.kyoku, p?.index ?? 0, p?.kind === "discard"); }
   else if (el.id === "toReview") { const d2 = replayData(); stopReplay(); openPosition(d2.log.id, state.replay.kyoku, d2.frames[state.replay.step].index); }
   else if (d.pick !== undefined) answer(Number(d.pick));
@@ -791,6 +825,7 @@ document.addEventListener("drop", (e) => { e.preventDefault(); if (e.dataTransfe
 
 (async () => {
   document.body.insertAdjacentHTML("afterbegin", TILE_SPRITE);
+  setupPlay({ pref, esc, tileHtml, idHtml, myName: () => state.me || "あなた", save: savePlayed, summary: playSummary });
   state.me = pref.get("me") || "";
   state.rates = { ...DEFAULT_RATES, ...(pref.get("rates") || {}) };
   state.weights = { ...DEFAULT_WEIGHTS, ...(pref.get("weights") || {}) };

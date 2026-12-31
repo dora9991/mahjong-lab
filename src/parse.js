@@ -53,6 +53,8 @@ export function parseMjlog(xml, id = "") {
       game.kuitan = !(f & 0x04);
       game.hanchan = !!(f & 0x08);
       game.level = ["般", "上", "特", "鳳"][((f & 0x20) >> 4) | ((f & 0x80) >> 7)];
+      // このアプリでの CPU との対局
+      if (a.cpu) { game.level = "練"; game.cpu = true; }
     } else if (tag === "UN" && a.n0 !== undefined && a.dan) {
       game.names = [0, 1, 2, 3].map((i) => decodeURIComponent(a["n" + i] || ""));
       game.dans = nums(a.dan).map((d) => DAN[d] || "");
