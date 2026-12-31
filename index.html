@@ -42,27 +42,29 @@ tr.chosen{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .chips button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .flags{list-style:none;padding:0}.flags button{width:100%;text-align:left;margin-bottom:6px;display:flex;gap:10px;flex-wrap:wrap}
 .flags b{min-width:5em}.flags span{color:var(--muted)}
-.tile{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:26px;height:36px;margin:1px;border-radius:4px;background:var(--tile);color:#14140f;border:1px solid #bbb6a6;border-bottom-width:3px;line-height:1;vertical-align:middle;flex:none}
-.tile b{font-size:15px}.tile i{font-style:normal;font-size:10px}
-.tile.m i{color:#b3261e}.tile.p{color:#1f5fbf}.tile.s{color:#1d7a3d}.tile.hatsu{color:#1d7a3d}.tile.chun{color:#b3261e}
-.tile.red{color:#c8102e;background:#ffe9e6}.tile.red i{color:#c8102e}
-.tile.tsumogiri{background:#dcdad0}.tile.side{transform:rotate(90deg);margin:1px 6px}.tile.called{opacity:.4}
-.info{margin:4px 0 8px}
-.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.seat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
-.seat.me{grid-column:1/-1}
-.who{font-size:12px;margin-bottom:4px}.who em,.verdict em{font-style:normal;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.tile{display:inline-block;width:26px;height:36px;margin:1px;vertical-align:middle;flex:none}
+.tile.drawn{margin-left:10px}
+em{font-style:normal}.verdict em{border:1px solid var(--line);border-radius:4px;padding:0 4px}
 em.riichi{color:var(--man);border-color:var(--man)}
-.river{display:flex;flex-wrap:wrap;max-width:186px;min-height:38px}
-.seat.me .river{max-width:none}
-.melds,.waits,.hand.small{margin-top:4px}
+.tablebox{position:relative;width:100%;max-width:clamp(340px,calc(100vh - 170px),680px);margin:0 auto}
+.table{display:block;width:100%;height:auto;user-select:none}
+#rtable .table{cursor:pointer;touch-action:manipulation}
+.result{position:absolute;left:9%;right:9%;top:16%;max-height:70%;overflow:auto;background:color-mix(in srgb,var(--surface) 95%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center}
+.result p{margin:4px 0}.result td{text-align:center}.result .tile{width:22px;height:31px;margin:0}
+.result .draw,.result .meld{margin-left:8px}
+.player{max-width:680px;margin:6px auto 0}.player input[type=range]{width:100%;padding:0;border:0;background:none}
+.player .buttons{display:flex;gap:4px;justify-content:center;margin:4px 0 8px}.player .buttons button{padding:8px 10px;white-space:nowrap}
+.player .controls{justify-content:center}
+#practice .tablebox,#review .tablebox{max-width:540px}
+#rtable{max-width:clamp(360px,calc(100vh - 230px),680px)}
+.hand.rhand{display:none;justify-content:center}
 .meld{display:inline-flex;margin-right:6px}
 .hand{display:flex;flex-wrap:wrap;margin:10px 0}.hand .draw{margin-left:10px}.hand .meld{margin-left:10px}
-.hand .tile{width:32px;height:44px}.hand .tile b{font-size:18px}.hand.small .tile{width:20px;height:28px}.hand.small .tile b{font-size:12px}.hand.small .tile i{font-size:8px}
+.hand .tile{width:32px;height:45px}
 .verdict{border-left:4px solid var(--accent);padding:6px 12px;margin-bottom:12px;background:var(--surface)}
 .judge{font-size:18px;margin-right:8px}
 .review{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
-@media (max-width:760px){.review{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:minmax(0,1fr)}.river{max-width:none}.tile{width:24px;height:33px}.hand .tile{width:23px;height:36px}.hand .tile b{font-size:15px}th,td{padding:4px 3px}table{font-size:12px}}
+@media (max-width:760px){.review{grid-template-columns:minmax(0,1fr)}.hand.rhand{display:flex}.player .buttons button{padding:8px 7px;font-size:13px}.result{left:2%;right:2%;top:4%;max-height:92%}.tile{width:24px;height:33px}.hand .tile{width:23px;height:32px;margin:1px 0}th,td{padding:4px 3px}table{font-size:12px}}
 #practice .verdict{scroll-margin-top:56px}#practice p>button{margin-left:8px}
 .pick{padding:0;border:0;background:none;border-radius:6px}.pick:hover .tile,.pick:focus-visible .tile{transform:translateY(-4px)}
 details.card summary{cursor:pointer;font-weight:700}
@@ -87,6 +89,7 @@ footer{max-width:1100px;margin:24px auto;padding:0 16px;font-size:12px;color:var
   <button data-tab="stats">成績</button>
   <button data-tab="flags">気になる局面</button>
   <button data-tab="practice">練習</button>
+  <button data-tab="replay">牌譜再生</button>
   <button data-tab="review">局面検討</button>
   <button data-tab="settings">前提と設定</button>
 </nav>
@@ -111,6 +114,7 @@ footer{max-width:1100px;margin:24px auto;padding:0 16px;font-size:12px;color:var
   <section id="tab-stats" hidden><div id="stats"></div></section>
   <section id="tab-flags" hidden><div id="flags"></div></section>
   <section id="tab-practice" hidden><div id="practice"></div></section>
+  <section id="tab-replay" hidden><div id="replay"></div></section>
   <section id="tab-review" hidden><div id="review"></div></section>
   <section id="tab-settings" hidden>
     <div class="card">
@@ -2290,7 +2294,237 @@ function practiceSummary(history) {
   return Object.entries(out).map(([category, s]) => ({ category, n: s.n, avg: s.sum / s.n }));
 }
 
+// 天鳳の牌譜ビューアに近い配置の卓。牌も卓も、このファイルで描く（外部の画像は使わない）
+
+
+
+
+// ---------- 牌の絵（30×42） ----------
+const INK_BLUE = "#1f4fa8", INK_GREEN = "#17743a", INK_RED = "#c0202c", INK_BLACK = "#16161a";
+const MAN_KANJI = "一二三四五六七八九";
+const PIN_POS = [
+  [[15, 21, 10]],
+  [[15, 11, 6.5], [15, 31, 6.5]],
+  [[8, 9, 5], [15, 21, 5], [22, 33, 5]],
+  [[9, 11, 5], [21, 11, 5], [9, 31, 5], [21, 31, 5]],
+  [[8, 9, 4.6], [22, 9, 4.6], [15, 21, 4.6], [8, 33, 4.6], [22, 33, 4.6]],
+  [[9, 9, 4.5], [21, 9, 4.5], [9, 23, 4.5], [21, 23, 4.5], [9, 34, 4.5], [21, 34, 4.5]],
+  [[7, 6, 3.6], [15, 10, 3.6], [23, 14, 3.6], [9, 26, 3.8], [21, 26, 3.8], [9, 35, 3.8], [21, 35, 3.8]],
+  [[9, 7, 4], [21, 7, 4], [9, 16.5, 4], [21, 16.5, 4], [9, 26, 4], [21, 26, 4], [9, 35.5, 4], [21, 35.5, 4]],
+  [[7, 9, 3.7], [15, 9, 3.7], [23, 9, 3.7], [7, 21, 3.7], [15, 21, 3.7], [23, 21, 3.7], [7, 33, 3.7], [15, 33, 3.7], [23, 33, 3.7]],
+];
+const PIN_RED = [[0], [], [1], [], [2], [2, 3, 4, 5], [3, 4, 5, 6], [], [3, 4, 5]];
+const SOU_POS = [
+  [],
+  [[15, 12, 13], [15, 30, 13]],
+  [[15, 12, 13], [9, 30, 13], [21, 30, 13]],
+  [[9, 12, 13], [21, 12, 13], [9, 30, 13], [21, 30, 13]],
+  [[8, 12, 13], [22, 12, 13], [15, 21, 13], [8, 30, 13], [22, 30, 13]],
+  [[7.5, 12, 13], [15, 12, 13], [22.5, 12, 13], [7.5, 30, 13], [15, 30, 13], [22.5, 30, 13]],
+  [[15, 8, 9], [7.5, 21, 10], [15, 21, 10], [22.5, 21, 10], [7.5, 34, 10], [15, 34, 10], [22.5, 34, 10]],
+  [[6, 12, 13], [12, 12, 13], [18, 12, 13], [24, 12, 13], [6, 30, 13], [12, 30, 13], [18, 30, 13], [24, 30, 13]],
+  [[7.5, 9, 10], [15, 9, 10], [22.5, 9, 10], [7.5, 21, 10], [15, 21, 10], [22.5, 21, 10], [7.5, 33, 10], [15, 33, 10], [22.5, 33, 10]],
+];
+const SOU_RED = [[], [], [], [], [2], [], [0], [], [1, 4, 7]];
+
+const word = (s, x, y, size, color) => `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" text-anchor="middle" font-weight="700" font-family="'Hiragino Mincho ProN','Yu Mincho',serif">${s}</text>`;
+function faceArt(t, red) {
+  if (t >= 27) {
+    if (t === 31) return `<rect x="6" y="7" width="18" height="28" rx="2" fill="none" stroke="${INK_BLUE}" stroke-width="2"/>`;
+    return word(tileName(t), 15, 29, 22, t === 32 ? INK_GREEN : t === 33 ? INK_RED : INK_BLACK);
+  }
+  const n = t % 9;
+  if (t < 9) return word(MAN_KANJI[n], 15, 19, 17, red ? INK_RED : INK_BLACK) + word("萬", 15, 37, 16, INK_RED);
+  if (t < 18) {
+    return PIN_POS[n].map(([x, y, r], i) => {
+      const c = red || PIN_RED[n].includes(i) ? INK_RED : n === 0 ? INK_GREEN : INK_BLUE;
+      return `<circle cx="${x}" cy="${y}" r="${r - 0.8}" fill="none" stroke="${c}" stroke-width="1.7"/><circle cx="${x}" cy="${y}" r="${r / 3.2}" fill="${c}"/>`;
+    }).join("");
+  }
+  if (n === 0) {
+    return `<ellipse cx="15" cy="23" rx="6" ry="10" fill="${INK_GREEN}"/><circle cx="15" cy="10" r="4.5" fill="${INK_RED}"/><path d="M15 31 L7 39 M15 31 L15 40 M15 31 L23 39" stroke="${INK_GREEN}" stroke-width="2.4" fill="none"/>`;
+  }
+  return SOU_POS[n].map(([x, y, h], i) => {
+    const c = red || SOU_RED[n].includes(i) ? INK_RED : INK_GREEN;
+    return `<rect x="${x - 2}" y="${y - h / 2}" width="4" height="${h - 1}" rx="2" fill="${c}"/><rect x="${x - 2.6}" y="${y - 0.9}" width="5.2" height="1.6" fill="${c}"/>`;
+  }).join("");
+}
+const tileSymbol = (id, inner, fill = "#fdfbf3") => `<symbol id="${id}" viewBox="0 0 30 42"><rect x="0.5" y="0.5" width="29" height="41" rx="3.5" fill="#cfc6a8"/><rect x="0.5" y="0.5" width="29" height="39" rx="3.5" fill="${fill}" stroke="#8d876f" stroke-width="0.8"/>${inner}</symbol>`;
+const TILE_SPRITE = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">${
+  Array.from({ length: 34 }, (_, t) => tileSymbol("tf" + t, faceArt(t, false))).join("")
+}${[4, 13, 22].map((t) => tileSymbol("tfr" + t, faceArt(t, true), "#fff0ec")).join("")}${
+  tileSymbol("tfb", `<rect x="3" y="3" width="24" height="33" rx="2" fill="#2f6f8f"/>`, "#3d84a6")
+}</svg>`;
+const faceId = (t, red) => "#tf" + (red ? "r" : "") + t;
+
+// ---------- 卓（680×680。自分の席を下にした座標で描いて、回して置く） ----------
+const WINDS = "東南西北";
+const svgText = (s, x, y, size, { anchor = "middle", fill = "#fff", bold = false } = {}) =>
+  `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="${anchor}"${bold ? ' font-weight="700"' : ""}>${s}</text>`;
+const escSvg = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/** 牌を1枚置く。side=横向き（占める大きさは 1.4w × w） */
+function put(id, x, y, w, game, { back = false, side = false, dim = false, faded = false, mark = false } = {}) {
+  const h = w * 1.4;
+  const t = id === null ? 0 : typeOf(id);
+  const red = id !== null && isRedId(id, game.aka);
+  const art = `<use href="${back ? "#tfb" : faceId(t, red)}" width="${w}" height="${h}"/>` +
+    (dim ? `<rect width="${w}" height="${h}" rx="3" fill="#000" opacity="0.22"/>` : "") +
+    (mark ? `<rect width="${w}" height="${h}" rx="3" fill="none" stroke="#ffd54a" stroke-width="3"/>` : "");
+  const place = side ? `translate(${x + h} ${y}) rotate(90)` : `translate(${x} ${y})`;
+  return `<g transform="${place}"${faded ? ' opacity="0.35"' : ""} data-t="${back ? "?" : tileName(t)}">${art}</g>`;
+}
+
+function riverSvg(river, game, last) {
+  let x = 250, row = 0, col = 0, pending = false, out = "";
+  river.forEach((d, i) => {
+    if (col === 6 && row < 2) { row++; col = 0; x = 250; }
+    // 立直宣言牌が鳴かれたときは、次の牌を横にする
+    const side = d.riichi || pending;
+    pending = side && d.called;
+    const y = 438 + row * 43;
+    out += put(d.tile, x, side ? y + 12 : y, 30, game, { side, dim: d.tsumogiri, faded: d.called, mark: last === d.tile && i === river.length - 1 });
+    x += side ? 42 : 30;
+    col++;
+  });
+  return out;
+}
+
+/** 鳴いた牌。右端から順に置き、鳴いた相手の方向の牌を横にする */
+function meldSvg(melds, p, game) {
+  let right = 674, out = "";
+  const w = 27, h = w * 1.4, bottom = 668.8;
+  for (const m of melds) {
+    let parts;
+    if (m.type === "ankan") {
+      const face = [...m.tiles].sort((a, b) => isRedId(b, game.aka) - isRedId(a, game.aka));
+      parts = [{ id: null, back: true }, { id: face[0] }, { id: face[1] }, { id: null, back: true }];
+    } else {
+      const rel = (m.from - p + 4) % 4; // 3=上家 2=対面 1=下家
+      parts = m.tiles.filter((x) => x !== m.called && x !== m.added).map((id) => ({ id }));
+      const at = rel === 3 ? 0 : rel === 2 ? 1 : parts.length;
+      parts.splice(at, 0, { id: m.called, side: true, added: m.added });
+    }
+    let x = right - parts.reduce((s, q) => s + (q.side ? h : w), 0);
+    right = x - 6;
+    for (const q of parts) {
+      out += put(q.id, x, q.side ? bottom - w : bottom - h, w, game, { side: q.side, back: q.back });
+      if (q.added !== undefined) out += put(q.added, x, bottom - 2 * w, w, game, { side: true });
+      x += q.side ? h : w;
+    }
+  }
+  return out;
+}
+
+function handSvg(st, p, game, open) {
+  const hand = st.hands[p];
+  const drawn = st.draw !== null && hand.includes(st.draw) ? st.draw : null;
+  let x = 80, out = "";
+  for (const id of hand) {
+    if (id === drawn) continue;
+    out += put(id, x, 624, 32, game, { back: !open });
+    x += 32;
+  }
+  if (drawn !== null) out += put(drawn, x + 10, 624, 32, game, { back: !open });
+  return out;
+}
+
+/**
+ * 卓全体の SVG。seat が手前。
+ * open: 他の3人の手牌を見せる／notes: 席ごとの名前の下の一言／banner: {p, text}
+ */
+function tableSvg(game, kyoku, st, seat, { open = false, notes = [], banner = null, actor = null } = {}) {
+  const rel = (q) => (q - seat + 4) % 4;
+  const turn = (q) => `rotate(${-90 * rel(q)} 340 340)`;
+  const last = st.lastDiscard;
+  const all = [0, 1, 2, 3];
+  const zones = all.map((q) => `<g transform="${turn(q)}">
+    ${handSvg(st, q, game, open || q === seat)}${meldSvg(st.melds[q], q, game)}${riverSvg(st.rivers[q], game, last?.p === q ? last.tile : null)}
+    ${st.riichi[q] ? `<rect x="300" y="431" width="80" height="6" rx="3" fill="#fff"/><circle cx="340" cy="434" r="2.6" fill="${INK_RED}"/>` : ""}
+    ${actor === q ? `<rect x="262" y="424" width="156" height="4" rx="2" fill="#ffd54a"/>` : ""}</g>`).join("");
+
+  // 中央：局・ドラ・残り枚数・点数
+  const wind = (q) => WINDS[(q - kyoku.oya + 4) % 4];
+  const spot = [[340, 418, "middle"], [424, 380, "end"], [340, 267, "middle"], [256, 380, "start"]];
+  const scores = all.map((q) => {
+    const [x, y, anchor] = spot[rel(q)];
+    return svgText(`<tspan fill="${q === kyoku.oya ? "#ff9d8a" : "#9fd3b4"}">${wind(q)}</tspan> ${st.scores[q].toLocaleString("ja-JP")}`, x, y, 14, { anchor, bold: true });
+  }).join("");
+  const dora = [0, 1, 2, 3, 4].map((i) => put(st.doraInd[i] ?? null, 297.5 + i * 17, 300, 17, game, { back: st.doraInd[i] === undefined })).join("");
+  const center = `<rect x="250" y="250" width="180" height="180" rx="10" fill="#0d2a1e" stroke="#4f8a6c"/>
+    ${svgText(`${roundName(kyoku.round)} ${kyoku.honba}本場`, 340, 292, 18, { bold: true })}${dora}
+    ${svgText(`残り ${st.wall}　供託 ${st.sticks}`, 340, 344, 13, { fill: "#cfe3d8" })}${scores}`;
+
+  // 名前は回さず、四隅に置く
+  const corner = [[72, 592, "start"], [608, 592, "end"], [608, 82, "end"], [72, 82, "start"]];
+  const names = all.map((q) => {
+    const [x, y, anchor] = corner[rel(q)];
+    const name = game.names[q] || "";
+    return svgText(escSvg(name.length > 10 ? name.slice(0, 10) + "…" : name), x, y, 14, { anchor, bold: true }) +
+      svgText(escSvg([game.dans[q], q === kyoku.oya ? "親" : "", st.riichi[q] ? "立直" : ""].filter(Boolean).join("・")), x, y + 16, 12, { anchor, fill: "#cfe3d8" }) +
+      (notes[q] ? svgText(escSvg(notes[q]), x, rel(q) >= 2 ? y + 32 : y - 18, 13, { anchor, fill: "#ffe08a", bold: true }) : "");
+  }).join("");
+
+  const at = [[340, 596], [596, 346], [340, 106], [84, 346]];
+  const shout = banner ? (([x, y]) => `<rect x="${x - 32}" y="${y - 21}" width="64" height="28" rx="14" fill="#c0202c" stroke="#fff"/>${svgText(banner.text, x, y, 16, { bold: true })}`)(at[rel(banner.p)]) : "";
+
+  return `<svg class="table" viewBox="0 0 680 680" role="img" aria-label="${roundName(kyoku.round)}の卓">
+    <rect width="680" height="680" rx="16" fill="#1b5a41"/>${zones}${center}${names}${shout}</svg>`;
+}
+
+// ---------- 再生 ----------
+const CALL_WORDS = { chi: "チー", pon: "ポン", daiminkan: "カン", ankan: "カン", kakan: "カン" };
+const DRAW_TYPES = { yao9: "九種九牌", reach4: "四家立直", ron3: "三家和了", kan4: "四槓散了", kaze4: "四風連打", nm: "流し満貫" };
+
+/** 局を1手ごとの場面にする。index は kyoku.events の位置（検討との行き来に使う） */
+function replayFrames(kyoku) {
+  const st = initState(kyoku);
+  const frames = [{ index: -1, state: snapshot(st), actor: kyoku.oya, type: "start", banner: null }];
+  let declaring = false;
+  kyoku.events.forEach((e, index) => {
+    applyEvent(st, e);
+    if (e.type === "riichi") {
+      if (e.step === 1) declaring = true;
+      else frames[frames.length - 1].state = snapshot(st);
+    } else if (e.type === "dora") {
+      frames[frames.length - 1].state = snapshot(st);
+    } else {
+      const banner = e.type === "call" ? { p: e.p, text: CALL_WORDS[e.meld.type] } : e.type === "discard" && declaring ? { p: e.p, text: "リーチ" } : null;
+      if (e.type === "discard") declaring = false;
+      frames.push({ index, state: snapshot(st), actor: e.p, type: e.type, banner });
+    }
+  });
+  const win = kyoku.agari[0];
+  frames.push({
+    index: kyoku.events.length, state: snapshot(st), actor: null, type: "end",
+    banner: win ? { p: win.who, text: win.who === win.from ? "ツモ" : "ロン" } : null,
+  });
+  return frames;
+}
+
+/** 局の結果（和了の役と点、または流局）と点の動き */
+function resultHtml(game, kyoku) {
+  const tiles = (ids) => ids.map((id) => `<svg class="tile" viewBox="0 0 30 42" role="img" aria-label="${tileName(typeOf(id))}"><use href="${faceId(typeOf(id), isRedId(id, game.aka))}"/></svg>`).join("");
+  const moves = (deltas) => `<table><tr>${[0, 1, 2, 3].map((q) => `<td>${escSvg(game.names[q])}<br><b class="num">${deltas[q] > 0 ? "+" : ""}${deltas[q].toLocaleString("ja-JP")}</b></td>`).join("")}</tr></table>`;
+  if (!kyoku.agari.length) {
+    const r = kyoku.ryuukyoku;
+    if (!r) return "";
+    return `<h3>${DRAW_TYPES[r.type] || "流局"}</h3>${moves(r.deltas)}`;
+  }
+  return kyoku.agari.map((a) => {
+    const yaku = a.yakuman.length ? a.yakuman.map((y) => YAKU_NAMES[y]) : a.yaku.filter((y) => y.han > 0).map((y) => `${YAKU_NAMES[y.id]} ${y.han}翻`);
+    const han = a.yaku.reduce((s, y) => s + y.han, 0);
+    const rest = a.hand.filter((id) => id !== a.winTile);
+    return `<h3>${escSvg(game.names[a.who])} の${a.who === a.from ? "ツモ" : `ロン（${escSvg(game.names[a.from])} から）`}</h3>
+      <p>${tiles(rest)}<span class="draw">${tiles([a.winTile])}</span>${a.melds.map((m) => `<span class="meld">${tiles(m.tiles)}</span>`).join("")}</p>
+      <p>${yaku.join("・")}</p>
+      <p><b>${a.yakuman.length ? "役満" : `${a.fu}符${han}翻`} ${a.points.toLocaleString("ja-JP")}点</b>　ドラ表示 ${tiles(a.doraInd)}${a.uraInd.length ? `　裏 ${tiles(a.uraInd)}` : ""}</p>
+      ${moves(a.deltas)}`;
+  }).join("");
+}
+
 // 画面
+
 
 
 
@@ -2319,6 +2553,7 @@ const state = {
   rates: { ...DEFAULT_RATES },
   weights: { ...DEFAULT_WEIGHTS },
   styleOpen: false,
+  replay: { log: null, kyoku: 0, step: 0, seat: null, open: true, speed: 600, timer: null },
   results: [],
   view: { log: null, kyoku: 0, point: 0, reveal: false, flagKind: "すべて", flagLimit: 100, level: "すべて" },
   drill: { mode: "気になった局面", list: null, current: null, answer: null },
@@ -2616,11 +2851,9 @@ function renderFlags() {
 }
 
 // ---------- 局面検討 ----------
-const KAN = ["一", "二", "三", "四", "五", "六", "七", "八", "九"];
 function tileHtml(t, { red = false, cls = "" } = {}) {
-  const suit = t >= 27 ? "z" : "mps"[(t / 9) | 0];
-  const face = t >= 27 ? `<b>${tileName(t)}</b>` : `<b>${suit === "m" ? KAN[t % 9] : (t % 9) + 1}</b><i>${{ m: "萬", p: "筒", s: "索" }[suit]}</i>`;
-  return `<span class="tile ${suit}${t === 32 ? " hatsu" : t === 33 ? " chun" : ""}${red ? " red" : ""} ${cls}" title="${red ? "赤" : ""}${tileName(t)}">${face}</span>`;
+  const label = `${red ? "赤" : ""}${tileName(t)}`;
+  return `<svg class="tile ${cls}" viewBox="0 0 30 42" role="img" aria-label="${label}"><title>${label}</title><use href="${faceId(t, red)}"/></svg>`;
 }
 const idHtml = (id, game, cls) => tileHtml(typeOf(id), { red: isRedId(id, game.aka), cls });
 const typesHtml = (list) => list.map((t) => tileHtml(t)).join("");
@@ -2641,27 +2874,15 @@ function currentPoints() {
 }
 
 function renderBoard(log, seat, kyoku, p, reveal = state.view.reveal) {
-  const st = p.state, game = log.game;
-  const panel = (q) => {
-    const rel = ["自分", "下家", "対面", "上家"][(q - seat + 4) % 4];
+  const st = p.state;
+  const notes = [0, 1, 2, 3].map((q) => {
     const hand = st.hands[q];
+    if (q === seat || !reveal || hand.length % 3 !== 1) return "";
     const c = countsOf(hand);
-    let waits = "";
-    if (q !== seat && reveal) {
-      if (hand.length % 3 === 1) {
-        const u = ukeire(c, st.melds[q].length, c);
-        waits = u.shanten === 0 ? `<div class="waits">待ち ${typesHtml(u.tiles.map((x) => x.t))}</div>` : `<div class="waits">${u.shanten}向聴</div>`;
-      }
-      waits = `<div class="hand small">${hand.map((id) => idHtml(id, game)).join("")}</div>` + waits;
-    }
-    return `<div class="seat ${q === seat ? "me" : ""}">
-      <div class="who"><b>${rel}</b> ${esc(game.names[q])} <span class="num">${pts(st.scores[q])}</span>${q === kyoku.oya ? " <em>親</em>" : ""}${st.riichi[q] ? " <em class='riichi'>立直</em>" : ""}</div>
-      <div class="river">${st.rivers[q].map((d) => idHtml(d.tile, game, `${d.riichi ? "side" : ""} ${d.tsumogiri ? "tsumogiri" : ""} ${d.called ? "called" : ""}`)).join("")}</div>
-      ${st.melds[q].length ? `<div class="melds">${st.melds[q].map((m) => `<span class="meld">${m.tiles.map((id) => idHtml(id, game)).join("")}</span>`).join("")}</div>` : ""}
-      ${waits}</div>`;
-  };
-  return `<div class="info">${roundName(kyoku.round)} ${kyoku.honba}本場／供託${st.sticks}／残り${st.wall}枚／ドラ表示 ${st.doraInd.map((id) => idHtml(id, game)).join("")}</div>
-    <div class="board">${[3, 2, 1].map((k) => panel((seat + k) % 4)).join("")}${panel(seat)}</div>`;
+    const u = ukeire(c, st.melds[q].length, c);
+    return u.shanten === 0 ? `待ち ${u.tiles.map((x) => tileName(x.t)).join(" ")}` : `${u.shanten}向聴`;
+  });
+  return `<div class="tablebox">${tableSvg(log.game, kyoku, st, seat, { open: reveal, notes, actor: p.kind === "discard" ? seat : p.from })}</div>`;
 }
 
 function renderDiscardAdvice(ctx, p, game) {
@@ -2738,13 +2959,115 @@ function renderReview() {
     <select id="selLog">${logs.map((l, i) => `<option value="${esc(l.id)}" ${l.id === log.id ? "selected" : ""}>${gameDate(l.id) || "対局"} #${i + 1}</option>`).join("")}</select>
     <select id="selKyoku">${log.game.kyokus.map((k, i) => { const r = res?.records[i]; return `<option value="${i}" ${i === state.view.kyoku ? "selected" : ""}>${roundName(k.round)} ${k.honba}本場${r ? (r.won ? "・和了" : r.dealt ? "・放銃" : "") : ""}</option>`; }).join("")}</select>
     <button data-step="-1">◀ 前</button><span class="num">${points.length ? state.view.point + 1 : 0}/${points.length}</span><button data-step="1">次 ▶</button>
-    <label><input type="checkbox" id="reveal" ${state.view.reveal ? "checked" : ""}> 相手の手を見る（答え合わせ）</label></div>`;
+    <label><input type="checkbox" id="reveal" ${state.view.reveal ? "checked" : ""}> 相手の手を見る（答え合わせ）</label><button id="toReplay">再生で見る</button></div>`;
   if (!p) { box.innerHTML = controls + "<p>この局には自分の判断場面がありません。</p>"; return; }
   const ctx = makeContext(log.game, kyoku, p.state, seat, state.rates);
   const hand = p.state.hands[seat];
   const handHtml = `<div class="hand">${hand.filter((id) => id !== p.state.draw).map((id) => idHtml(id, log.game)).join("")}${p.state.draw !== null && hand.includes(p.state.draw) ? `<span class="draw">${idHtml(p.state.draw, log.game)}</span>` : ""}${p.state.melds[seat].map((m) => `<span class="meld">${m.tiles.map((id) => idHtml(id, log.game)).join("")}</span>`).join("")}</div>`;
   box.innerHTML = controls + renderBoard(log, seat, kyoku, p) + handHtml +
     `<div class="review"><div>${p.kind === "discard" ? renderDiscardAdvice(ctx, p, log.game) : renderCallAdvice(ctx, p, log.game)}</div><div>${renderSide(ctx, p, kyoku, log.game, seat)}</div></div>`;
+}
+
+// ---------- 再生 ----------
+const SPEEDS = [["ゆっくり", 1200], ["ふつう", 600], ["はやい", 250]];
+function replayData() {
+  const logs = [...state.logs.values()].sort((a, b) => a.id.localeCompare(b.id));
+  if (!logs.length) return null;
+  const r = state.replay;
+  if (!logs.some((l) => l.id === r.log)) Object.assign(r, { log: logs[0].id, kyoku: 0, step: 0, seat: null });
+  const log = state.logs.get(r.log);
+  const kyoku = log.game.kyokus[r.kyoku];
+  const frames = replayFrames(kyoku);
+  r.step = Math.max(0, Math.min(r.step, frames.length - 1));
+  return { logs, log, kyoku, frames, seat: r.seat ?? seatOf(log) ?? 0 };
+}
+function stopReplay() {
+  clearInterval(state.replay.timer);
+  state.replay.timer = null;
+}
+// 卓と位置の表示だけを描き直す（操作欄はそのまま）
+function drawReplay(data = replayData()) {
+  const { log, kyoku, frames, seat } = data;
+  const r = state.replay, f = frames[r.step];
+  const notes = [0, 1, 2, 3].map((q) => {
+    const hand = f.state.hands[q];
+    if (!(r.open || q === seat) || hand.length % 3 !== 1) return "";
+    const c = countsOf(hand);
+    const u = ukeire(c, f.state.melds[q].length, c);
+    return u.shanten === 0 ? `待ち ${u.tiles.map((x) => tileName(x.t)).join(" ")}` : "";
+  });
+  $("rtable").innerHTML = tableSvg(log.game, kyoku, f.state, seat, { open: r.open, notes, banner: f.banner, actor: f.actor }) +
+    (f.type === "end" ? `<div class="result">${resultHtml(log.game, kyoku)}</div>` : "");
+  $("rhand").innerHTML = f.state.hands[seat].map((id) => idHtml(id, log.game, id === f.state.draw ? "drawn" : "")).join("");
+  $("rpos").textContent = `${r.step + 1}/${frames.length}`;
+  $("rslider").value = r.step;
+  $("rplay").textContent = r.timer ? "⏸ 停止" : "▶ 再生";
+}
+function renderReplay() {
+  const box = $("replay");
+  const data = replayData();
+  if (!data) { box.innerHTML = "<p>牌譜を読み込むと再生できます。</p>"; return; }
+  const { logs, log, frames, seat } = data;
+  const r = state.replay;
+  box.innerHTML = `<div class="controls">
+      <select id="rLog" aria-label="対局">${logs.map((l, i) => `<option value="${esc(l.id)}" ${l.id === log.id ? "selected" : ""}>${gameDate(l.id) || "対局"} #${i + 1} ${LEVEL_NAMES[l.game.level]}</option>`).join("")}</select>
+      <select id="rKyoku" aria-label="局">${log.game.kyokus.map((k, i) => `<option value="${i}" ${i === r.kyoku ? "selected" : ""}>${roundName(k.round)} ${k.honba}本場</option>`).join("")}</select>
+      <label>手前 <select id="rSeat">${[0, 1, 2, 3].map((q) => `<option value="${q}" ${q === seat ? "selected" : ""}>${esc(log.game.names[q])}</option>`).join("")}</select></label>
+      <label><input type="checkbox" id="rOpen" ${r.open ? "checked" : ""}> 全員の手を開く</label></div>
+    <div class="tablebox" id="rtable"></div>
+    <div class="hand rhand" id="rhand"></div>
+    <div class="player">
+      <input type="range" id="rslider" min="0" max="${frames.length - 1}" value="${r.step}" aria-label="再生の位置">
+      <div class="buttons">
+        <button data-rp="prevk" title="前の局">⏮ 局</button><button data-rp="prevj" title="前の巡（↑）">⏪ 巡</button><button data-rp="prev" title="1手戻る（←）">◀</button>
+        <button data-rp="play" id="rplay" class="primary">▶ 再生</button>
+        <button data-rp="next" title="1手進む（→）">▶</button><button data-rp="nextj" title="次の巡（↓）">巡 ⏩</button><button data-rp="nextk" title="次の局">局 ⏭</button>
+      </div>
+      <div class="controls"><span class="num" id="rpos"></span>
+        <label>速さ <select id="rSpeed">${SPEEDS.map(([n, v]) => `<option value="${v}" ${v === r.speed ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+        ${seatOf(log) === null ? "" : `<button id="toReview">この場面を検討する</button>`}</div>
+      <p class="muted">卓の右半分を押すと進み、左半分で戻ります。キーは ← → が1手、↑ ↓ が1巡、スペースが再生です。暗い捨て牌はツモ切り、薄い牌は鳴かれた牌です。</p>
+    </div>`;
+  drawReplay(data);
+}
+function replayMove(how) {
+  const r = state.replay;
+  const { log, frames, seat } = replayData();
+  if (how === "play") {
+    if (r.timer) stopReplay();
+    else {
+      if (r.step >= frames.length - 1) r.step = 0;
+      r.timer = setInterval(() => {
+        const d = replayData();
+        if (!d || r.step >= d.frames.length - 1) stopReplay();
+        else r.step++;
+        if (d) drawReplay(d);
+      }, r.speed);
+    }
+  } else {
+    stopReplay();
+    if (how === "prevk" || how === "nextk") {
+      const to = r.kyoku + (how === "nextk" ? 1 : -1);
+      if (to >= 0 && to < log.game.kyokus.length) { Object.assign(r, { kyoku: to, step: 0 }); renderReplay(); }
+      return;
+    }
+    const mine = (f) => f.actor === seat && (f.type === "discard" || f.type === "call");
+    if (how === "next") r.step++;
+    else if (how === "prev") r.step--;
+    else if (how === "nextj") { const i = frames.findIndex((f, k) => k > r.step && mine(f)); r.step = i < 0 ? frames.length - 1 : i; }
+    else if (how === "prevj") { let i = r.step - 1; while (i > 0 && !mine(frames[i])) i--; r.step = i; }
+  }
+  drawReplay();
+}
+function openReplay(logId, kyoku, index, before) {
+  stopReplay();
+  Object.assign(state.replay, { log: logId, kyoku, seat: null });
+  const frames = replayFrames(state.logs.get(logId).game.kyokus[kyoku]);
+  const i = frames.findIndex((f) => f.index >= index);
+  state.replay.step = i < 0 ? frames.length - 1 : before ? Math.max(0, i - 1) : i;
+  tab("replay");
+  renderReplay();
+  window.scrollTo(0, 0);
 }
 
 // ---------- 練習 ----------
@@ -2881,6 +3204,7 @@ function renderSettings() {
 
 // ---------- 操作 ----------
 function tab(name) {
+  if (name !== "replay") stopReplay();
   for (const s of document.querySelectorAll("main > section")) s.hidden = s.id !== "tab-" + name;
   for (const b of document.querySelectorAll("nav button")) b.classList.toggle("on", b.dataset.tab === name);
 }
@@ -2898,7 +3222,10 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("button");
   if (!el) return;
   const d = el.dataset;
-  if (d.tab) { tab(d.tab); if (d.tab === "practice") renderPractice(); }
+  if (d.tab) { tab(d.tab); if (d.tab === "practice") renderPractice(); if (d.tab === "replay") renderReplay(); }
+  else if (d.rp) replayMove(d.rp);
+  else if (el.id === "toReplay") { const p = currentPoints().points[state.view.point]; openReplay(state.view.log, state.view.kyoku, p?.index ?? 0, p?.kind === "discard"); }
+  else if (el.id === "toReview") { const d2 = replayData(); stopReplay(); openPosition(d2.log.id, state.replay.kyoku, d2.frames[state.replay.step].index); }
   else if (d.pick !== undefined) answer(Number(d.pick));
   else if (d.preset) await setWeights({ ...Object.fromEntries(Object.keys(STYLES).map((n) => [n, n === d.preset ? 10 : 0])), lean: state.weights.lean || 0 });
   else if (d.mode) { Object.assign(state.drill, { mode: d.mode, current: null }); renderPractice(); }
@@ -2954,10 +3281,31 @@ document.addEventListener("change", async (e) => {
   else if (el.id === "selLog") { Object.assign(state.view, { log: el.value, kyoku: 0, point: 0 }); renderReview(); }
   else if (el.id === "selKyoku") { state.view.kyoku = Number(el.value); state.view.point = 0; renderReview(); }
   else if (el.id === "reveal") { state.view.reveal = el.checked; renderReview(); }
+  else if (el.id === "rLog") { stopReplay(); Object.assign(state.replay, { log: el.value, kyoku: 0, step: 0, seat: null }); renderReplay(); }
+  else if (el.id === "rKyoku") { stopReplay(); Object.assign(state.replay, { kyoku: Number(el.value), step: 0 }); renderReplay(); }
+  else if (el.id === "rSeat") { state.replay.seat = Number(el.value); drawReplay(); }
+  else if (el.id === "rOpen") { state.replay.open = el.checked; drawReplay(); }
+  else if (el.id === "rSpeed") { state.replay.speed = Number(el.value); if (state.replay.timer) { stopReplay(); replayMove("play"); } }
   else if (el.dataset.weight) await setWeights({ ...state.weights, [el.dataset.weight]: Number(el.value) });
   else if (el.dataset.rate) { state.rates[el.dataset.rate] = Number(el.value) || 0; pref.set("rates", state.rates); await refresh(); }
 });
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "rslider") return;
+  stopReplay();
+  state.replay.step = Number(e.target.value);
+  drawReplay();
+});
+document.addEventListener("click", (e) => {
+  const table = e.target.closest("#rtable svg.table");
+  if (!table) return;
+  const box = table.getBoundingClientRect();
+  replayMove(e.clientX - box.left > box.width / 2 ? "next" : "prev");
+});
 document.addEventListener("keydown", (e) => {
+  if (!$("tab-replay").hidden && !e.target.matches("input,select,textarea") && state.logs.size) {
+    const how = { ArrowLeft: "prev", ArrowRight: "next", ArrowUp: "prevj", ArrowDown: "nextj", " ": "play" }[e.key];
+    if (how) { e.preventDefault(); replayMove(how); }
+  }
   if ($("tab-review").hidden || e.target.matches("input,select,textarea")) return;
   if (e.key === "ArrowLeft") { state.view.point--; renderReview(); }
   if (e.key === "ArrowRight") { state.view.point++; renderReview(); }
@@ -2966,6 +3314,7 @@ document.addEventListener("dragover", (e) => e.preventDefault());
 document.addEventListener("drop", (e) => { e.preventDefault(); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
 
 (async () => {
+  document.body.insertAdjacentHTML("afterbegin", TILE_SPRITE);
   state.me = pref.get("me") || "";
   state.rates = { ...DEFAULT_RATES, ...(pref.get("rates") || {}) };
   state.weights = { ...DEFAULT_WEIGHTS, ...(pref.get("weights") || {}) };

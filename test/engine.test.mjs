@@ -14,6 +14,7 @@ import { problemsFrom, scoreDiscards, featuresOf, matchTips } from "../src/pract
 import { TIPS } from "../src/tips.js";
 import { pickComment, overallComment, compareComment, callComment, sectionComment, conditionComment, haipaiComment, placeComment, dayComment } from "../src/comments.js";
 import { gameSummary, mergeStats, detail } from "../src/stats.js";
+import { replayFrames, tableSvg, resultHtml, TILE_SPRITE } from "../src/table.js";
 import { levelRows, danRows, levelComment } from "../src/levels.js";
 import { STYLES, blendStyle, styleScore, nearestStyle, styleLabel } from "../src/styles.js";
 
@@ -257,4 +258,22 @@ test("卓の分類：GOのtypeから般・上級・特上・鳳凰を読み、�
   const lv = levelRows([analyzeGame(at(0xa9), 0)]);
   assert.equal(lv[0].label, "鳳凰卓");
   assert.match(levelComment(lv), /鳳凰卓の対局だけ/);
+});
+
+test("牌譜再生：全局を最後まで再生でき、卓の牌の枚数が合う", () => {
+  const game = parseMjlog(makeGame(3, false), sampleId(1));
+  assert.equal((TILE_SPRITE.match(/<symbol /g) || []).length, 38);
+  for (const kyoku of game.kyokus) {
+    const frames = replayFrames(kyoku);
+    assert.equal(frames[0].type, "start");
+    assert.equal(frames.at(-1).type, "end");
+    for (const f of frames) {
+      const st = f.state;
+      const all = [...st.hands.flat(), ...st.rivers.flat().filter((d) => !d.called).map((d) => d.tile), ...st.melds.flat().flatMap((m) => m.tiles)];
+      assert.equal(new Set(all).size, all.length, "同じ牌が2か所にある");
+      const svg = tableSvg(game, kyoku, st, 2, { open: true, banner: f.banner, actor: f.actor });
+      assert.doesNotMatch(svg, /NaN|undefined/);
+    }
+    assert.match(resultHtml(game, kyoku), /ロン|ツモ|流局/);
+  }
 });

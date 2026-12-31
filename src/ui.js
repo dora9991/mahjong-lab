@@ -9,6 +9,7 @@ import { DEFAULT_RATES, CLASS_LABEL, sujiTrap } from "./danger.js";
 import { goalList } from "./goals.js";
 import { roundName, overtakeConditions, policy, isAllLast } from "./situation.js";
 import { SAMPLE_GAMES } from "./sample-data.js";
+import { TILE_SPRITE, faceId, tableSvg, replayFrames, resultHtml } from "./table.js";
 import { LEVEL_NAMES, levelRows, danRows, levelComment } from "./levels.js";
 import { STYLES, DEFAULT_WEIGHTS, styleShares, styleLabel, leanLabel, blendStyle, styleScore } from "./styles.js";
 import { overallComment, agreementComment, compareComment, callComment, dayComment, conditionComment, sectionComment, placeComment, yakuComment, haipaiComment, flagsComment, pickComment } from "./comments.js";
@@ -28,6 +29,7 @@ const state = {
   rates: { ...DEFAULT_RATES },
   weights: { ...DEFAULT_WEIGHTS },
   styleOpen: false,
+  replay: { log: null, kyoku: 0, step: 0, seat: null, open: true, speed: 600, timer: null },
   results: [],
   view: { log: null, kyoku: 0, point: 0, reveal: false, flagKind: "すべて", flagLimit: 100, level: "すべて" },
   drill: { mode: "気になった局面", list: null, current: null, answer: null },
@@ -325,11 +327,9 @@ function renderFlags() {
 }
 
 // ---------- 局面検討 ----------
-const KAN = ["一", "二", "三", "四", "五", "六", "七", "八", "九"];
 function tileHtml(t, { red = false, cls = "" } = {}) {
-  const suit = t >= 27 ? "z" : "mps"[(t / 9) | 0];
-  const face = t >= 27 ? `<b>${tileName(t)}</b>` : `<b>${suit === "m" ? KAN[t % 9] : (t % 9) + 1}</b><i>${{ m: "萬", p: "筒", s: "索" }[suit]}</i>`;
-  return `<span class="tile ${suit}${t === 32 ? " hatsu" : t === 33 ? " chun" : ""}${red ? " red" : ""} ${cls}" title="${red ? "赤" : ""}${tileName(t)}">${face}</span>`;
+  const label = `${red ? "赤" : ""}${tileName(t)}`;
+  return `<svg class="tile ${cls}" viewBox="0 0 30 42" role="img" aria-label="${label}"><title>${label}</title><use href="${faceId(t, red)}"/></svg>`;
 }
 const idHtml = (id, game, cls) => tileHtml(typeOf(id), { red: isRedId(id, game.aka), cls });
 const typesHtml = (list) => list.map((t) => tileHtml(t)).join("");
@@ -350,27 +350,15 @@ function currentPoints() {
 }
 
 function renderBoard(log, seat, kyoku, p, reveal = state.view.reveal) {
-  const st = p.state, game = log.game;
-  const panel = (q) => {
-    const rel = ["自分", "下家", "対面", "上家"][(q - seat + 4) % 4];
+  const st = p.state;
+  const notes = [0, 1, 2, 3].map((q) => {
     const hand = st.hands[q];
+    if (q === seat || !reveal || hand.length % 3 !== 1) return "";
     const c = countsOf(hand);
-    let waits = "";
-    if (q !== seat && reveal) {
-      if (hand.length % 3 === 1) {
-        const u = ukeire(c, st.melds[q].length, c);
-        waits = u.shanten === 0 ? `<div class="waits">待ち ${typesHtml(u.tiles.map((x) => x.t))}</div>` : `<div class="waits">${u.shanten}向聴</div>`;
-      }
-      waits = `<div class="hand small">${hand.map((id) => idHtml(id, game)).join("")}</div>` + waits;
-    }
-    return `<div class="seat ${q === seat ? "me" : ""}">
-      <div class="who"><b>${rel}</b> ${esc(game.names[q])} <span class="num">${pts(st.scores[q])}</span>${q === kyoku.oya ? " <em>親</em>" : ""}${st.riichi[q] ? " <em class='riichi'>立直</em>" : ""}</div>
-      <div class="river">${st.rivers[q].map((d) => idHtml(d.tile, game, `${d.riichi ? "side" : ""} ${d.tsumogiri ? "tsumogiri" : ""} ${d.called ? "called" : ""}`)).join("")}</div>
-      ${st.melds[q].length ? `<div class="melds">${st.melds[q].map((m) => `<span class="meld">${m.tiles.map((id) => idHtml(id, game)).join("")}</span>`).join("")}</div>` : ""}
-      ${waits}</div>`;
-  };
-  return `<div class="info">${roundName(kyoku.round)} ${kyoku.honba}本場／供託${st.sticks}／残り${st.wall}枚／ドラ表示 ${st.doraInd.map((id) => idHtml(id, game)).join("")}</div>
-    <div class="board">${[3, 2, 1].map((k) => panel((seat + k) % 4)).join("")}${panel(seat)}</div>`;
+    const u = ukeire(c, st.melds[q].length, c);
+    return u.shanten === 0 ? `待ち ${u.tiles.map((x) => tileName(x.t)).join(" ")}` : `${u.shanten}向聴`;
+  });
+  return `<div class="tablebox">${tableSvg(log.game, kyoku, st, seat, { open: reveal, notes, actor: p.kind === "discard" ? seat : p.from })}</div>`;
 }
 
 function renderDiscardAdvice(ctx, p, game) {
@@ -447,13 +435,115 @@ function renderReview() {
     <select id="selLog">${logs.map((l, i) => `<option value="${esc(l.id)}" ${l.id === log.id ? "selected" : ""}>${gameDate(l.id) || "対局"} #${i + 1}</option>`).join("")}</select>
     <select id="selKyoku">${log.game.kyokus.map((k, i) => { const r = res?.records[i]; return `<option value="${i}" ${i === state.view.kyoku ? "selected" : ""}>${roundName(k.round)} ${k.honba}本場${r ? (r.won ? "・和了" : r.dealt ? "・放銃" : "") : ""}</option>`; }).join("")}</select>
     <button data-step="-1">◀ 前</button><span class="num">${points.length ? state.view.point + 1 : 0}/${points.length}</span><button data-step="1">次 ▶</button>
-    <label><input type="checkbox" id="reveal" ${state.view.reveal ? "checked" : ""}> 相手の手を見る（答え合わせ）</label></div>`;
+    <label><input type="checkbox" id="reveal" ${state.view.reveal ? "checked" : ""}> 相手の手を見る（答え合わせ）</label><button id="toReplay">再生で見る</button></div>`;
   if (!p) { box.innerHTML = controls + "<p>この局には自分の判断場面がありません。</p>"; return; }
   const ctx = makeContext(log.game, kyoku, p.state, seat, state.rates);
   const hand = p.state.hands[seat];
   const handHtml = `<div class="hand">${hand.filter((id) => id !== p.state.draw).map((id) => idHtml(id, log.game)).join("")}${p.state.draw !== null && hand.includes(p.state.draw) ? `<span class="draw">${idHtml(p.state.draw, log.game)}</span>` : ""}${p.state.melds[seat].map((m) => `<span class="meld">${m.tiles.map((id) => idHtml(id, log.game)).join("")}</span>`).join("")}</div>`;
   box.innerHTML = controls + renderBoard(log, seat, kyoku, p) + handHtml +
     `<div class="review"><div>${p.kind === "discard" ? renderDiscardAdvice(ctx, p, log.game) : renderCallAdvice(ctx, p, log.game)}</div><div>${renderSide(ctx, p, kyoku, log.game, seat)}</div></div>`;
+}
+
+// ---------- 再生 ----------
+const SPEEDS = [["ゆっくり", 1200], ["ふつう", 600], ["はやい", 250]];
+function replayData() {
+  const logs = [...state.logs.values()].sort((a, b) => a.id.localeCompare(b.id));
+  if (!logs.length) return null;
+  const r = state.replay;
+  if (!logs.some((l) => l.id === r.log)) Object.assign(r, { log: logs[0].id, kyoku: 0, step: 0, seat: null });
+  const log = state.logs.get(r.log);
+  const kyoku = log.game.kyokus[r.kyoku];
+  const frames = replayFrames(kyoku);
+  r.step = Math.max(0, Math.min(r.step, frames.length - 1));
+  return { logs, log, kyoku, frames, seat: r.seat ?? seatOf(log) ?? 0 };
+}
+function stopReplay() {
+  clearInterval(state.replay.timer);
+  state.replay.timer = null;
+}
+// 卓と位置の表示だけを描き直す（操作欄はそのまま）
+function drawReplay(data = replayData()) {
+  const { log, kyoku, frames, seat } = data;
+  const r = state.replay, f = frames[r.step];
+  const notes = [0, 1, 2, 3].map((q) => {
+    const hand = f.state.hands[q];
+    if (!(r.open || q === seat) || hand.length % 3 !== 1) return "";
+    const c = countsOf(hand);
+    const u = ukeire(c, f.state.melds[q].length, c);
+    return u.shanten === 0 ? `待ち ${u.tiles.map((x) => tileName(x.t)).join(" ")}` : "";
+  });
+  $("rtable").innerHTML = tableSvg(log.game, kyoku, f.state, seat, { open: r.open, notes, banner: f.banner, actor: f.actor }) +
+    (f.type === "end" ? `<div class="result">${resultHtml(log.game, kyoku)}</div>` : "");
+  $("rhand").innerHTML = f.state.hands[seat].map((id) => idHtml(id, log.game, id === f.state.draw ? "drawn" : "")).join("");
+  $("rpos").textContent = `${r.step + 1}/${frames.length}`;
+  $("rslider").value = r.step;
+  $("rplay").textContent = r.timer ? "⏸ 停止" : "▶ 再生";
+}
+function renderReplay() {
+  const box = $("replay");
+  const data = replayData();
+  if (!data) { box.innerHTML = "<p>牌譜を読み込むと再生できます。</p>"; return; }
+  const { logs, log, frames, seat } = data;
+  const r = state.replay;
+  box.innerHTML = `<div class="controls">
+      <select id="rLog" aria-label="対局">${logs.map((l, i) => `<option value="${esc(l.id)}" ${l.id === log.id ? "selected" : ""}>${gameDate(l.id) || "対局"} #${i + 1} ${LEVEL_NAMES[l.game.level]}</option>`).join("")}</select>
+      <select id="rKyoku" aria-label="局">${log.game.kyokus.map((k, i) => `<option value="${i}" ${i === r.kyoku ? "selected" : ""}>${roundName(k.round)} ${k.honba}本場</option>`).join("")}</select>
+      <label>手前 <select id="rSeat">${[0, 1, 2, 3].map((q) => `<option value="${q}" ${q === seat ? "selected" : ""}>${esc(log.game.names[q])}</option>`).join("")}</select></label>
+      <label><input type="checkbox" id="rOpen" ${r.open ? "checked" : ""}> 全員の手を開く</label></div>
+    <div class="tablebox" id="rtable"></div>
+    <div class="hand rhand" id="rhand"></div>
+    <div class="player">
+      <input type="range" id="rslider" min="0" max="${frames.length - 1}" value="${r.step}" aria-label="再生の位置">
+      <div class="buttons">
+        <button data-rp="prevk" title="前の局">⏮ 局</button><button data-rp="prevj" title="前の巡（↑）">⏪ 巡</button><button data-rp="prev" title="1手戻る（←）">◀</button>
+        <button data-rp="play" id="rplay" class="primary">▶ 再生</button>
+        <button data-rp="next" title="1手進む（→）">▶</button><button data-rp="nextj" title="次の巡（↓）">巡 ⏩</button><button data-rp="nextk" title="次の局">局 ⏭</button>
+      </div>
+      <div class="controls"><span class="num" id="rpos"></span>
+        <label>速さ <select id="rSpeed">${SPEEDS.map(([n, v]) => `<option value="${v}" ${v === r.speed ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+        ${seatOf(log) === null ? "" : `<button id="toReview">この場面を検討する</button>`}</div>
+      <p class="muted">卓の右半分を押すと進み、左半分で戻ります。キーは ← → が1手、↑ ↓ が1巡、スペースが再生です。暗い捨て牌はツモ切り、薄い牌は鳴かれた牌です。</p>
+    </div>`;
+  drawReplay(data);
+}
+function replayMove(how) {
+  const r = state.replay;
+  const { log, frames, seat } = replayData();
+  if (how === "play") {
+    if (r.timer) stopReplay();
+    else {
+      if (r.step >= frames.length - 1) r.step = 0;
+      r.timer = setInterval(() => {
+        const d = replayData();
+        if (!d || r.step >= d.frames.length - 1) stopReplay();
+        else r.step++;
+        if (d) drawReplay(d);
+      }, r.speed);
+    }
+  } else {
+    stopReplay();
+    if (how === "prevk" || how === "nextk") {
+      const to = r.kyoku + (how === "nextk" ? 1 : -1);
+      if (to >= 0 && to < log.game.kyokus.length) { Object.assign(r, { kyoku: to, step: 0 }); renderReplay(); }
+      return;
+    }
+    const mine = (f) => f.actor === seat && (f.type === "discard" || f.type === "call");
+    if (how === "next") r.step++;
+    else if (how === "prev") r.step--;
+    else if (how === "nextj") { const i = frames.findIndex((f, k) => k > r.step && mine(f)); r.step = i < 0 ? frames.length - 1 : i; }
+    else if (how === "prevj") { let i = r.step - 1; while (i > 0 && !mine(frames[i])) i--; r.step = i; }
+  }
+  drawReplay();
+}
+function openReplay(logId, kyoku, index, before) {
+  stopReplay();
+  Object.assign(state.replay, { log: logId, kyoku, seat: null });
+  const frames = replayFrames(state.logs.get(logId).game.kyokus[kyoku]);
+  const i = frames.findIndex((f) => f.index >= index);
+  state.replay.step = i < 0 ? frames.length - 1 : before ? Math.max(0, i - 1) : i;
+  tab("replay");
+  renderReplay();
+  window.scrollTo(0, 0);
 }
 
 // ---------- 練習 ----------
@@ -590,6 +680,7 @@ function renderSettings() {
 
 // ---------- 操作 ----------
 function tab(name) {
+  if (name !== "replay") stopReplay();
   for (const s of document.querySelectorAll("main > section")) s.hidden = s.id !== "tab-" + name;
   for (const b of document.querySelectorAll("nav button")) b.classList.toggle("on", b.dataset.tab === name);
 }
@@ -607,7 +698,10 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("button");
   if (!el) return;
   const d = el.dataset;
-  if (d.tab) { tab(d.tab); if (d.tab === "practice") renderPractice(); }
+  if (d.tab) { tab(d.tab); if (d.tab === "practice") renderPractice(); if (d.tab === "replay") renderReplay(); }
+  else if (d.rp) replayMove(d.rp);
+  else if (el.id === "toReplay") { const p = currentPoints().points[state.view.point]; openReplay(state.view.log, state.view.kyoku, p?.index ?? 0, p?.kind === "discard"); }
+  else if (el.id === "toReview") { const d2 = replayData(); stopReplay(); openPosition(d2.log.id, state.replay.kyoku, d2.frames[state.replay.step].index); }
   else if (d.pick !== undefined) answer(Number(d.pick));
   else if (d.preset) await setWeights({ ...Object.fromEntries(Object.keys(STYLES).map((n) => [n, n === d.preset ? 10 : 0])), lean: state.weights.lean || 0 });
   else if (d.mode) { Object.assign(state.drill, { mode: d.mode, current: null }); renderPractice(); }
@@ -663,10 +757,31 @@ document.addEventListener("change", async (e) => {
   else if (el.id === "selLog") { Object.assign(state.view, { log: el.value, kyoku: 0, point: 0 }); renderReview(); }
   else if (el.id === "selKyoku") { state.view.kyoku = Number(el.value); state.view.point = 0; renderReview(); }
   else if (el.id === "reveal") { state.view.reveal = el.checked; renderReview(); }
+  else if (el.id === "rLog") { stopReplay(); Object.assign(state.replay, { log: el.value, kyoku: 0, step: 0, seat: null }); renderReplay(); }
+  else if (el.id === "rKyoku") { stopReplay(); Object.assign(state.replay, { kyoku: Number(el.value), step: 0 }); renderReplay(); }
+  else if (el.id === "rSeat") { state.replay.seat = Number(el.value); drawReplay(); }
+  else if (el.id === "rOpen") { state.replay.open = el.checked; drawReplay(); }
+  else if (el.id === "rSpeed") { state.replay.speed = Number(el.value); if (state.replay.timer) { stopReplay(); replayMove("play"); } }
   else if (el.dataset.weight) await setWeights({ ...state.weights, [el.dataset.weight]: Number(el.value) });
   else if (el.dataset.rate) { state.rates[el.dataset.rate] = Number(el.value) || 0; pref.set("rates", state.rates); await refresh(); }
 });
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "rslider") return;
+  stopReplay();
+  state.replay.step = Number(e.target.value);
+  drawReplay();
+});
+document.addEventListener("click", (e) => {
+  const table = e.target.closest("#rtable svg.table");
+  if (!table) return;
+  const box = table.getBoundingClientRect();
+  replayMove(e.clientX - box.left > box.width / 2 ? "next" : "prev");
+});
 document.addEventListener("keydown", (e) => {
+  if (!$("tab-replay").hidden && !e.target.matches("input,select,textarea") && state.logs.size) {
+    const how = { ArrowLeft: "prev", ArrowRight: "next", ArrowUp: "prevj", ArrowDown: "nextj", " ": "play" }[e.key];
+    if (how) { e.preventDefault(); replayMove(how); }
+  }
   if ($("tab-review").hidden || e.target.matches("input,select,textarea")) return;
   if (e.key === "ArrowLeft") { state.view.point--; renderReview(); }
   if (e.key === "ArrowRight") { state.view.point++; renderReview(); }
@@ -675,6 +790,7 @@ document.addEventListener("dragover", (e) => e.preventDefault());
 document.addEventListener("drop", (e) => { e.preventDefault(); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
 
 (async () => {
+  document.body.insertAdjacentHTML("afterbegin", TILE_SPRITE);
   state.me = pref.get("me") || "";
   state.rates = { ...DEFAULT_RATES, ...(pref.get("rates") || {}) };
   state.weights = { ...DEFAULT_WEIGHTS, ...(pref.get("weights") || {}) };
