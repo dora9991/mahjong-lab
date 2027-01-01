@@ -53,11 +53,12 @@ export function renderPlay() {
   if (playing.phase === "over") return;
   if (!el("ptable")) {
     box.innerHTML = `<div class="battle arena"><div class="pbar"><span id="pstatus"></span><button data-play="quit">中断する</button></div>
-      <div class="stage"><div class="tablebox" id="ptable"></div><div class="fx" id="pfx" aria-hidden="true"></div></div>
-      <div class="pactions" id="pactions"></div>
-      <div class="phand" id="phand"></div>
-      <div class="ptoggles">${[["autoWin", "自動で和了"], ["noCall", "鳴かない"], ["tsumogiri", "ツモ切り"], ["twice", "2回押して切る"], ["fx", "演出"], ["sound", "効果音"]]
-        .map(([k, n]) => `<label><input type="checkbox" data-opt="${k}" ${playCfg[k] ? "checked" : ""}> ${n}</label>`).join("")}</div></div>`;
+      <div class="tabletop"><div class="stage"><div class="tablebox" id="ptable"></div><div class="fx" id="pfx" aria-hidden="true"></div></div>
+        <div class="phand" id="phand"></div></div>
+      <div class="pdeck"><div class="pactions" id="pactions"></div>
+      <div class="pcut" id="pcut"></div>
+      <div class="ptoggles">${[["autoWin", "自動で和了"], ["noCall", "鳴かない"], ["tsumogiri", "自動でツモ切り"], ["twice", "2回押して切る"], ["fx", "演出"], ["sound", "効果音"]]
+        .map(([k, n]) => `<label><input type="checkbox" data-opt="${k}" ${playCfg[k] ? "checked" : ""}> ${n}</label>`).join("")}</div></div></div>`;
   }
   drawTable();
   drawActions();
@@ -146,14 +147,27 @@ function drawActions() {
   el("phand").classList.toggle("myturn", !!myTurn());
 }
 
-function drawHand() {
-  const { st, y } = playing;
-  if (!st) return;
-  const hand = st.hands[0];
+/** 手牌を並び順に。引いた牌は右端 */
+function handOrder() {
+  const { st } = playing, hand = st.hands[0];
   const drawn = st.draw !== null && hand.includes(st.draw) ? st.draw : null;
-  const ids = [...hand.filter((id) => id !== drawn), ...(drawn !== null ? [drawn] : [])];
-  const usable = myTurn() ? new Set(playing.riichi ? y.riichiTiles : y.discardable) : null;
-  el("phand").innerHTML = ids.map((id) => `<button class="ptile${id === drawn ? " drawn" : ""}${playing.selected === id ? " sel" : ""}${usable && !usable.has(id) ? " off" : ""}${isDoraId(id, st, playing.game) ? " dora" : ""}" data-tile="${id}" ${usable?.has(id) ? "" : 'aria-disabled="true"'}>${playHooks.idHtml(id, playing.game)}</button>`).join("");
+  return { drawn, ids: [...hand.filter((id) => id !== drawn), ...(drawn !== null ? [drawn] : [])] };
+}
+/** いま切れる牌（並び順） */
+const cuttable = () => (myTurn() ? handOrder().ids.filter((id) => (playing.riichi ? playing.y.riichiTiles : playing.y.discardable).includes(id)) : []);
+
+function drawHand() {
+  const { st } = playing;
+  if (!st) return;
+  const { drawn, ids } = handOrder(), usable = cuttable(), mine = myTurn();
+  // 下のボタンで切る牌。はじめは引いた牌（なければ右端）
+  if (!usable.includes(playing.aim)) playing.aim = usable.at(-1) ?? null;
+  el("phand").innerHTML = ids.map((id) => `<button class="ptile${id === drawn ? " drawn" : ""}${playing.aim === id ? " aim" : ""}${playing.selected === id ? " sel" : ""}${mine && !usable.includes(id) ? " off" : ""}${isDoraId(id, st, playing.game) ? " dora" : ""}" data-tile="${id}" ${usable.includes(id) ? "" : 'aria-disabled="true"'}>${playHooks.idHtml(id, playing.game)}</button>`).join("");
+  const at = usable.indexOf(playing.aim), off = (no) => (no ? " disabled" : "");
+  el("pcut").innerHTML = `<button data-play="left" aria-label="左の牌を選ぶ"${off(at <= 0)}>◀</button>
+    <button data-play="cut" class="a-cut"${off(at < 0)}>${at < 0 ? "" : playHooks.idHtml(playing.aim, playing.game)}<span>${playing.riichi ? "切って立直" : "捨てる"}</span></button>
+    <button data-play="right" aria-label="右の牌を選ぶ"${off(at < 0 || at === usable.length - 1)}>▶</button>
+    <button data-play="drop" class="a-drop"${off(drawn === null || !usable.includes(drawn))}>ツモ切り</button>`;
 }
 
 // ---------- 進行 ----------
@@ -168,7 +182,7 @@ function startGame() {
   playing = {
     id, record, rnd: makeRng(seed + 1), cpus: playCfg.cpus.map((c) => ({ ...c })),
     gen: playGame({ hanchan: playCfg.hanchan, rnd: makeRng(seed), names, record }),
-    phase: "play", final: null, shown: null, y: null, game: null, kyoku: null, st: null, waiting: false, selected: null, riichi: false, furiten: false, timer: null,
+    phase: "play", final: null, shown: null, y: null, game: null, kyoku: null, st: null, waiting: false, selected: null, aim: null, turnAt: 0, riichi: false, furiten: false, timer: null,
   };
   playing.game = { aka: true };
   el("play").innerHTML = "";
@@ -182,6 +196,7 @@ function advance(input) {
   clearTimeout(g.timer);
   g.waiting = false;
   g.selected = null;
+  g.aim = null;
   g.riichi = false;
   const { value, done } = g.gen.next(input);
   if (done) return finishGame(value);
@@ -215,6 +230,7 @@ function handle(y) {
     const nothing = !y.tsumo && !y.ankan.length && !y.kakan.length && !y.riichiTiles.length && !y.kyushu;
     if (playCfg.tsumogiri && nothing && y.drawn !== null && y.discardable.includes(y.drawn)) return later(speed, { type: "discard", tile: y.drawn });
     g.waiting = true;
+    g.turnAt = Date.now();
     renderPlay();
     sound("turn");
   } else if (y.type === "react") {
@@ -280,9 +296,8 @@ function onPlayClick(e) {
   const tileButton = e.target.closest("[data-tile]");
   if (tileButton && myTurn()) {
     const id = Number(tileButton.dataset.tile);
-    const usable = playing.riichi ? playing.y.riichiTiles : playing.y.discardable;
-    if (!usable.includes(id)) return;
-    if (playCfg.twice && playing.selected !== id) { playing.selected = id; drawHand(); return; }
+    if (!cuttable().includes(id)) return;
+    if (playCfg.twice && playing.selected !== id) { playing.selected = playing.aim = id; drawHand(); return; }
     return advance({ type: "discard", tile: id, riichi: playing.riichi });
   }
   const button = e.target.closest("[data-play]");
@@ -302,6 +317,18 @@ function onPlayClick(e) {
     if (act === "tsumo") return advance({ type: "tsumo" });
     if (act === "kyushu") return advance({ type: "kyushu" });
     if (act === "ankan" || act === "kakan") return advance({ type: act, t: Number(arg) });
+    if (act === "left" || act === "right") {
+      const list = cuttable(), next = list[list.indexOf(playing.aim) + (act === "left" ? -1 : 1)];
+      if (next !== undefined) { playing.aim = next; playing.selected = null; drawHand(); el("pcut").querySelector(`[data-play="${act}"]`)?.focus(); }
+      return;
+    }
+    if (act === "cut" || act === "drop") {
+      // 前の番の連打で、引いたばかりの牌を切らない
+      if (Date.now() - playing.turnAt < 250) return;
+      const tile = act === "cut" ? playing.aim : handOrder().drawn;
+      if (cuttable().includes(tile)) advance({ type: "discard", tile, riichi: playing.riichi });
+      return;
+    }
     if (act === "riichi") { playing.riichi = !playing.riichi; playing.selected = null; drawActions(); drawHand(); }
   } else if (myReact()) {
     const mine = act === "pass" ? null : act === "chi" ? { type: "chi", t: Number(arg) } : { type: act };

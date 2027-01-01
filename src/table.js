@@ -88,7 +88,7 @@ function riverTiles(items, ghosts, st, q, rel, game, last, fresh) {
     const side = d.riichi || pending;
     pending = side && d.called;
     const newest = i === river.length - 1;
-    const spec = { rel, x, y: 455 + row * (h + 1) + (side ? h - w : 0), w, side, ...lookOf(d.tile, st, game) };
+    const spec = { rel, x, y: 455 + row * h + (side ? h - w : 0), w, side, ...lookOf(d.tile, st, game) };
     if (d.called) ghosts.push(ghostTile(spec));
     else items.push(solidTile({ ...spec, dim: d.tsumogiri, mark: newest && last === d.tile, cls: fresh && newest ? "drop" : "" }));
     x += side ? h : w;
@@ -141,7 +141,7 @@ function ownHand(st, q, game, bottom) {
   return ids.map((id) => {
     if (id === drawn) x += 10;
     const { art, tint, name } = lookOf(id, st, game);
-    const svg = `<g data-t="${name}" transform="translate(${x} ${y})"><rect x="3" y="-4" width="${w}" height="${h + 6}" rx="5" fill="#020614" opacity=".4"/><rect y="-11" width="${w - 1}" height="24" rx="4" fill="#ad720d"/><rect y="-7" width="${w - 1}" height="24" rx="4" fill="#fffef8"/><rect width="${w - 1}" height="${h}" rx="4.5" fill="${tint || "#fbf8ee"}" stroke="#a79d80" stroke-width=".8"/><use href="${art}" transform="translate(1.5 1.5) scale(1.48 1.5)"/></g>`;
+    const svg = `<g data-t="${name}" transform="translate(${x} ${y})"><rect x="3" y="-4" width="${w}" height="${h + 6}" rx="5" fill="#020614" opacity=".4"/><rect y="-11" width="${w}" height="24" rx="3" fill="#ad720d" stroke="#5e3b02" stroke-width=".6"/><rect y="-7" width="${w}" height="24" rx="3" fill="#fffef8"/><rect width="${w}" height="${h}" rx="3" fill="${tint || "#fbf8ee"}" stroke="#a79d80" stroke-width=".8"/><use href="${art}" transform="translate(1.5 1.5) scale(1.48 1.5)"/></g>`;
     x += w;
     return svg;
   }).join("");
@@ -152,7 +152,7 @@ function wallTiles(items, st, game, ahead, seat) {
   const kans = st.melds.flat().filter((m) => /kan/.test(m.type)).length;
   const w = WALL_W, h = w * TILE_RATIO, t = w * 0.56, end = 70 - kans, start = Math.max(0, end - st.wall);
   const dora = (i) => (st.doraInd[i] === undefined ? { pose: "down", name: "?" } : lookOf(st.doraInd[i], st, game));
-  const put = (look, col, row, gap, z = 0) => items.push(solidTile({ rel: 0, x: 634 + col * (h + 1), y: 46 + row * w + gap, z, w, side: true, pose: "down", name: "?", ...look }));
+  const put = (look, col, row, gap, z = 0) => items.push(solidTile({ rel: 0, x: 634 + col * h, y: 46 + row * w + gap, z, w, side: true, pose: "down", name: "?", ...look }));
   if (ahead) {
     for (let i = start; i < end; i++) {
       const next = ahead[i - start];
@@ -215,7 +215,7 @@ function centerPanel(game, kyoku, st, seat, actor) {
 export function tableSvg(game, kyoku, st, seat, { open = false, hideOwn = false, notes = [], banner = null, actor = null, wall = false, ahead = null, fresh = null } = {}) {
   setTilt(wall || ahead ? 40 : 30);
   const items = [], ghosts = [];
-  const push = ahead ? 4 * (WALL_W * TILE_RATIO + 1) + 8 : wall ? 2 * (WALL_W * TILE_RATIO + 1) + 8 : 0;
+  const push = ahead ? 4 * (WALL_W * TILE_RATIO) + 8 : wall ? 2 * (WALL_W * TILE_RATIO) + 8 : 0;
   const near = project(0, 680), right = project(680 + push, 680), top = project(340, 8, 46)[1];
   const all = [0, 1, 2, 3], last = st.lastDiscard;
   for (const q of all) {
@@ -232,7 +232,7 @@ export function tableSvg(game, kyoku, st, seat, { open = false, hideOwn = false,
   const label = (s, x, y, size, anchor, fill) => `<text class="tag3" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size}" text-anchor="${anchor}" fill="${fill}">${escSvg(s)}</text>`;
   const names = all.map((q) => {
     const rel = (q - seat + 4) % 4, [cx, cy, anchor] = corner[rel], [x, y0] = project(cx, cy);
-    const y = rel < 2 && (!hideOwn || wall) ? near[1] - (rel ? 118 : 104) : y0;
+    const y = rel < 2 && (!hideOwn || wall) ? near[1] - (wall ? 118 : 58) : y0;
     const name = game.names[q] || "";
     const sub = [game.dans[q], q === kyoku.oya ? "親" : "", st.riichi[q] ? "立直" : ""].filter(Boolean).join("・");
     return label(name.length > 9 ? name.slice(0, 9) + "…" : name, x, y, 20, anchor, "#ffffff") + label(sub, x, y + 19, 16, anchor, st.riichi[q] ? "#ffb3a6" : "#cbd8f5") +
@@ -242,9 +242,10 @@ export function tableSvg(game, kyoku, st, seat, { open = false, hideOwn = false,
   const at = [[340, 606], [606, 340], [340, 100], [74, 340]];
   const shout = banner ? (([x, y]) => `<rect x="${x - 48}" y="${y - 28}" width="96" height="40" rx="20" fill="#c0202c" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y}" font-size="23" font-weight="700" fill="#fff" text-anchor="middle">${banner.text}</text>`)(project(...at[(banner.p - seat + 4) % 4])) : "";
 
-  const box = [near[0] - 6, top - 6, right[0] - near[0] + 12, near[1] - top + 12].map((v) => v.toFixed(1));
+  const edge = near[1] + (hideOwn ? 0 : 58);
+  const box = [near[0] - 6, top - 6, right[0] - near[0] + 12, edge - top + (hideOwn ? 12 : 20)].map((v) => v.toFixed(1));
   return `<svg class="table" viewBox="${box.join(" ")}" role="img" aria-label="${roundName(kyoku.round)}の卓" stroke-linejoin="round">
-    ${centerPanel(game, kyoku, st, seat, actor)}${ghosts.join("")}${stackScene(items)}${hideOwn ? "" : ownHand(st, seat, game, near[1])}${names}${shout}</svg>`;
+    ${centerPanel(game, kyoku, st, seat, actor)}${ghosts.join("")}${stackScene(items)}${hideOwn ? "" : ownHand(st, seat, game, edge)}${names}${shout}</svg>`;
 }
 
 // ---------- 再生 ----------
