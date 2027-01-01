@@ -24,6 +24,8 @@ export function setupPlay(hooks) {
   };
   document.addEventListener("click", onPlayClick);
   document.addEventListener("change", onPlayChange);
+  // touch-action が効かない場面への備え：連打を「2回タップで拡大」と受け取らせない
+  document.addEventListener("dblclick", (e) => { if (e.target.closest(".arena, .tablebox, button")) e.preventDefault(); }, { passive: false });
   renderPlay();
 }
 
