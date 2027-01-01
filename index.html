@@ -9,11 +9,7 @@
 a{color:var(--accent)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif}
-header{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 16px 4px}
 h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:0 0 8px}
-nav{display:flex;gap:4px;padding:4px 16px;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;background:var(--page);z-index:2}
-nav button{border:0;background:none;white-space:nowrap;padding:8px 12px;border-bottom:3px solid transparent;border-radius:0}
-nav button.on{border-bottom-color:var(--accent);font-weight:700}
 main{max-width:1100px;margin:0 auto;padding:12px 16px 40px}
 button,select,input,textarea{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
 button{cursor:pointer}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -79,13 +75,13 @@ details.card summary{cursor:pointer;font-weight:700}
 #practice>.comment,#review .comment{margin:0 0 12px}
 .weights{display:grid;gap:4px;margin-bottom:10px;max-width:420px}.weights label{display:grid;grid-template-columns:6em 1fr 3.5em;gap:8px;align-items:center;font-size:13px}.weights input{padding:0;border:0;background:none;min-width:0}.weights em{font-style:normal;white-space:nowrap}.weights.lean{border-top:1px solid var(--line);padding-top:6px}
 button:disabled{opacity:.45;cursor:default}
-#play{scroll-margin-top:52px}
+#play{scroll-margin-top:60px}.ingame #play{scroll-margin-top:0}.ingame{background:#07090d}.ingame main{padding:4px 6px 12px}.ingame #topbar,.ingame footer,.ingame .banner,.athome .banner{display:none}
 .battle{--surface:#151a21;--ink:#f4f1e6;--muted:#a9b0bb;--line:#3b3522;--accent:#e2a21b;color:var(--ink);background:radial-gradient(120% 80% at 50% 0%,#3a0d14 0%,#12141b 45%,#07090d 100%);border:1px solid #6b5213;border-radius:18px;box-shadow:0 10px 30px rgb(0 0 0/.35),inset 0 0 0 1px rgb(255 216 106/.15)}
 .lobby{padding:12px;position:relative;overflow:hidden}.lobby .card{box-shadow:inset 0 1px 0 rgb(255 216 106/.18)}
 .lobby h2{letter-spacing:.08em;color:#ffd86a}
 .battle button.primary{background:linear-gradient(180deg,#ffd86a,#c8860a);border-color:#ffe9a8;color:#221600;font-weight:800;box-shadow:0 3px 0 #6d4700,0 0 14px rgb(255 190 40/.35)}
 .lobby .primary{font-size:18px;padding:10px 32px;letter-spacing:.1em}
-.arena{max-width:clamp(344px,calc((100vh - 350px)*1.5),1040px);margin:0 auto;padding:6px 6px 8px}
+.arena{max-width:clamp(344px,calc((100vh - 300px)*1.5),1040px);margin:0 auto;padding:6px 6px 8px}
 .tabletop{position:relative;margin-top:4px;padding-bottom:12px;background:var(--felt);border:8px solid #6b4423;border-color:#8a5a30 #5e3a1c #4a2c13 #7a4e29;border-radius:16px;box-shadow:0 7px 0 #2c1908,0 14px 18px rgb(0 0 0/.45),inset 0 0 0 2px rgb(0 0 0/.45),inset 0 6px 14px rgb(0 0 0/.5)}
 .pbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 6px;font-size:13px;font-weight:700;color:#ffe9a8}
 .pbar button{font-size:12px;padding:3px 10px;color:var(--ink)}
@@ -153,32 +149,63 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes tense{0%,100%{opacity:.35}50%{opacity:1}}
 @media (max-width:760px){.arena .result{top:0;left:1%;right:1%;max-height:none;z-index:4}.pactions button{min-width:72px;font-size:15px}.arena{padding:4px 2px 8px}.pcut{gap:6px}.pcut button{min-width:50px}.tabletop,.tablebox{border-width:6px}}
 @media (prefers-reduced-motion:reduce){.fx .burst,.fx .band{display:none}.cut,.cut .word,.cut .sub,.bigplace,.result.reveal,.shake,.tabletop:has(.tense)::after,.table .drop,.pactions button{animation:none!important}}
-@media (orientation:landscape) and (max-height:520px){.arena{max-width:none;display:grid;grid-template-columns:minmax(0,calc((100vh - 104px)*1.5)) minmax(210px,1fr);gap:0 8px;justify-content:center}.pbar{grid-column:1/-1}#play{scroll-margin-top:0}nav,header{position:static!important}.tablebox{max-width:min(100%,calc((100vh - 60px)*1.5))}.arena .result{top:0;max-height:none;z-index:4}.tabletop{align-self:start;padding-bottom:8px}.phand{margin:-22px 0 0 4px;justify-content:flex-start}.ptile{flex-basis:min(30px,calc((100% - 12px)/14))}.pdeck{display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 8px}.pcut{flex-wrap:wrap}.pcut .a-cut{flex:1 1 90px}.pcut .a-drop{flex:1 0 100%}.cut .word{font-size:76px}}
+@media (orientation:landscape) and (max-height:520px){.arena{max-width:none;display:grid;grid-template-columns:minmax(0,calc((100vh - 104px)*1.5)) minmax(210px,1fr);gap:0 8px;justify-content:center}.pbar{grid-column:1/-1}#topbar{position:static}.tablebox{max-width:min(100%,calc((100vh - 60px)*1.5))}.arena .result{top:0;max-height:none;z-index:4}.tabletop{align-self:start;padding-bottom:8px}.phand{margin:-22px 0 0 4px;justify-content:flex-start}.ptile{flex-basis:min(30px,calc((100% - 12px)/14))}.pdeck{display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 8px}.pcut{flex-wrap:wrap}.pcut .a-cut{flex:1 1 90px}.pcut .a-drop{flex:1 0 100%}.cut .word{font-size:76px}}
 .lastresult{text-align:center}.lastresult .tile{width:22px;height:31px;margin:0}.lastresult .draw,.lastresult .meld{margin-left:8px}
 #play select{margin-right:8px}
 .result[hidden]{display:none}
+#topbar{display:flex;gap:10px 14px;align-items:center;padding:8px 14px;position:sticky;top:0;z-index:6;color:#f4f1e6;background:linear-gradient(180deg,#1a2a5e,#0c1434);border-bottom:2px solid #b8860b;box-shadow:0 3px 10px rgb(0 0 0/.3)}
+#topbar[hidden]{display:none}
+#topbar button,#topbar select{background:rgb(255 255 255/.1);color:inherit;border-color:rgb(255 216 106/.5)}#topbar button{font-weight:700;white-space:nowrap}#topbar option{color:#111}
+#screenName{margin:0;font-size:17px;letter-spacing:.06em;color:#ffe28a;white-space:nowrap}
+#meBox{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:13px;min-width:0;white-space:nowrap}#meBox select{min-width:0;flex:0 1 auto;max-width:280px}#meBox[hidden]{display:none}
+@media (max-width:480px){#topbar{gap:8px;padding:7px 8px}#screenName{font-size:15px;letter-spacing:0}#topbar button{padding:6px 8px}}
+#progress:not(:empty){position:fixed;left:12px;bottom:12px;z-index:9;padding:6px 14px;border-radius:99px;background:#0c1434;color:#ffe28a;font-size:13px;box-shadow:0 2px 10px rgb(0 0 0/.4)}
+input[type=file]{max-width:100%}
+.empty{text-align:center;padding:28px 14px}.empty button{margin:4px}
+.athome{background:var(--felt) fixed;color:#f4f1e6}
+.athome main{max-width:none;padding:0}
+.athome footer{color:#a9b6dc;margin:0 auto;padding:8px 16px 16px;text-align:center}.athome footer a{color:#ffe28a}
+.title{min-height:calc(100vh - 78px);min-height:calc(100svh - 78px);display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,3vh,34px);max-width:760px;margin:0 auto;padding:14px 14px 6px}
+.hero{text-align:center}
+.fan{height:clamp(84px,15vh,138px);display:flex;justify-content:center;align-items:flex-end}
+.fan i{flex:none;width:clamp(50px,9vh,80px);margin:0 -5px;transform:translateY(calc(var(--i)*var(--i)*5px)) rotate(calc(var(--i)*9deg));transform-origin:50% 130%;animation:deal .55s calc(var(--n)*.09s) cubic-bezier(.2,1.5,.4,1) both}
+.fan .tile{display:block;width:100%;height:auto;margin:0;aspect-ratio:30/42;border-radius:7px;box-shadow:0 -5px 0 #fffef8,0 -9px 0 #ad720d,0 12px 20px rgb(0 0 0/.6)}
+.logo{margin:.34em 0 0;font-size:clamp(50px,14vw,104px);line-height:1.1;font-weight:900;letter-spacing:.06em;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;background:linear-gradient(105deg,transparent 42%,#fff 50%,transparent 58%) 220% 0/220% 100% no-repeat,linear-gradient(180deg,#fff9dc 10%,#ffd25a 48%,#b87400 56%,#ffe9a0 92%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a1d00) drop-shadow(0 8px 14px rgb(0 0 0/.65));animation:shine 5s 1.2s ease-in-out infinite}
+.catch{margin:4px 0 0;font-size:clamp(13px,3.6vw,18px);font-weight:700;letter-spacing:.28em;color:#dfe7ff;text-shadow:0 2px 4px #000}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mitem{display:flex;align-items:center;gap:12px;min-width:0;text-align:left;padding:10px 12px;border:2px solid #7d8fc7;border-radius:12px;color:#fff;background:linear-gradient(180deg,rgb(62 86 168/.92),rgb(20 32 84/.95));box-shadow:0 5px 0 #070d2a,0 10px 16px rgb(0 0 0/.35),inset 0 1px 0 rgb(255 255 255/.3);transition:transform .08s,filter .12s}
+.mitem>span:last-child{min-width:0}.mitem b{display:block;font-size:16px;line-height:1.3;letter-spacing:.04em;text-shadow:0 1px 2px rgb(0 0 0/.6)}
+.mitem small{display:block;font-size:11.5px;line-height:1.35;color:#cfd9fa}
+.mitem:active{transform:translateY(4px);box-shadow:0 1px 0 #070d2a}
+@media (hover:hover){.mitem:hover{filter:brightness(1.18)}.mitem:hover .micon{transform:translateY(-3px) rotate(-5deg)}}
+.micon{flex:none;transition:transform .15s}.micon .tile{display:block;width:30px;height:42px;margin:0;border-radius:4px;box-shadow:0 3px 5px rgb(0 0 0/.5)}
+.mitem.big{padding:14px;min-height:84px}.mitem.big b{font-size:clamp(20px,5.6vw,27px)}.mitem.big .tile{width:40px;height:56px}
+.mitem.gold{border-color:#ffe9a8;color:#2a1500;background:linear-gradient(180deg,#ffe28a,#e09a12 60%,#b86f05);box-shadow:0 5px 0 #5a3200,0 0 24px rgb(255 190 40/.45),inset 0 1px 0 #fff}
+.mitem.gold b{text-shadow:0 1px 0 rgb(255 255 255/.5)}.mitem.gold small{color:#4a2a00;font-weight:600}
+.mgroup{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border:1px solid rgb(255 216 106/.4);border-radius:14px;background:rgb(4 9 34/.55)}
+.mgroup h2{grid-column:1/-1;margin:0;font-size:14px;letter-spacing:.3em;color:#ffe28a;text-align:center}
+.mitem.small{padding:7px 12px;background:linear-gradient(180deg,rgb(70 78 104/.92),rgb(30 35 54/.95));border-color:#7c869f}.mitem.small .tile{width:22px;height:31px}.mitem.small b{font-size:14px}
+.mtry{grid-column:1/-1;background:none;border:0;color:#ffe28a;font-size:13px;text-decoration:underline;padding:4px}
+@keyframes deal{from{opacity:0;transform:translateY(-120px) rotate(40deg)}}
+@keyframes shine{0%{background-position:220% 0,0 0}45%,100%{background-position:-120% 0,0 0}}
+@media (max-width:760px){.mgroup .mitem{gap:8px;padding:10px 8px}.mgroup .mitem b{font-size:15px;letter-spacing:0;white-space:nowrap}.mitem.small{gap:8px;padding:7px 8px}}
+@media (min-width:761px){.mgroup{grid-template-columns:repeat(4,1fr)}.mgroup .mitem{flex-direction:column;text-align:center;gap:8px}}
+@media (orientation:landscape) and (max-height:520px){.title{flex-direction:row;align-items:center;max-width:none;min-height:0;padding:10px 14px}.hero{flex:0 0 32%}.logo{font-size:clamp(34px,6.6vw,64px)}.menu{flex:1;gap:8px}.mitem.big{min-height:0;padding:8px 12px}.mitem.big .tile{width:30px;height:42px}.mgroup{grid-template-columns:1fr 1fr;padding:8px;gap:8px}.mitem{padding:5px 10px}.mgroup .mitem{flex-direction:row;text-align:left}.mgroup .tile{width:22px;height:31px}.catch{font-size:12px;letter-spacing:.14em}}
+@media (prefers-reduced-motion:reduce){.fan i,.logo{animation:none}}
 footer{max-width:1100px;margin:24px auto;padding:0 16px;font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
-<header>
-  <h1>雀譜ラボ</h1>
-  <label>自分 <select id="me"></select></label>
-  <span id="progress" role="status"></span>
+<header id="topbar" hidden>
+  <button data-tab="home">◀ メニュー</button>
+  <h2 id="screenName"></h2>
+  <label id="meBox">自分 <select id="me"></select></label>
 </header>
-<nav>
-  <button data-tab="load" class="on">読み込み</button>
-  <button data-tab="play">対局</button>
-  <button data-tab="stats">成績</button>
-  <button data-tab="flags">気になる局面</button>
-  <button data-tab="practice">練習</button>
-  <button data-tab="replay">牌譜再生</button>
-  <button data-tab="review">局面検討</button>
-  <button data-tab="settings">前提と設定</button>
-</nav>
+<span id="progress" role="status"></span>
 <p id="samplenote" class="banner" hidden>いま表示しているのは<b>サンプル（簡単なAI同士の架空の対局）</b>です。自分の牌譜を読み込むと入れ替わります。</p>
 <main>
-  <section id="tab-load">
+  <section id="tab-home"><div id="home"></div></section>
+  <section id="tab-load" hidden>
     <div class="card" id="dl" hidden>
       <h2>天鳳の牌譜URLから</h2>
       <textarea id="urls" rows="4" placeholder="https://tenhou.net/0/?log=...&amp;tw=0&#10;（1行に1つ。まとめて貼れます）"></textarea>
@@ -191,7 +218,7 @@ footer{max-width:1100px;margin:24px auto;padding:0 16px;font-size:12px;color:var
       <input type="file" id="files" multiple>
     </div>
     <p id="msg" role="status"></p>
-    <p><button id="sample">サンプルで試す</button></p>
+    <p><button data-sample>サンプルで試す</button></p>
     <div class="card"><h2>読み込んだ対局</h2><div id="list"></div></div>
   </section>
   <section id="tab-play" hidden><div id="play"></div></section>
@@ -3533,12 +3560,25 @@ function setupHtml() {
     <p class="muted">四人麻雀・喰いタンあり・赤ドラ3枚。終わった対局は自動で保存され、成績では天鳳の対局と分けて「対CPU」に集計します。CPU同士の対戦では上級・中級・初級の順に強く、初級との差は大きく、上級と中級の差は小さめです。天鳳の段位とは対応しません。CPUは自分の手牌と公開されている情報だけを見て打ちます。包（パオ）の支払いには対応していません。</p></div>`;
 }
 
+/** 対局中は、卓だけの画面にする */
+function syncInGame() {
+  document.body.classList.toggle("ingame", !!playing && playing.phase !== "over" && !el("tab-play").hidden);
+}
+/** 途中の対局があれば、その局の名前 */
+const gameInProgress = () => (playing?.kyoku && playing.phase !== "over" ? `${roundName(playing.kyoku.round)} ${playing.kyoku.honba}本場から` : "");
+function menuSound() {
+  if (!playCfg?.sound) return;
+  fxUnlock();
+  fxSound("tile");
+}
+
 function renderPlay() {
   const box = el("play");
+  syncInGame();
   if (!playing) { box.innerHTML = `<div class="battle lobby">${setupHtml()}</div>`; return; }
   if (playing.phase === "over") return;
   if (!el("ptable")) {
-    box.innerHTML = `<div class="battle arena"><div class="pbar"><span id="pstatus"></span><button data-play="quit">中断する</button></div>
+    box.innerHTML = `<div class="battle arena"><div class="pbar"><button data-tab="home">◀ メニュー</button><span id="pstatus"></span><button data-play="quit">中断する</button></div>
       <div class="tabletop"><div class="stage"><div class="tablebox" id="ptable"></div><div class="fx" id="pfx" aria-hidden="true"></div></div>
         <div class="phand" id="phand"></div></div>
       <div class="pdeck"><div class="pactions" id="pactions"></div>
@@ -3564,7 +3604,7 @@ function drawTable() {
   el("ptable").innerHTML = tableSvg(game, kyoku, st, 0, { open, hideOwn: true, actor, fresh, wall: roomy() }) +
     (phase === "kyokuEnd" ? resultPanel() : "");
   el("ptable").parentElement.classList.toggle("tense", phase === "play" && st.riichi.some(Boolean));
-  el("pstatus").textContent = `${roundName(kyoku.round)} ${kyoku.honba}本場　残り${st.wall}枚　あなた ${st.scores[0].toLocaleString("ja-JP")}点`;
+  el("pstatus").textContent = `${roundName(kyoku.round)} ${kyoku.honba}本場　残り${st.wall}枚`;
 }
 function resultPanel() {
   const { game, kyoku } = playing;
@@ -3573,7 +3613,7 @@ function resultPanel() {
 }
 
 // ---------- 演出と音 ----------
-const sound = (name) => playCfg.sound && fxSound(name);
+const sound = (name) => playCfg.sound && !el("tab-play").hidden && fxSound(name);
 function showEffect(y) {
   const box = el("pfx");
   if (y.what === "discard") return sound("tile");
@@ -3752,6 +3792,7 @@ async function showStandings() {
   const g = playing;
   const result = g.final;
   g.phase = "over";
+  syncInGame();
   const rank = [0, 1, 2, 3].sort((a, b) => result.scores[b] - result.scores[a] || a - b);
   const mine = rank.indexOf(0) + 1;
   const standings = `<table>${rank.map((q, i) => `<tr class="${q === 0 ? "chosen" : ""}"><th>${i + 1}位</th><td>${playHooks.esc(result.game.names[q])}${q === 0 ? "（あなた）" : ""}</td><td class="num">${result.scores[q].toLocaleString("ja-JP")}</td></tr>`).join("")}</table>`;
@@ -4033,6 +4074,7 @@ async function refresh() {
   renderSettings();
   state.drill.list = null;
   if (!$("tab-practice").hidden) renderPractice();
+  if (!$("tab-home").hidden) renderHome();
 }
 
 function renderList() {
@@ -4097,7 +4139,7 @@ const bars = (items) => {
 function renderStats() {
   const shown = shownResults();
   const recs = shown.flatMap((r) => r.records);
-  if (!recs.length) { $("stats").innerHTML = "<p>牌譜を読み込むと成績が表示されます。</p>"; return; }
+  if (!recs.length) { $("stats").innerHTML = emptyHtml("対局の記録があると、成績が表示されます。"); return; }
   const b = basic(recs);
   const g = gameSummary(shown.map((r) => r.game));
   const st = mergeStats(shown.map((r) => r.stat));
@@ -4268,7 +4310,7 @@ function renderSide(ctx, p, kyoku, game, seat) {
 function renderReview() {
   const box = $("review");
   const logs = [...state.logs.values()].filter((l) => seatOf(l) !== null).sort((a, b) => a.id.localeCompare(b.id));
-  if (!logs.length) { box.innerHTML = "<p>牌譜を読み込むと局面を検討できます。</p>"; return; }
+  if (!logs.length) { box.innerHTML = emptyHtml("対局の記録があると、局面を検討できます。"); return; }
   if (!logs.some((l) => l.id === state.view.log)) Object.assign(state.view, { log: logs[0].id, kyoku: 0, point: 0 });
   const cur = currentPoints();
   const { log, seat, kyoku, points } = cur;
@@ -4325,7 +4367,7 @@ function drawReplay(data = replayData()) {
 function renderReplay() {
   const box = $("replay");
   const data = replayData();
-  if (!data) { box.innerHTML = "<p>牌譜を読み込むと再生できます。</p>"; return; }
+  if (!data) { box.innerHTML = emptyHtml("対局の記録があると、卓で再生できます。"); return; }
   const { logs, log, frames, seat } = data;
   const r = state.replay;
   box.innerHTML = `<div class="controls">
@@ -4496,7 +4538,7 @@ function answerHtml(q, ctx, p, game) {
 function renderPractice() {
   const box = $("practice");
   state.styleOpen = $("styleBox")?.open ?? state.styleOpen;
-  if (!drillList().length) { box.innerHTML = "<p>牌譜を読み込むと、その場面が問題になります。「読み込み」の「サンプルで試す」でも試せます。</p>"; return; }
+  if (!drillList().length) { box.innerHTML = emptyHtml("対局の記録があると、その場面が問題になります。"); return; }
   const history = pref.get("practice") || {};
   if (!state.drill.current || !state.logs.has(state.drill.current.logId) || !drillList().some((q) => q.id === state.drill.current.id)) nextProblem();
   const q = state.drill.current;
@@ -4547,11 +4589,45 @@ function renderSettings() {
 }
 
 // ---------- 操作 ----------
-function tab(name) {
+const SCREENS = { home: "", load: "牌譜の読み込み", play: "CPUと対局", stats: "成績", flags: "気になる局面", practice: "練習", replay: "牌譜再生", review: "局面検討", settings: "前提と設定" };
+function tab(name, push = true) {
+  if (!(name in SCREENS)) name = "home";
   if (name !== "replay") stopReplay();
   for (const s of document.querySelectorAll("main > section")) s.hidden = s.id !== "tab-" + name;
-  for (const b of document.querySelectorAll("nav button")) b.classList.toggle("on", b.dataset.tab === name);
+  document.body.classList.toggle("athome", name === "home");
+  $("topbar").hidden = name === "home";
+  $("screenName").textContent = SCREENS[name];
+  $("meBox").hidden = name === "play" || name === "settings";
+  if (name === "home") renderHome();
+  if (name === "practice") renderPractice();
+  if (name === "replay") renderReplay();
+  syncInGame();
+  // 端末の「戻る」でも前の画面に戻れるようにする
+  if (push && location.hash.slice(1) !== name) try { history.pushState(null, "", "#" + name); } catch { /* 履歴を使えない環境 */ }
+  window.scrollTo(0, 0);
 }
+
+// ---------- タイトル画面 ----------
+function renderHome() {
+  const logs = [...state.logs.values()], cpu = logs.filter((l) => l.game.cpu).length, sample = logs.some((l) => l.sample);
+  const icon = (t) => `<span class="micon">${tileHtml(t)}</span>`;
+  const item = (name, t, title, note, cls = "") => `<button class="mitem ${cls}" data-tab="${name}">${icon(t)}<span><b>${title}</b><small>${note}</small></span></button>`;
+  const resume = gameInProgress();
+  const count = sample ? "サンプルの対局を表示中" : [logs.length - cpu ? `天鳳の牌譜 ${logs.length - cpu}戦` : "", cpu ? `CPU対局 ${cpu}戦` : ""].filter(Boolean).join("・");
+  $("home").innerHTML = `<div class="title">
+    <div class="hero"><div class="fan" aria-hidden="true">${[27, 4, 33, 13, 32].map((t, i) => `<i style="--i:${i - 2};--n:${i}">${tileHtml(t, { red: t === 4 || t === 13 })}</i>`).join("")}</div>
+      <h1 class="logo">雀譜ラボ</h1><p class="catch">打つ。振り返る。強くなる。</p></div>
+    <nav class="menu" aria-label="メニュー">
+      ${item("play", 33, resume ? "対局のつづき" : "対局", resume || "CPU3人と打つ", "big gold")}
+      ${item("practice", 4, "練習", "何切る・押し引き・捨て牌読み", "big")}
+      <div class="mgroup"><h2>分析</h2>
+        ${item("stats", 9, "成績", "数字で見る")}${item("flags", 31, "気になる局面", "見直す場面")}
+        ${item("review", 22, "局面検討", "一手ずつ考える")}${item("replay", 27, "牌譜再生", "卓で見返す")}</div>
+      ${item("load", 0, "牌譜の読み込み", count || "まだありません", "small")}${item("settings", 32, "設定", "前提と放銃率", "small")}
+      ${logs.length ? "" : `<button class="mtry" data-sample>牌譜がなくても、サンプルで分析を試せます ▶</button>`}
+    </nav></div>`;
+}
+const emptyHtml = (text) => `<div class="card empty"><p>${text}</p><p><button class="primary" data-tab="load">牌譜を読み込む</button> <button data-tab="play">CPUと対局する</button> <button data-sample>サンプルで試す</button></p></div>`;
 function openPosition(id, kyoku, index) {
   Object.assign(state.view, { log: id, kyoku, point: 0 });
   const cur = currentPoints();
@@ -4566,7 +4642,7 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("button");
   if (!el) return;
   const d = el.dataset;
-  if (d.tab) { tab(d.tab); if (d.tab === "practice") renderPractice(); if (d.tab === "replay") renderReplay(); }
+  if (d.tab) { menuSound(); tab(d.tab); }
   else if (d.rp) replayMove(d.rp);
   else if (d.after === "replay") openReplay(d.id, 0, -1, false);
   else if (d.after === "review") openPosition(d.id, 0, 0);
@@ -4586,7 +4662,7 @@ document.addEventListener("click", async (e) => {
     renderPractice();
   }
   else if (el.id === "download") download();
-  else if (el.id === "sample") {
+  else if (d.sample !== undefined) {
     for (const s of SAMPLE_GAMES) addLog(s.xml, { id: s.id, seat: 0 }, true);
     await refresh();
     tab("stats");
@@ -4671,6 +4747,8 @@ document.addEventListener("drop", (e) => { e.preventDefault(); if (e.dataTransfe
     try { state.logs.set(l.id, { ...l, game: parseMjlog(l.xml, l.id), sample: false }); } catch { /* 壊れた保存データは無視 */ }
   }
   $("dl").hidden = !["localhost", "127.0.0.1"].includes(location.hostname);
+  addEventListener("popstate", () => tab(location.hash.slice(1), false));
+  tab(location.hash.slice(1), false);
   await refresh();
 })();
 

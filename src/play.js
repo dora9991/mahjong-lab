@@ -49,12 +49,25 @@ function setupHtml() {
     <p class="muted">四人麻雀・喰いタンあり・赤ドラ3枚。終わった対局は自動で保存され、成績では天鳳の対局と分けて「対CPU」に集計します。CPU同士の対戦では上級・中級・初級の順に強く、初級との差は大きく、上級と中級の差は小さめです。天鳳の段位とは対応しません。CPUは自分の手牌と公開されている情報だけを見て打ちます。包（パオ）の支払いには対応していません。</p></div>`;
 }
 
+/** 対局中は、卓だけの画面にする */
+export function syncInGame() {
+  document.body.classList.toggle("ingame", !!playing && playing.phase !== "over" && !el("tab-play").hidden);
+}
+/** 途中の対局があれば、その局の名前 */
+export const gameInProgress = () => (playing?.kyoku && playing.phase !== "over" ? `${roundName(playing.kyoku.round)} ${playing.kyoku.honba}本場から` : "");
+export function menuSound() {
+  if (!playCfg?.sound) return;
+  fxUnlock();
+  fxSound("tile");
+}
+
 export function renderPlay() {
   const box = el("play");
+  syncInGame();
   if (!playing) { box.innerHTML = `<div class="battle lobby">${setupHtml()}</div>`; return; }
   if (playing.phase === "over") return;
   if (!el("ptable")) {
-    box.innerHTML = `<div class="battle arena"><div class="pbar"><span id="pstatus"></span><button data-play="quit">中断する</button></div>
+    box.innerHTML = `<div class="battle arena"><div class="pbar"><button data-tab="home">◀ メニュー</button><span id="pstatus"></span><button data-play="quit">中断する</button></div>
       <div class="tabletop"><div class="stage"><div class="tablebox" id="ptable"></div><div class="fx" id="pfx" aria-hidden="true"></div></div>
         <div class="phand" id="phand"></div></div>
       <div class="pdeck"><div class="pactions" id="pactions"></div>
@@ -80,7 +93,7 @@ function drawTable() {
   el("ptable").innerHTML = tableSvg(game, kyoku, st, 0, { open, hideOwn: true, actor, fresh, wall: roomy() }) +
     (phase === "kyokuEnd" ? resultPanel() : "");
   el("ptable").parentElement.classList.toggle("tense", phase === "play" && st.riichi.some(Boolean));
-  el("pstatus").textContent = `${roundName(kyoku.round)} ${kyoku.honba}本場　残り${st.wall}枚　あなた ${st.scores[0].toLocaleString("ja-JP")}点`;
+  el("pstatus").textContent = `${roundName(kyoku.round)} ${kyoku.honba}本場　残り${st.wall}枚`;
 }
 function resultPanel() {
   const { game, kyoku } = playing;
@@ -89,7 +102,7 @@ function resultPanel() {
 }
 
 // ---------- 演出と音 ----------
-const sound = (name) => playCfg.sound && fxSound(name);
+const sound = (name) => playCfg.sound && !el("tab-play").hidden && fxSound(name);
 function showEffect(y) {
   const box = el("pfx");
   if (y.what === "discard") return sound("tile");
@@ -268,6 +281,7 @@ async function showStandings() {
   const g = playing;
   const result = g.final;
   g.phase = "over";
+  syncInGame();
   const rank = [0, 1, 2, 3].sort((a, b) => result.scores[b] - result.scores[a] || a - b);
   const mine = rank.indexOf(0) + 1;
   const standings = `<table>${rank.map((q, i) => `<tr class="${q === 0 ? "chosen" : ""}"><th>${i + 1}位</th><td>${playHooks.esc(result.game.names[q])}${q === 0 ? "（あなた）" : ""}</td><td class="num">${result.scores[q].toLocaleString("ja-JP")}</td></tr>`).join("")}</table>`;

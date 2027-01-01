@@ -9,7 +9,7 @@ import { DEFAULT_RATES, CLASS_LABEL, sujiTrap } from "./danger.js";
 import { goalList } from "./goals.js";
 import { roundName, overtakeConditions, policy, isAllLast } from "./situation.js";
 import { SAMPLE_GAMES } from "./sample-data.js";
-import { setupPlay, roomy } from "./play.js";
+import { setupPlay, roomy, syncInGame, gameInProgress, menuSound } from "./play.js";
 import { TILE_SPRITE, faceId, tableSvg, replayFrames, resultHtml, drawsAhead } from "./table.js";
 import { LEVEL_NAMES, levelRows, danRows, levelComment } from "./levels.js";
 import { STYLES, DEFAULT_WEIGHTS, styleShares, styleLabel, leanLabel, blendStyle, styleScore } from "./styles.js";
@@ -196,6 +196,7 @@ async function refresh() {
   renderSettings();
   state.drill.list = null;
   if (!$("tab-practice").hidden) renderPractice();
+  if (!$("tab-home").hidden) renderHome();
 }
 
 function renderList() {
@@ -260,7 +261,7 @@ const bars = (items) => {
 function renderStats() {
   const shown = shownResults();
   const recs = shown.flatMap((r) => r.records);
-  if (!recs.length) { $("stats").innerHTML = "<p>牌譜を読み込むと成績が表示されます。</p>"; return; }
+  if (!recs.length) { $("stats").innerHTML = emptyHtml("対局の記録があると、成績が表示されます。"); return; }
   const b = basic(recs);
   const g = gameSummary(shown.map((r) => r.game));
   const st = mergeStats(shown.map((r) => r.stat));
@@ -431,7 +432,7 @@ function renderSide(ctx, p, kyoku, game, seat) {
 function renderReview() {
   const box = $("review");
   const logs = [...state.logs.values()].filter((l) => seatOf(l) !== null).sort((a, b) => a.id.localeCompare(b.id));
-  if (!logs.length) { box.innerHTML = "<p>牌譜を読み込むと局面を検討できます。</p>"; return; }
+  if (!logs.length) { box.innerHTML = emptyHtml("対局の記録があると、局面を検討できます。"); return; }
   if (!logs.some((l) => l.id === state.view.log)) Object.assign(state.view, { log: logs[0].id, kyoku: 0, point: 0 });
   const cur = currentPoints();
   const { log, seat, kyoku, points } = cur;
@@ -488,7 +489,7 @@ function drawReplay(data = replayData()) {
 function renderReplay() {
   const box = $("replay");
   const data = replayData();
-  if (!data) { box.innerHTML = "<p>牌譜を読み込むと再生できます。</p>"; return; }
+  if (!data) { box.innerHTML = emptyHtml("対局の記録があると、卓で再生できます。"); return; }
   const { logs, log, frames, seat } = data;
   const r = state.replay;
   box.innerHTML = `<div class="controls">
@@ -659,7 +660,7 @@ function answerHtml(q, ctx, p, game) {
 function renderPractice() {
   const box = $("practice");
   state.styleOpen = $("styleBox")?.open ?? state.styleOpen;
-  if (!drillList().length) { box.innerHTML = "<p>牌譜を読み込むと、その場面が問題になります。「読み込み」の「サンプルで試す」でも試せます。</p>"; return; }
+  if (!drillList().length) { box.innerHTML = emptyHtml("対局の記録があると、その場面が問題になります。"); return; }
   const history = pref.get("practice") || {};
   if (!state.drill.current || !state.logs.has(state.drill.current.logId) || !drillList().some((q) => q.id === state.drill.current.id)) nextProblem();
   const q = state.drill.current;
@@ -710,11 +711,45 @@ function renderSettings() {
 }
 
 // ---------- 操作 ----------
-function tab(name) {
+const SCREENS = { home: "", load: "牌譜の読み込み", play: "CPUと対局", stats: "成績", flags: "気になる局面", practice: "練習", replay: "牌譜再生", review: "局面検討", settings: "前提と設定" };
+function tab(name, push = true) {
+  if (!(name in SCREENS)) name = "home";
   if (name !== "replay") stopReplay();
   for (const s of document.querySelectorAll("main > section")) s.hidden = s.id !== "tab-" + name;
-  for (const b of document.querySelectorAll("nav button")) b.classList.toggle("on", b.dataset.tab === name);
+  document.body.classList.toggle("athome", name === "home");
+  $("topbar").hidden = name === "home";
+  $("screenName").textContent = SCREENS[name];
+  $("meBox").hidden = name === "play" || name === "settings";
+  if (name === "home") renderHome();
+  if (name === "practice") renderPractice();
+  if (name === "replay") renderReplay();
+  syncInGame();
+  // 端末の「戻る」でも前の画面に戻れるようにする
+  if (push && location.hash.slice(1) !== name) try { history.pushState(null, "", "#" + name); } catch { /* 履歴を使えない環境 */ }
+  window.scrollTo(0, 0);
 }
+
+// ---------- タイトル画面 ----------
+function renderHome() {
+  const logs = [...state.logs.values()], cpu = logs.filter((l) => l.game.cpu).length, sample = logs.some((l) => l.sample);
+  const icon = (t) => `<span class="micon">${tileHtml(t)}</span>`;
+  const item = (name, t, title, note, cls = "") => `<button class="mitem ${cls}" data-tab="${name}">${icon(t)}<span><b>${title}</b><small>${note}</small></span></button>`;
+  const resume = gameInProgress();
+  const count = sample ? "サンプルの対局を表示中" : [logs.length - cpu ? `天鳳の牌譜 ${logs.length - cpu}戦` : "", cpu ? `CPU対局 ${cpu}戦` : ""].filter(Boolean).join("・");
+  $("home").innerHTML = `<div class="title">
+    <div class="hero"><div class="fan" aria-hidden="true">${[27, 4, 33, 13, 32].map((t, i) => `<i style="--i:${i - 2};--n:${i}">${tileHtml(t, { red: t === 4 || t === 13 })}</i>`).join("")}</div>
+      <h1 class="logo">雀譜ラボ</h1><p class="catch">打つ。振り返る。強くなる。</p></div>
+    <nav class="menu" aria-label="メニュー">
+      ${item("play", 33, resume ? "対局のつづき" : "対局", resume || "CPU3人と打つ", "big gold")}
+      ${item("practice", 4, "練習", "何切る・押し引き・捨て牌読み", "big")}
+      <div class="mgroup"><h2>分析</h2>
+        ${item("stats", 9, "成績", "数字で見る")}${item("flags", 31, "気になる局面", "見直す場面")}
+        ${item("review", 22, "局面検討", "一手ずつ考える")}${item("replay", 27, "牌譜再生", "卓で見返す")}</div>
+      ${item("load", 0, "牌譜の読み込み", count || "まだありません", "small")}${item("settings", 32, "設定", "前提と放銃率", "small")}
+      ${logs.length ? "" : `<button class="mtry" data-sample>牌譜がなくても、サンプルで分析を試せます ▶</button>`}
+    </nav></div>`;
+}
+const emptyHtml = (text) => `<div class="card empty"><p>${text}</p><p><button class="primary" data-tab="load">牌譜を読み込む</button> <button data-tab="play">CPUと対局する</button> <button data-sample>サンプルで試す</button></p></div>`;
 function openPosition(id, kyoku, index) {
   Object.assign(state.view, { log: id, kyoku, point: 0 });
   const cur = currentPoints();
@@ -729,7 +764,7 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("button");
   if (!el) return;
   const d = el.dataset;
-  if (d.tab) { tab(d.tab); if (d.tab === "practice") renderPractice(); if (d.tab === "replay") renderReplay(); }
+  if (d.tab) { menuSound(); tab(d.tab); }
   else if (d.rp) replayMove(d.rp);
   else if (d.after === "replay") openReplay(d.id, 0, -1, false);
   else if (d.after === "review") openPosition(d.id, 0, 0);
@@ -749,7 +784,7 @@ document.addEventListener("click", async (e) => {
     renderPractice();
   }
   else if (el.id === "download") download();
-  else if (el.id === "sample") {
+  else if (d.sample !== undefined) {
     for (const s of SAMPLE_GAMES) addLog(s.xml, { id: s.id, seat: 0 }, true);
     await refresh();
     tab("stats");
@@ -834,5 +869,7 @@ document.addEventListener("drop", (e) => { e.preventDefault(); if (e.dataTransfe
     try { state.logs.set(l.id, { ...l, game: parseMjlog(l.xml, l.id), sample: false }); } catch { /* 壊れた保存データは無視 */ }
   }
   $("dl").hidden = !["localhost", "127.0.0.1"].includes(location.hostname);
+  addEventListener("popstate", () => tab(location.hash.slice(1), false));
+  tab(location.hash.slice(1), false);
   await refresh();
 })();
