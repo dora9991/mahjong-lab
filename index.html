@@ -106,11 +106,11 @@ button:disabled{opacity:.45;cursor:default}
 .pcut button:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0e14}.pcut button:disabled{opacity:.35}
 .pcut .a-cut{flex:0 1 190px;display:flex;gap:10px;align-items:center;justify-content:center;background:linear-gradient(180deg,#ffd86a,#c8860a);border-color:#ffe9a8;color:#221600;box-shadow:0 4px 0 #6d4700}
 .pcut .a-cut .tile{width:28px;height:39px;margin:0}.pcut .a-drop{font-size:14px;padding:4px 8px;white-space:nowrap;flex:none}
-.phand{position:relative;z-index:2;margin:0 auto;display:flex;justify-content:center;padding:2px 2px 0}
+.phand{position:relative;z-index:2;gap:0;margin:0 auto;display:flex;justify-content:center;padding:2px 2px 0}
 .ptile::before{content:"";position:absolute;left:0;right:-2px;bottom:-9px;height:9px;background:linear-gradient(rgb(1 4 18/.75),transparent)}
 .tabletop:has(.myturn){border-color:#d9a441 #b07d24 #8d5f14 #c9952f}
-.ptile{position:relative;flex:0 0 min(46px,calc((100% - 8px)/14));min-width:0;padding:12px 0 0;border:0;background:none;border-radius:0}
-.ptile .tile{width:100%;height:auto;margin:0;aspect-ratio:30/42;display:block;transition:transform .09s;border-radius:3px;background:#cfc6aa;box-shadow:0 -4px 0 #fffef8,0 -7px 0 #ad720d}
+.ptile{position:relative;flex:0 0 min(46px,calc((100% - 8px)/14));min-width:0;margin:0;padding:12px 0 0;border:0;background:none;border-radius:0;-webkit-appearance:none;appearance:none}
+.ptile .tile{width:100%;height:auto;margin:0;aspect-ratio:30/42;display:block;transition:transform .09s;border-radius:0;box-shadow:0 -4px 0 #fffef8,0 -7px 0 #ad720d}
 .ptile.dora .tile{background:#ffb84d;filter:sepia(.35) saturate(1.5)}
 .ptile.drawn{margin-left:8px}.ptile.aim .tile{transform:translateY(-7px);box-shadow:0 -4px 0 #fffef8,0 -7px 0 #ad720d,0 0 0 2px #ffc83d,0 0 12px 3px rgb(255 190 40/.7)}.ptile.aim{z-index:1}.ptile.sel .tile{transform:translateY(-12px)}.ptile.off .tile{filter:brightness(.5)}
 @media (hover:hover){.ptile:not([aria-disabled]):hover .tile{transform:translateY(-9px)}}
@@ -2560,6 +2560,12 @@ const DORA_TINT = "#ffd9a6", MINE_TINT = "#c4efb4";
 /** 赤と、表示牌から分かるドラ */
 const isDoraId = (id, st, game) => isRedId(id, game.aka) || st.doraInd.some((i) => doraOf(i >> 2) === id >> 2);
 
+/** 手元に並べる牌。角を丸めず、隣とぴったり付くようにする */
+function joinedTile(id, game) {
+  const t = typeOf(id), red = isRedId(id, game.aka), label = (red ? "赤" : "") + tileName(t);
+  return `<svg class="tile" viewBox="0 0 30 42" role="img" aria-label="${label}"><title>${label}</title><rect width="30" height="42" fill="${red ? "#fff0ec" : "url(#gFace)"}"/><path d="M0 0V42M30 0V42" stroke="#8d8468" stroke-width=".9"/><use href="#ta${red ? "r" : ""}${t}"/></svg>`;
+}
+
 /** 牌の絵・色・名前 */
 function lookOf(id, st, game) {
   const t = typeOf(id), red = isRedId(id, game.aka);
@@ -3636,7 +3642,7 @@ function drawHand() {
   const { drawn, ids } = handOrder(), usable = cuttable(), mine = myTurn();
   // 下のボタンで切る牌。はじめは引いた牌（なければ右端）
   if (!usable.includes(playing.aim)) playing.aim = usable.at(-1) ?? null;
-  el("phand").innerHTML = ids.map((id) => `<button class="ptile${id === drawn ? " drawn" : ""}${playing.aim === id ? " aim" : ""}${playing.selected === id ? " sel" : ""}${mine && !usable.includes(id) ? " off" : ""}${isDoraId(id, st, playing.game) ? " dora" : ""}" data-tile="${id}" ${usable.includes(id) ? "" : 'aria-disabled="true"'}>${playHooks.idHtml(id, playing.game)}</button>`).join("");
+  el("phand").innerHTML = ids.map((id) => `<button class="ptile${id === drawn ? " drawn" : ""}${playing.aim === id ? " aim" : ""}${playing.selected === id ? " sel" : ""}${mine && !usable.includes(id) ? " off" : ""}${isDoraId(id, st, playing.game) ? " dora" : ""}" data-tile="${id}" ${usable.includes(id) ? "" : 'aria-disabled="true"'}>${joinedTile(id, playing.game)}</button>`).join("");
   const at = usable.indexOf(playing.aim), off = (no) => (no ? " disabled" : "");
   el("pcut").innerHTML = `<button data-play="left" aria-label="左の牌を選ぶ"${off(at <= 0)}>◀</button>
     <button data-play="cut" class="a-cut"${off(at < 0)}>${at < 0 ? "" : playHooks.idHtml(playing.aim, playing.game)}<span>${playing.riichi ? "切って立直" : "捨てる"}</span></button>

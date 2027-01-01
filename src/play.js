@@ -1,7 +1,7 @@
 // 対局の画面。進行は game.js、相手の判断は ai.js
 import { playGame, makeRng } from "./game.js";
 import { aiTurn, aiReact, STRENGTHS, AI_STYLES } from "./ai.js";
-import { tableSvg, resultHtml, isDoraId } from "./table.js";
+import { tableSvg, resultHtml, isDoraId, joinedTile } from "./table.js";
 import { roundName } from "./situation.js";
 import { fxUnlock, fxSound, fxCutIn, fxBurst, fxShake, fxRank } from "./fx.js";
 
@@ -162,7 +162,7 @@ function drawHand() {
   const { drawn, ids } = handOrder(), usable = cuttable(), mine = myTurn();
   // 下のボタンで切る牌。はじめは引いた牌（なければ右端）
   if (!usable.includes(playing.aim)) playing.aim = usable.at(-1) ?? null;
-  el("phand").innerHTML = ids.map((id) => `<button class="ptile${id === drawn ? " drawn" : ""}${playing.aim === id ? " aim" : ""}${playing.selected === id ? " sel" : ""}${mine && !usable.includes(id) ? " off" : ""}${isDoraId(id, st, playing.game) ? " dora" : ""}" data-tile="${id}" ${usable.includes(id) ? "" : 'aria-disabled="true"'}>${playHooks.idHtml(id, playing.game)}</button>`).join("");
+  el("phand").innerHTML = ids.map((id) => `<button class="ptile${id === drawn ? " drawn" : ""}${playing.aim === id ? " aim" : ""}${playing.selected === id ? " sel" : ""}${mine && !usable.includes(id) ? " off" : ""}${isDoraId(id, st, playing.game) ? " dora" : ""}" data-tile="${id}" ${usable.includes(id) ? "" : 'aria-disabled="true"'}>${joinedTile(id, playing.game)}</button>`).join("");
   const at = usable.indexOf(playing.aim), off = (no) => (no ? " disabled" : "");
   el("pcut").innerHTML = `<button data-play="left" aria-label="左の牌を選ぶ"${off(at <= 0)}>◀</button>
     <button data-play="cut" class="a-cut"${off(at < 0)}>${at < 0 ? "" : playHooks.idHtml(playing.aim, playing.game)}<span>${playing.riichi ? "切って立直" : "捨てる"}</span></button>

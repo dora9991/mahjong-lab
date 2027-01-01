@@ -73,6 +73,12 @@ const DORA_TINT = "#ffd9a6", MINE_TINT = "#c4efb4";
 /** 赤と、表示牌から分かるドラ */
 export const isDoraId = (id, st, game) => isRedId(id, game.aka) || st.doraInd.some((i) => doraOf(i >> 2) === id >> 2);
 
+/** 手元に並べる牌。角を丸めず、隣とぴったり付くようにする */
+export function joinedTile(id, game) {
+  const t = typeOf(id), red = isRedId(id, game.aka), label = (red ? "赤" : "") + tileName(t);
+  return `<svg class="tile" viewBox="0 0 30 42" role="img" aria-label="${label}"><title>${label}</title><rect width="30" height="42" fill="${red ? "#fff0ec" : "url(#gFace)"}"/><path d="M0 0V42M30 0V42" stroke="#8d8468" stroke-width=".9"/><use href="#ta${red ? "r" : ""}${t}"/></svg>`;
+}
+
 /** 牌の絵・色・名前 */
 function lookOf(id, st, game) {
   const t = typeOf(id), red = isRedId(id, game.aka);
