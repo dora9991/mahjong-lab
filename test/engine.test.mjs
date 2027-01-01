@@ -16,6 +16,7 @@ import { pickComment, overallComment, compareComment, callComment, sectionCommen
 import { gameSummary, mergeStats, detail } from "../src/stats.js";
 import { playGame, makeRng } from "../src/game.js";
 import { aiTurn, aiReact, AI_STYLES } from "../src/ai.js";
+import { pickScenes, reportComment } from "../src/report.js";
 import { replayFrames, tableSvg, resultHtml, TILE_SPRITE, drawsAhead } from "../src/table.js";
 import { levelRows, danRows, levelComment } from "../src/levels.js";
 import { STYLES, blendStyle, styleScore, nearestStyle, styleLabel } from "../src/styles.js";
@@ -295,6 +296,28 @@ function cpuGame(seed, strength) {
   }
   return r.value;
 }
+
+test("まるごと分析：全場面を数え、重い順に5つまで、同じ打牌や同じ局の同じ指摘はまとめる", () => {
+  let scenes = 0;
+  for (const s of [3, 4, 5, 6, 7]) {
+    const r = analyzeGame(s === 3 ? parseMjlog(makeGame(3, false), sampleId(1)) : cpuGame(s, 0).game, 0);
+    assert.ok(r.records.every((k) => k.spots >= 0) && r.records.reduce((n, k) => n + k.spots, 0) >= r.stat.turns + r.stat.callSpots);
+    const rep = pickScenes(r), all = [...rep.picks, ...rep.rest];
+    assert.ok(rep.picks.length <= 5);
+    assert.deepEqual(all.map((x) => x.weight), all.map((x) => x.weight).sort((a, b) => b - a));
+    assert.equal(new Set(all.map((x) => x.kyoku + "|" + x.index)).size, all.length);
+    assert.equal(new Set(all.map((x) => x.kyoku + "|" + x.title)).size, all.length);
+    assert.ok(all.every((x) => x.title && Number.isFinite(x.weight)));
+    assert.ok(rep.unlucky.every((f) => r.records[f.kyoku].riichi));
+    assert.doesNotMatch(reportComment(rep, 10), /undefined/);
+    scenes += all.length;
+  }
+  assert.ok(scenes > 0);
+  const records = [{ kyoku: 0, name: "東1局", riichi: true, spots: 1 }];
+  const only = pickScenes({ records, flags: [{ kyoku: 0, index: 9, kind: "放銃", points: 8000, severity: 8000, loss: 0 }] });
+  assert.equal(only.picks.length, 0);
+  assert.equal(only.unlucky.length, 1);
+});
 
 test("牌山を開く：先のツモが場の牌と重ならず、残り枚数に収まる", () => {
   for (const game of [parseMjlog(makeGame(3, false), sampleId(1)), ...[4, 5, 6].map((s) => cpuGame(s, 1).game)]) {

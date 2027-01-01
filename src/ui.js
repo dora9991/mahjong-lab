@@ -4,6 +4,7 @@ import { ukeire } from "./shanten.js";
 import { parseMjlog, parseLogRefs } from "./parse.js";
 import { makeContext, evaluateDiscards, evaluateCall, estimateHan } from "./evaluate.js";
 import { analyzeGame, decisionPoints, gameDate } from "./analyze.js";
+import { pickScenes, reportComment } from "./report.js";
 import { basic, detail, gameSummary, mergeStats, mergeEmpirical, insights, callQuality, byDayOrder, CONDITIONS } from "./stats.js";
 import { DEFAULT_RATES, CLASS_LABEL, sujiTrap } from "./danger.js";
 import { goalList } from "./goals.js";
@@ -32,6 +33,7 @@ const state = {
   styleOpen: false,
   replay: { log: null, kyoku: 0, step: 0, seat: null, open: true, speed: 600, wall: null, timer: null },
   results: [],
+  report: null, tour: null,
   view: { log: null, kyoku: 0, point: 0, reveal: false, flagKind: "すべて", flagLimit: 100, level: "すべて" },
   drill: { mode: "気になった局面", list: null, current: null, answer: null },
 };
@@ -197,12 +199,13 @@ async function refresh() {
   state.drill.list = null;
   if (!$("tab-practice").hidden) renderPractice();
   if (!$("tab-home").hidden) renderHome();
+  if (!$("tab-report").hidden) renderReport();
 }
 
 function renderList() {
   const rows = state.results.map((r) => `<tr><td>${esc(r.game.date || "–")}</td><td>${LEVEL_NAMES[r.game.level]}・${r.game.hanchan ? "東南" : "東風"}</td><td>${r.game.placement ? r.game.placement + "位" : "–"}</td>
     <td class="num">${pts(r.game.score)}</td><td class="num">${r.records.length}局</td>
-    <td><button data-open="${esc(r.game.id)}">見る</button> <button data-del="${esc(r.game.id)}">削除</button></td></tr>`).join("");
+    <td><button class="primary" data-report="${esc(r.game.id)}">まるごと分析</button> <button data-open="${esc(r.game.id)}">見る</button> <button data-del="${esc(r.game.id)}">削除</button></td></tr>`).join("");
   $("list").innerHTML = state.results.length
     ? `<div class="scroll"><table><tr><th>日付</th><th>卓</th><th>順位</th><th>点数</th><th>局数</th><th></th></tr>${rows}</table></div>`
     : "<p>まだ牌譜がありません。</p>";
@@ -439,7 +442,7 @@ function renderReview() {
   state.view.point = Math.max(0, Math.min(state.view.point, points.length - 1));
   const p = points[state.view.point];
   const res = state.results.find((r) => r.game.id === log.id);
-  const controls = `<div class="controls">
+  const controls = `${tourHtml(log)}<div class="controls">
     <select id="selLog">${logs.map((l, i) => `<option value="${esc(l.id)}" ${l.id === log.id ? "selected" : ""}>${gameDate(l.id) || "対局"} #${i + 1}</option>`).join("")}</select>
     <select id="selKyoku">${log.game.kyokus.map((k, i) => { const r = res?.records[i]; return `<option value="${i}" ${i === state.view.kyoku ? "selected" : ""}>${roundName(k.round)} ${k.honba}本場${r ? (r.won ? "・和了" : r.dealt ? "・放銃" : "") : ""}</option>`; }).join("")}</select>
     <button data-step="-1">◀ 前</button><span class="num">${points.length ? state.view.point + 1 : 0}/${points.length}</span><button data-step="1">次 ▶</button>
@@ -559,24 +562,78 @@ async function savePlayed(xml, id) {
   dropSample();
   await refresh();
 }
-function playSummary(id) {
-  const r = state.results.find((x) => x.game.id === id);
-  if (!r) return "<p>この対局は解析できませんでした。</p>";
-  const s = r.stat, n = r.records.length;
-  const count = (f) => r.records.filter(f).length;
-  const match = (a, b) => (b ? `${Math.round((100 * a) / b)}%（${b}回中${a}回）` : "場面なし");
-  const kyokus = state.logs.get(id).game.kyokus;
-  const flags = [...r.flags].sort((a, b) => b.severity - a.severity).slice(0, 6)
-    .map((f) => ({ ...f, name: `${roundName(kyokus[f.kyoku].round)} ${kyokus[f.kyoku].honba}本場` }));
-  return `<div class="card"><h3>振り返り</h3><table>
-      <tr><th>局</th><td>${n}局（和了${count((x) => x.won)}・放銃${count((x) => x.dealt)}・立直${count((x) => x.riichi)}・副露${count((x) => x.open > 0)}）</td></tr>
-      <tr><th>牌効率の一致</th><td>${match(s.effMatch, s.effChecked)}</td></tr>
-      <tr><th>押し引きの一致</th><td>${match(s.pushAgree, s.pushSpots)}</td></tr>
-      <tr><th>鳴き判断の一致</th><td>${match(s.callAgree, s.callSpots)}</td></tr></table>${say(agreementComment(s))}
-      <p class="muted">一致は、このアプリの推定と比べたもので、正解率ではありません。</p>
-      <p><button data-after="review" data-id="${esc(id)}" class="primary">局面検討を始める</button> <button data-after="replay" data-id="${esc(id)}">牌譜再生で見る</button></p></div>
-    ${flags.length ? `<div class="card"><h3>見直したい場面</h3><ul class="flags">${flags.map((f) => `<li><button data-flag="${esc(f.gameId)}|${f.kyoku}|${f.index}"><b>${f.kind}</b><span>${f.name}</span>${esc(f.text)}</button></li>`).join("")}</ul></div>` : ""}`;
+// ---------- 1対局のまるごと分析 ----------
+/** 場面の手牌。実戦で切った牌と推奨の牌に印を付ける */
+function sceneHand(log, seat, scene) {
+  const p = decisionPoints(log.game.kyokus[scene.kyoku], seat).points.find((x) => x.index === scene.index);
+  if (!p) return { turn: null, html: "" };
+  const { state: st } = p, left = { t: scene.kind !== "鳴き", alt: scene.alt !== null };
+  const mark = (id) => {
+    const t = typeOf(id);
+    const cls = left.t && id === p.tile ? "did" : left.alt && t === scene.alt && t !== scene.t ? "rec" : "";
+    if (cls === "did") left.t = false;
+    if (cls === "rec") left.alt = false;
+    return `<span class="mk ${cls}">${idHtml(id, log.game)}</span>`;
+  };
+  const hand = st.hands[seat], rest = hand.filter((id) => id !== st.draw);
+  const html = rest.map(mark).join("") + (st.draw !== null && hand.includes(st.draw) ? `<span class="draw">${mark(st.draw)}</span>` : "") +
+    st.melds[seat].map((m) => `<span class="meld">${m.tiles.map((id) => idHtml(id, log.game)).join("")}</span>`).join("") +
+    (p.kind === "call" ? `<span class="offer">${scene.called ? "鳴いた" : "見送った"}${idHtml(p.tile, log.game)}</span>` : "");
+  return { turn: st.rivers[seat].length + 1, html };
 }
+function reportHtml(id) {
+  const r = state.results.find((x) => x.game.id === id), log = state.logs.get(id);
+  if (!r || !log) return "<p>この対局は解析できませんでした。</p>";
+  const seat = seatOf(log), rep = pickScenes(r), s = r.stat;
+  const spots = r.records.reduce((n, k) => n + k.spots, 0);
+  const nameOf = (k) => `${roundName(log.game.kyokus[k].round)} ${log.game.kyokus[k].honba}本場`;
+  const open = (f, label, cls = "") => `<button class="${cls}" data-scene="${esc(id)}|${f.kyoku}|${f.index}">${label}</button>`;
+  const match = (a, b) => (b ? `${Math.round((100 * a) / b)}%<small>（${a}/${b}）</small>` : "–");
+  const card = (f, i) => {
+    const { turn, html } = sceneHand(log, seat, f);
+    return `<div class="card scene lv${f.level}"><h3><span class="no">${i + 1}</span>${f.title}<span class="lv">影響 ${f.level}</span></h3>
+      <p class="muted">${nameOf(f.kyoku)}${turn ? `・${turn}巡目` : ""}・${f.kind}${f.dealPoints && f.kind !== "放銃" ? `　<b class="hit">この牌で${f.dealPoints.toLocaleString("ja-JP")}点の放銃</b>` : ""}</p>
+      <div class="hand">${html}</div>
+      <p>${esc(f.text)}</p>${f.notes.map((n) => `<p class="muted">${esc(n)}</p>`).join("")}${f.more ? `<p class="muted">同じ局に、同じ種類の場面がほかに${f.more}つあります。</p>` : ""}
+      <p>${open(f, "この場面をくわしく見る ▶", "primary")}</p></div>`;
+  };
+  const line = (f) => `<li><button data-scene="${esc(id)}|${f.kyoku}|${f.index}"><b>${f.kind}</b><span>${nameOf(f.kyoku)}</span>${esc(f.text)}</button></li>`;
+  const inPick = (k) => rep.picks.flatMap((p, i) => (p.kyoku === k ? [`<span class="no">${i + 1}</span>`] : [])).join("");
+  const result = (k) => (k.won ? `<b class="up">和了</b>` : k.dealt ? `<b class="down">放銃</b>` : k.draw ? "流局" : k.tsumoHit ? "相手のツモ" : "横移動");
+  return `<div class="card report"><h2>${esc(r.game.date || "対局")}　${LEVEL_NAMES[r.game.level]}・${r.game.hanchan ? "東南" : "東風"}${r.game.placement ? `　<b>${r.game.placement}位</b> ${pts(r.game.score)}点` : ""}</h2>
+      <p class="sum">全<b>${r.records.length}</b>局・<b>${spots}</b>場面の打牌と鳴きを調べて、気になったのは<b class="hit">${rep.picks.length}</b>か所です。</p>
+      ${say(reportComment(rep, spots))}
+      <div class="rates"><span>牌効率 ${match(s.effMatch, s.effChecked)}</span><span>押し引き ${match(s.pushAgree, s.pushSpots)}</span><span>鳴き ${match(s.callAgree, s.callSpots)}</span></div>
+      <p class="muted">一致は、このアプリの推定と比べたものです。正解率ではないので、「自分はなぜそう打ったか」を思い出しながら見てください。</p></div>
+    ${rep.picks.map(card).join("")}
+    ${rep.good.length ? `<div class="card"><h3>よかった局</h3><ul>${rep.good.map((g) => `<li>${esc(g.text)}</li>`).join("")}</ul></div>` : ""}
+    <div class="card"><h3>局ごとの流れ</h3><div class="scroll"><table><tr><th>局</th><th>結果</th><th>収支</th><th>調べた場面</th><th>気になる所</th><th></th></tr>${r.records.map((k) => `<tr><td>${nameOf(k.kyoku)}</td><td>${result(k)}</td><td class="num">${k.delta > 0 ? "+" : ""}${pts(k.delta)}</td><td class="num">${k.spots}</td><td>${inPick(k.kyoku)}</td><td><button data-after="replay" data-k="${k.kyoku}" data-id="${esc(id)}">再生</button></td></tr>`).join("")}</table></div></div>
+    ${rep.unlucky.length ? `<div class="card"><h3>避けにくかった放銃</h3><p class="muted">自分の立直後は牌を選べないので、反省の対象から外しました。</p><ul class="flags">${rep.unlucky.map(line).join("")}</ul></div>` : ""}
+    ${rep.rest.length ? `<details class="card"><summary>小さな指摘（${rep.rest.length}件）</summary><p class="muted">差が小さいものです。余裕があるときだけで十分です。</p><ul class="flags">${rep.rest.map(line).join("")}</ul></details>` : ""}`;
+}
+function renderReport() {
+  const logs = state.results.map((r) => r.game).sort((a, b) => b.id.localeCompare(a.id));
+  if (!logs.length) { $("report").innerHTML = emptyHtml("対局の記録があると、1戦をまるごと分析できます。"); return; }
+  if (!logs.some((g) => g.id === state.report)) state.report = logs[0].id;
+  $("report").innerHTML = `<div class="controls"><label>対局 <select id="selReport">${logs.map((g, i) => `<option value="${esc(g.id)}" ${g.id === state.report ? "selected" : ""}>${g.date || "対局"} #${logs.length - i} ${LEVEL_NAMES[g.level]}${g.placement ? "・" + g.placement + "位" : ""}</option>`).join("")}</select></label></div>${reportHtml(state.report)}`;
+}
+function openReport(id) { state.report = id; tab("report"); }
+/** まるごと分析から開いた場面を、番号順に見て回る */
+function openScene(id, kyoku, index) {
+  const r = state.results.find((x) => x.game.id === id);
+  const list = r ? pickScenes(r).picks : [];
+  const at = list.findIndex((p) => p.kyoku === kyoku && p.index === index);
+  openPosition(id, kyoku, index);
+  state.tour = at < 0 ? null : { id, list, at };
+  renderReview();
+}
+function tourHtml(log) {
+  const t = state.tour;
+  if (!t || t.id !== log.id) return "";
+  const f = t.list[t.at];
+  return `<div class="tour"><b>気になる所 ${t.at + 1}/${t.list.length}</b><span>${f.title}</span><button data-tour="-1" ${t.at ? "" : "disabled"}>◀ 前</button><button data-tour="1" ${t.at < t.list.length - 1 ? "" : "disabled"}>次 ▶</button><button data-report="${esc(t.id)}">一覧へ</button></div>`;
+}
+const playSummary = reportHtml; // CPUとの対局のあとも、同じまとめを出す
 
 // ---------- 練習 ----------
 const DRILL_MODES = ["気になった局面", "押し引き", "牌効率", "解き直し", "ぜんぶ"];
@@ -711,7 +768,7 @@ function renderSettings() {
 }
 
 // ---------- 操作 ----------
-const SCREENS = { home: "", load: "牌譜の読み込み", play: "CPUと対局", stats: "成績", flags: "気になる局面", practice: "練習", replay: "牌譜再生", review: "局面検討", settings: "前提と設定" };
+const SCREENS = { home: "", load: "牌譜の読み込み", play: "CPUと対局", stats: "成績", report: "まるごと分析", flags: "気になる局面", practice: "練習", replay: "牌譜再生", review: "局面検討", settings: "前提と設定" };
 function tab(name, push = true) {
   if (!(name in SCREENS)) name = "home";
   if (name !== "replay") stopReplay();
@@ -721,6 +778,7 @@ function tab(name, push = true) {
   $("screenName").textContent = SCREENS[name];
   $("meBox").hidden = name === "play" || name === "settings";
   if (name === "home") renderHome();
+  if (name === "report") renderReport();
   if (name === "practice") renderPractice();
   if (name === "replay") renderReplay();
   syncInGame();
@@ -743,6 +801,7 @@ function renderHome() {
       ${item("play", 33, resume ? "対局のつづき" : "対局", resume || "CPU3人と打つ", "big gold")}
       ${item("practice", 4, "練習", "何切る・押し引き・捨て牌読み", "big")}
       <div class="mgroup"><h2>分析</h2>
+        ${item("report", 8, "まるごと分析", "1戦の全場面を調べて、気になる所だけ見せる", "wide")}
         ${item("stats", 9, "成績", "数字で見る")}${item("flags", 31, "気になる局面", "見直す場面")}
         ${item("review", 22, "局面検討", "一手ずつ考える")}${item("replay", 27, "牌譜再生", "卓で見返す")}</div>
       ${item("load", 0, "牌譜の読み込み", count || "まだありません", "small")}${item("settings", 32, "設定", "前提と放銃率", "small")}
@@ -764,9 +823,12 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("button");
   if (!el) return;
   const d = el.dataset;
-  if (d.tab) { menuSound(); tab(d.tab); }
+  if (d.tab) { menuSound(); state.tour = null; tab(d.tab); }
   else if (d.rp) replayMove(d.rp);
-  else if (d.after === "replay") openReplay(d.id, 0, -1, false);
+  else if (d.after === "replay") openReplay(d.id, Number(d.k || 0), -1, false);
+  else if (d.scene) { const [id, k, i] = d.scene.split("|"); openScene(id, Number(k), Number(i)); }
+  else if (d.tour) { const t = state.tour, f = t.list[t.at + Number(d.tour)]; if (f) openScene(t.id, f.kyoku, f.index); }
+  else if (d.report) openReport(d.report);
   else if (d.after === "review") openPosition(d.id, 0, 0);
   else if (el.id === "toReplay") { const p = currentPoints().points[state.view.point]; openReplay(state.view.log, state.view.kyoku, p?.index ?? 0, p?.kind === "discard"); }
   else if (el.id === "toReview") { const d2 = replayData(); stopReplay(); openPosition(d2.log.id, state.replay.kyoku, d2.frames[state.replay.step].index); }
@@ -798,7 +860,7 @@ document.addEventListener("click", async (e) => {
     if (db) store().delete(d.del);
     await refresh();
   } else if (d.open) openPosition(d.open, 0, 0);
-  else if (d.flag) { const [id, k, i] = d.flag.split("|"); openPosition(id, Number(k), Number(i)); }
+  else if (d.flag) { state.tour = null; const [id, k, i] = d.flag.split("|"); openPosition(id, Number(k), Number(i)); }
   else if (d.level) { state.view.level = d.level; state.view.flagLimit = 100; renderStats(); renderFlags(); }
   else if (d.kind) { state.view.flagKind = d.kind; state.view.flagLimit = 100; renderFlags(); }
   else if (el.id === "more") { state.view.flagLimit += 100; renderFlags(); }
@@ -828,6 +890,7 @@ document.addEventListener("change", async (e) => {
   else if (el.id === "rLog") { stopReplay(); Object.assign(state.replay, { log: el.value, kyoku: 0, step: 0, seat: null }); renderReplay(); }
   else if (el.id === "rKyoku") { stopReplay(); Object.assign(state.replay, { kyoku: Number(el.value), step: 0 }); renderReplay(); }
   else if (el.id === "rSeat") { state.replay.seat = Number(el.value); drawReplay(); }
+  else if (el.id === "selReport") { state.report = el.value; renderReport(); window.scrollTo(0, 0); }
   else if (el.id === "rOpen") { state.replay.open = el.checked; drawReplay(); }
   else if (el.id === "rWall") { state.replay.wall = el.checked; drawReplay(); }
   else if (el.id === "rSpeed") { state.replay.speed = Number(el.value); if (state.replay.timer) { stopReplay(); replayMove("play"); } }

@@ -186,4 +186,14 @@ input[type=file]{max-width:100%}
 @media (min-width:761px){.mgroup{grid-template-columns:repeat(4,1fr)}.mgroup .mitem{flex-direction:column;text-align:center;gap:8px}}
 @media (orientation:landscape) and (max-height:520px){.title{flex-direction:row;align-items:center;max-width:none;min-height:0;padding:10px 14px}.hero{flex:0 0 32%}.logo{font-size:clamp(34px,6.6vw,64px)}.menu{flex:1;gap:8px}.mitem.big{min-height:0;padding:8px 12px}.mitem.big .tile{width:30px;height:42px}.mgroup{grid-template-columns:1fr 1fr;padding:8px;gap:8px}.mitem{padding:5px 10px}.mgroup .mitem{flex-direction:row;text-align:left}.mgroup .tile{width:22px;height:31px}.catch{font-size:12px;letter-spacing:.14em}}
 @media (prefers-reduced-motion:reduce){.fan i,.logo{animation:none}}
+.report h2{font-size:17px}.report .sum{font-size:16px;margin:6px 0}.sum b{font-size:1.35em}.hit,.down{color:var(--man)}.up{color:var(--good)}.battle .hit,.battle .down{color:#ff8a78}.battle .up{color:#7ddc9b}
+.report .comment{margin-bottom:10px}#report table button,#psummary table button{white-space:nowrap}#report td:first-child,#psummary td:first-child{white-space:nowrap}
+.rates{display:flex;flex-wrap:wrap;gap:6px}.rates span{border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-weight:700}.rates small{font-weight:400;color:var(--muted)}
+.scene{border-left:6px solid var(--line)}.scene.lv大{border-left-color:#d4342a}.scene.lv中{border-left-color:#e29a1f}.scene h3{display:flex;align-items:center;gap:8px;font-size:17px}.scene p{margin:6px 0}
+.no{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1a2a5e;color:#ffe28a;font-size:13px;font-weight:700;flex:none;margin-right:2px}.lv{margin-left:auto;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.scene .hand{margin:10px 0 4px;row-gap:22px;padding-bottom:16px}.mk{position:relative;display:inline-block}.mk.did .tile,.mk.rec .tile{outline:3px solid #d4342a;outline-offset:-2px;border-radius:4px}.mk.rec .tile{outline-color:#1d9a52}
+.mk.did::after,.mk.rec::after{content:"実戦";position:absolute;left:50%;top:100%;translate:-50% 0;font-size:11px;font-weight:700;color:#d4342a;white-space:nowrap}.mk.rec::after{content:"推奨";color:#1d9a52}
+.offer{display:inline-flex;align-items:center;gap:6px;margin-left:12px;font-size:13px;font-weight:700}
+.tour{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px;padding:8px 12px;border-radius:10px;color:#f4f1e6;background:linear-gradient(180deg,#1a2a5e,#0c1434);border:1px solid #b8860b}.tour b{color:#ffe28a}.tour span{flex:1;min-width:8em}.tour button{background:rgb(255 255 255/.12);color:inherit}.tour button:disabled{opacity:.35}
+.mitem.wide{grid-column:1/-1;border-color:#ffd86a}.mgroup .mitem.wide{flex-direction:row;text-align:left}
 footer{max-width:1100px;margin:24px auto;padding:0 16px;font-size:12px;color:var(--muted)}
