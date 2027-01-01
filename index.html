@@ -46,25 +46,25 @@ tr.chosen{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .tile.drawn{margin-left:10px}
 em{font-style:normal}.verdict em{border:1px solid var(--line);border-radius:4px;padding:0 4px}
 em.riichi{color:var(--man);border-color:var(--man)}
-.tablebox{position:relative;width:100%;max-width:clamp(340px,calc(100vh - 170px),680px);margin:0 auto}
+:root{--felt:radial-gradient(90% 80% at 50% 45%,rgb(120 160 255/.16),rgb(2 5 22/.62)),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22700%22 height=%22500%22%3E%3Cfilter id=%22f%22 x=%220%22 y=%220%22 width=%22100%25%22 height=%22100%25%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.008 .022%22 numOctaves=%224%22 seed=%2211%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%220 0 0 0 .1  0 0 0 0 .22  0 0 0 0 .55  1.9 1.1 0 0 -1.15%22/%3E%3C/filter%3E%3Crect width=%22700%22 height=%22500%22 fill=%22%2313245e%22/%3E%3Crect width=%22700%22 height=%22500%22 filter=%22url(%23f)%22/%3E%3C/svg%3E") 0 0/700px 500px,#13245e}
+.tablebox{position:relative;width:100%;max-width:clamp(340px,calc((100vh - 230px)*1.5),940px);margin:0 auto;background:var(--felt);border-radius:14px;overflow:hidden}
+.table .tag3{font-weight:700;paint-order:stroke;stroke:#050b26;stroke-width:4px}
 .table{display:block;width:100%;height:auto;user-select:none}
 #rtable .table{cursor:pointer;touch-action:manipulation}
 .result{position:absolute;left:9%;right:9%;top:16%;max-height:70%;overflow:auto;background:color-mix(in srgb,var(--surface) 95%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center}
 .result p{margin:4px 0}.result td{text-align:center}.result .tile{width:22px;height:31px;margin:0}
 .result .draw,.result .meld{margin-left:8px}
-.player{max-width:680px;margin:6px auto 0}.player input[type=range]{width:100%;padding:0;border:0;background:none}
+.player{max-width:820px;margin:6px auto 0}.player input[type=range]{width:100%;padding:0;border:0;background:none}
 .player .buttons{display:flex;gap:4px;justify-content:center;margin:4px 0 8px}.player .buttons button{padding:8px 10px;white-space:nowrap}
 .player .controls{justify-content:center}
-#practice .tablebox,#review .tablebox{max-width:540px}
-#rtable{max-width:clamp(360px,calc(100vh - 230px),680px)}
-.hand.rhand{display:none;justify-content:center}
+#practice .tablebox,#review .tablebox{max-width:640px}
 .meld{display:inline-flex;margin-right:6px}
 .hand{display:flex;flex-wrap:wrap;margin:10px 0}.hand .draw{margin-left:10px}.hand .meld{margin-left:10px}
 .hand .tile{width:32px;height:45px}
 .verdict{border-left:4px solid var(--accent);padding:6px 12px;margin-bottom:12px;background:var(--surface)}
 .judge{font-size:18px;margin-right:8px}
 .review{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
-@media (max-width:760px){.review{grid-template-columns:minmax(0,1fr)}.hand.rhand{display:flex}.player .buttons button{padding:8px 7px;font-size:13px}.result{left:2%;right:2%;top:4%;max-height:92%}.tile{width:24px;height:33px}.hand .tile{width:23px;height:32px;margin:1px 0}th,td{padding:4px 3px}table{font-size:12px}}
+@media (max-width:760px){.review{grid-template-columns:minmax(0,1fr)}.player .buttons button{padding:8px 7px;font-size:13px}.result{left:2%;right:2%;top:4%;max-height:92%}.tile{width:24px;height:33px}.hand .tile{width:23px;height:32px;margin:1px 0}th,td{padding:4px 3px}table{font-size:12px}}
 #practice .verdict{scroll-margin-top:56px}#practice p>button{margin-left:8px}
 .pick{padding:0;border:0;background:none;border-radius:6px}.pick:hover .tile,.pick:focus-visible .tile{transform:translateY(-4px)}
 details.card summary{cursor:pointer;font-weight:700}
@@ -81,17 +81,16 @@ button:disabled{opacity:.45;cursor:default}
 .lobby h2{letter-spacing:.08em;color:#ffd86a}
 .battle button.primary{background:linear-gradient(180deg,#ffd86a,#c8860a);border-color:#ffe9a8;color:#221600;font-weight:800;box-shadow:0 3px 0 #6d4700,0 0 14px rgb(255 190 40/.35)}
 .lobby .primary{font-size:18px;padding:10px 32px;letter-spacing:.1em}
-.arena{max-width:clamp(344px,calc(100vh - 225px),700px);margin:0 auto;padding:6px 4px 8px;overflow:hidden}
+.arena{max-width:clamp(344px,calc((100vh - 235px)*1.5),1040px);margin:0 auto;padding:6px 4px 8px;overflow:hidden;background:linear-gradient(180deg,rgb(3 6 20/.85),transparent 70px),var(--felt)}
 .pbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 6px;font-size:13px;font-weight:700;color:#ffe9a8}
 .pbar button{font-size:12px;padding:3px 10px;color:var(--ink)}
-.stage{position:relative;perspective:1300px}
-.arena #ptable{max-width:none}
-.arena .table{transform:rotateX(17deg) scale(1.015);transform-origin:50% 62%;filter:drop-shadow(0 18px 14px rgb(0 0 0/.55));margin-top:-6px}
+.stage{position:relative}
+.arena #ptable{max-width:none;background:none;overflow:visible}
 .arena .result{color:var(--ink);background:linear-gradient(180deg,rgb(24 30 40/.97),rgb(8 10 15/.97));border:2px solid #c8930f;box-shadow:0 0 30px rgb(255 180 30/.35)}
 .arena .result h3{color:#ffd86a;font-size:17px}
 .result.reveal{animation:pop .45s cubic-bezier(.2,1.6,.4,1) 1.15s both}
 .rankname{font-size:clamp(28px,8vw,52px);font-weight:900;letter-spacing:.15em;margin:0;line-height:1.1;background:linear-gradient(180deg,#fff6cf,#ffb300 55%,#c0391b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000)}
-.stage.tense .table{animation:tense 1.6s ease-in-out infinite}
+.arena{position:relative}.arena:has(.tense)::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:14px;box-shadow:inset 0 0 60px 8px rgb(255 30 40/.75);animation:tense 1.6s ease-in-out infinite}
 .pactions{position:relative;z-index:2;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:54px;padding:2px 4px;margin-top:-30px}
 .pactions button{min-height:44px;min-width:84px;font-weight:900;font-size:17px;letter-spacing:.08em;color:#fff;border:2px solid rgb(255 255 255/.55);border-radius:10px;background:linear-gradient(180deg,#2f7fd6,#14407a);box-shadow:0 4px 0 #07182e;text-shadow:0 1px 2px #000}
 .pactions button:active{transform:translateY(3px);box-shadow:0 1px 0 #07182e}
@@ -100,14 +99,15 @@ button:disabled{opacity:.45;cursor:default}
 .pactions .a-pass,.pactions .a-peek{background:linear-gradient(180deg,#59616e,#2a2f38)}
 .pactions .a-next{background:linear-gradient(180deg,#ffd86a,#c8860a);color:#221600;text-shadow:none}
 .pactions .tile{width:18px;height:25px}
-.phand{display:flex;justify-content:center;padding:2px 2px 0;border-radius:10px;border:2px solid transparent}
+.phand{width:fit-content;max-width:100%;margin:0 auto;display:flex;justify-content:center;padding:2px 2px 0;border-radius:10px;border:2px solid transparent}
 .phand.myturn{border-color:rgb(255 216 106/.75);box-shadow:0 0 18px rgb(255 190 40/.35),inset 0 0 18px rgb(255 190 40/.18)}
 .ptile{flex:0 1 46px;min-width:0;padding:10px 1px 4px;border:0;background:none;border-radius:4px}
-.ptile .tile{width:100%;height:auto;margin:0;aspect-ratio:30/42;transition:transform .09s;filter:drop-shadow(0 5px 3px rgb(0 0 0/.55))}
+.ptile .tile{width:100%;height:auto;margin:0;aspect-ratio:30/42;transition:transform .09s;border-radius:4px;box-shadow:0 -4px 0 #fffef8,0 -7px 0 #ad720d,0 6px 8px rgb(0 0 0/.6)}
+.ptile.dora .tile{background:#ffb84d;filter:sepia(.35) saturate(1.5)}
 .ptile.drawn{margin-left:8px}.ptile.sel .tile{transform:translateY(-10px) scale(1.06)}.ptile.off .tile{filter:brightness(.5)}
-@media (hover:hover){.ptile:not([aria-disabled]):hover .tile{transform:translateY(-8px) scale(1.06);filter:drop-shadow(0 8px 6px rgb(255 190 40/.55))}}
+@media (hover:hover){.ptile:not([aria-disabled]):hover .tile{transform:translateY(-8px) scale(1.06);box-shadow:0 -4px 0 #fffef8,0 -7px 0 #ad720d,0 0 14px 3px rgb(255 190 40/.8)}}
 .ptoggles{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:12px;color:var(--muted);margin-top:6px}
-.table .drop{animation:drop .22s ease-out}
+.table .drop{transform-box:fill-box;transform-origin:center;animation:drop .22s ease-out}
 .fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
 .lobby.over>.fx{position:fixed}
 .cut{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
@@ -138,9 +138,10 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes drop{from{opacity:.2;transform:translateY(-16px) scale(1.35)}to{opacity:1;transform:none}}
 @keyframes pop{from{opacity:0;scale:.7}to{opacity:1;scale:1}}
 @keyframes beat{50%{scale:1.07;filter:brightness(1.3)}}
-@keyframes tense{50%{filter:drop-shadow(0 0 16px rgb(255 40 40/.85))}}
-@media (max-width:760px){.arena .table{transform:rotateX(12deg) scale(1.01)}.pactions button{min-width:72px;font-size:15px}.arena{padding:4px 2px 8px}}
-@media (prefers-reduced-motion:reduce){.fx .burst,.fx .band{display:none}.cut,.cut .word,.cut .sub,.bigplace,.result.reveal,.shake,.stage.tense .table,.table .drop,.pactions button{animation:none!important}}
+@keyframes tense{0%,100%{opacity:.35}50%{opacity:1}}
+@media (max-width:760px){.arena .result{top:0;left:1%;right:1%;max-height:none;z-index:4}.pactions button{min-width:72px;font-size:15px}.arena{padding:4px 2px 8px}}
+@media (prefers-reduced-motion:reduce){.fx .burst,.fx .band{display:none}.cut,.cut .word,.cut .sub,.bigplace,.result.reveal,.shake,.arena:has(.tense)::after,.table .drop,.pactions button{animation:none!important}}
+@media (orientation:landscape) and (max-height:520px){.arena{max-width:min(100%,calc((100vh - 84px)*1.5))}#play{scroll-margin-top:0}nav,header{position:static!important}.tablebox{max-width:min(100%,calc((100vh - 60px)*1.5))}.arena .result{top:0;max-height:none;z-index:4}.pactions{height:0;min-height:0;margin:0;padding:0;flex-wrap:nowrap;align-items:flex-end;transform:translateY(-56px)}.phand{margin:-50px 0 0;position:relative;z-index:1}.ptile{flex-basis:30px}.cut .word{font-size:76px}}
 .lastresult{text-align:center}.lastresult .tile{width:22px;height:31px;margin:0}.lastresult .draw,.lastresult .meld{margin-left:8px}
 #play select{margin-right:8px}
 .result[hidden]{display:none}
@@ -2371,7 +2372,114 @@ function practiceSummary(history) {
   return Object.entries(out).map(([category, s]) => ({ category, n: s.n, avg: s.sum / s.n }));
 }
 
+// 卓を斜め上から見た遠近の計算と、厚みのある牌の描画（SVG の文字列を返す）。
+// 卓の座標は 680×680（右が x、手前が y）に高さ z。自分の席を下にした座標で置き、rel（0自分 1下家 2対面 3上家）で回す。
+const EYE = 1900;
+let SIN_T = 0, COS_T = 1;
+/** 見下ろす角度（度）。大きいほど寝た画面になる */
+function setTilt(deg) { SIN_T = Math.sin((deg * Math.PI) / 180); COS_T = Math.cos((deg * Math.PI) / 180); }
+setTilt(40);
+const n1 = (v) => Math.round(v * 10) / 10;
+
+function project(x, y, z = 0) {
+  const u = x - 340, v = y - 340;
+  const s = EYE / (EYE - v * SIN_T - z * COS_T);
+  return [u * s, (v * COS_T - z * SIN_T) * s];
+}
+/** 席ごとの座標 → 卓の座標 */
+function seatXY(rel, x, y) {
+  const u = x - 340, v = y - 340;
+  return [[x, y], [340 + v, 340 - u], [340 - u, 340 - v], [340 - v, 340 + u]][rel];
+}
+/** 卓の面に貼りつける文字や絵の transform（その場所のまわりを1次式で近似） */
+function onPlane(x, y, rel = 0) {
+  const [ox, oy] = project(x, y);
+  const step = (a, b) => { const [dx, dy] = seatXY(rel, 340 + a, 340 + b); const p = project(x + dx - 340, y + dy - 340); return [p[0] - ox, p[1] - oy]; };
+  const ex = step(1, 0), ey = step(0, 1);
+  return `matrix(${[...ex, ...ey].map((v) => v.toFixed(4))},${n1(ox)},${n1(oy)})`;
+}
+
+const svgPts = (q) => q.map((p) => n1(p[0]) + "," + n1(p[1])).join(" ");
+const lerp2 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+const isFront = (q) => (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0]) > 0;
+
+// 面の明るさ：上・手前・横
+const IVORY = ["#fbf8ee", "#d8d0b6", "#bfb597"], AMBER = ["#e6a92f", "#ad720d", "#845505"];
+const BACK_PART = 0.36; // 厚みのうち、裏の色の部分
+
+/** 箱の見えている面。[名前, 4点, 明るさ] */
+function boxFaces(rel, x, y, z, fw, fd, fz) {
+  const c = (a, b, d) => { const [X, Y] = seatXY(rel, x + a * fw, y + b * fd); return project(X, Y, z + d * fz); };
+  const all = [
+    ["left", [c(0, 0, 1), c(0, 1, 1), c(0, 1, 0), c(0, 0, 0)], rel === 1 ? 1 : 2],
+    ["right", [c(1, 1, 1), c(1, 0, 1), c(1, 0, 0), c(1, 1, 0)], rel === 3 ? 1 : 2],
+    ["back", [c(1, 0, 1), c(0, 0, 1), c(0, 0, 0), c(1, 0, 0)], rel === 2 ? 1 : 2],
+    ["front", [c(0, 1, 1), c(1, 1, 1), c(1, 1, 0), c(0, 1, 0)], rel === 0 ? 1 : 2],
+    ["top", [c(0, 0, 1), c(1, 0, 1), c(1, 1, 1), c(0, 1, 1)], 0],
+  ];
+  return all.filter((f) => isFront(f[1]));
+}
+const poly = (q, fill, edge = "#8b8168") => `<polygon points="${svgPts(q)}" fill="${fill}" stroke="${edge}" stroke-width=".8"/>`;
+function artOn([tl, tr, br, bl], href) {
+  const ex = [0, 1].map((i) => (tr[i] - tl[i] + br[i] - bl[i]) / 60), ey = [0, 1].map((i) => (bl[i] - tl[i] + br[i] - tr[i]) / 84);
+  const o = [0, 1].map((i) => (tl[i] + tr[i] + br[i] + bl[i]) / 4 - 15 * ex[i] - 21 * ey[i]);
+  return `<use href="${href}" transform="matrix(${[...ex, ...ey].map((v) => v.toFixed(4))},${n1(o[0])},${n1(o[1])})"/>`;
+}
+
+const TILE_RATIO = 1.36, TILE_DEPTH = 0.56;
+
+/**
+ * 牌を1枚。pose: "up"=表で寝かせる "down"=伏せる "stand"=立てる（表は持ち主の側）
+ * side=横向き。art=絵の href。tint=表の色。戻り値 {far, svg, foot}（far の大きい順に描く）
+ */
+function solidTile({ rel, x, y, z = 0, w, pose = "up", side = false, art = null, tint = null, dim = false, mark = false, cls = "", name = "" }) {
+  const h = w * TILE_RATIO, t = w * TILE_DEPTH, stand = pose === "stand";
+  const fw = side ? h : w, fd = stand ? t : side ? w : h, fz = stand ? h : t;
+  let svg = "";
+  for (const [face, q, lit] of boxFaces(rel, x, y, z, fw, fd, fz)) {
+    const [a, b, c, d] = q;
+    if (face === (stand ? "front" : "top")) {
+      if (pose === "down") { svg += poly(q, AMBER[0], "#5e3b02") + `<polygon points="${svgPts(q.map((p, i) => lerp2(p, q[(i + 2) % 4], 0.13)))}" fill="none" stroke="#fff0b8" stroke-opacity=".55"/>`; continue; }
+      svg += poly(q, tint || IVORY[stand ? 0 : lit]) + (art ? artOn(side ? [b, c, d, a] : q, art) : "");
+      if (dim) svg += `<polygon points="${svgPts(q)}" fill="#1a1d28" opacity=".3"/>`;
+      if (mark) svg += `<polygon points="${svgPts(q)}" fill="none" stroke="#ffcf2e" stroke-width="3.5"/>`;
+      continue;
+    }
+    if (stand && face === "back") { svg += poly(q, AMBER[lit], "#5e3b02"); continue; }
+    svg += poly(q, IVORY[lit]);
+    const k = BACK_PART;
+    const strip = !stand ? (pose === "up" ? [lerp2(d, a, k), lerp2(c, b, k), c, d] : [a, b, lerp2(b, c, k), lerp2(a, d, k)])
+      : face === "left" ? [a, lerp2(a, b, k), lerp2(d, c, k), d] : face === "right" ? [lerp2(b, a, k), b, c, lerp2(c, d, k)] : [a, b, lerp2(b, c, k), lerp2(a, d, k)];
+    svg += poly(strip, AMBER[lit], "#5e3b02");
+  }
+  const [X, Y] = seatXY(rel, x + fw / 2, y + fd / 2);
+  const corner = (a, b) => { const [cx, cy] = seatXY(rel, x + a * fw, y + b * fd); return project(cx + 5, cy + 7); };
+  return {
+    far: Math.hypot(X - 340, Y - 340 - EYE * SIN_T, z + fz / 2 - EYE * COS_T),
+    svg: `<g${cls ? ` class="${cls}"` : ""} data-t="${name}">${svg}</g>`,
+    foot: z > 0 ? null : [corner(0, 0), corner(1, 0), corner(1, 1), corner(0, 1)],
+  };
+}
+/** 鳴かれて河からなくなった牌の跡 */
+function ghostTile({ rel, x, y, w, side, art, name }) {
+  const h = w * TILE_RATIO, fw = side ? h : w, fd = side ? w : h;
+  const q = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, b]) => project(...seatXY(rel, x + a * fw, y + b * fd)));
+  return `<g opacity=".34" data-t="${name}">${poly(q, IVORY[0])}${artOn(side ? [q[1], q[2], q[3], q[0]] : q, art)}</g>`;
+}
+/** 点棒 */
+function solidStick(rel, x, y) {
+  const faces = boxFaces(rel, x, y, 0, 96, 7, 4);
+  const mid = project(...seatXY(rel, x + 48, y + 3.5), 4);
+  return faces.map(([, q, lit]) => poly(q, ["#ffffff", "#cfd3da", "#b4bac4"][lit])).join("") + `<circle cx="${n1(mid[0])}" cy="${n1(mid[1])}" r="2.6" fill="#d0142c"/>`;
+}
+/** 奥から順に並べ、影を敷いて1つにまとめる */
+function stackScene(items) {
+  const shade = items.filter((i) => i.foot).map((i) => "M" + svgPts(i.foot).replace(/ /g, "L") + "z").join("");
+  return `<path d="${shade}" fill="#020614" opacity=".42"/>` + items.sort((a, b) => b.far - a.far).map((i) => i.svg).join("");
+}
+
 // 天鳳の牌譜ビューアに近い配置の卓。牌も卓も、このファイルで描く（外部の画像は使わない）
+
 
 
 
@@ -2426,137 +2534,196 @@ function faceArt(t, red) {
     return `<rect x="${x - 2}" y="${y - h / 2}" width="4" height="${h - 1}" rx="2" fill="${c}"/><rect x="${x - 2.6}" y="${y - 0.9}" width="5.2" height="1.6" fill="${c}"/>`;
   }).join("");
 }
-const tileSymbol = (id, inner, fill = "url(#gFace)") => `<symbol id="${id}" viewBox="0 0 30 42"><rect x="0.5" y="0.5" width="29" height="41" rx="3.5" fill="#b3a57c"/><rect x="0.5" y="0.5" width="29" height="39" rx="3.5" fill="${fill}" stroke="#8d876f" stroke-width="0.8"/>${inner}</symbol>`;
+// ta*=絵だけ（立体の牌に貼る） tf*=牌の形つき（画面の部品に使う）
+const FACES = [...Array.from({ length: 34 }, (_, t) => [String(t), t, false]), ...[4, 13, 22].map((t) => ["r" + t, t, true])];
 const TILE_SPRITE = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gFace" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.7" stop-color="#f8f4e6"/><stop offset="1" stop-color="#e4dcc2"/></linearGradient>
-<linearGradient id="gBack" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd86a"/><stop offset="0.5" stop-color="#c78a14"/><stop offset="1" stop-color="#7a4d00"/></linearGradient>
-<radialGradient id="gFelt" cx="0.5" cy="0.5" r="0.7"><stop offset="0" stop-color="#1d7a5c"/><stop offset="0.65" stop-color="#0e4636"/><stop offset="1" stop-color="#061c17"/></radialGradient>
-<linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="0.3" stop-color="#b8860b"/><stop offset="0.6" stop-color="#ffe28a"/><stop offset="1" stop-color="#7a5200"/></linearGradient>
-</defs>${
-  Array.from({ length: 34 }, (_, t) => tileSymbol("tf" + t, faceArt(t, false))).join("")
-}${[4, 13, 22].map((t) => tileSymbol("tfr" + t, faceArt(t, true), "#fff0ec")).join("")}${
-  tileSymbol("tfb", `<rect x="3" y="3" width="24" height="33" rx="2" fill="#2f6f8f"/>`, "#3d84a6")
-}${
-  tileSymbol("tfbg", `<rect x="3" y="3" width="24" height="33" rx="2" fill="url(#gBack)"/><path d="M15 9 L22 20 L15 31 L8 20 Z" fill="none" stroke="#fff3c4" stroke-width="1.2" opacity="0.7"/>`, "#9a6a08")
+<linearGradient id="gPanel" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="0.6" stop-color="#d3d8de"/><stop offset="1" stop-color="#aab1bb"/></linearGradient>
+${FACES.map(([k, t, red]) => `<g id="ta${k}">${faceArt(t, red)}</g>`).join("")}</defs>${
+  FACES.map(([k, , red]) => `<symbol id="tf${k}" viewBox="0 0 30 42"><rect x="0.5" y="0.5" width="29" height="41" rx="3.5" fill="#b3a57c"/><rect x="0.5" y="0.5" width="29" height="39" rx="3.5" fill="${red ? "#fff0ec" : "url(#gFace)"}" stroke="#8d876f" stroke-width="0.8"/><use href="#ta${k}"/></symbol>`).join("")
 }</svg>`;
 const faceId = (t, red) => "#tf" + (red ? "r" : "") + t;
 
-// ---------- 卓（680×680。自分の席を下にした座標で描いて、回して置く） ----------
+// ---------- 卓 ----------
 const WINDS = "東南西北";
-const svgText = (s, x, y, size, { anchor = "middle", fill = "#fff", bold = false } = {}) =>
-  `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="${anchor}"${bold ? ' font-weight="700"' : ""}>${s}</text>`;
 const escSvg = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const RIVER_W = 36, MELD_W = 31, HAND_W = 32, WALL_W = 26;
+const DORA_TINT = "#ffd9a6", MINE_TINT = "#c4efb4";
+/** 赤と、表示牌から分かるドラ */
+const isDoraId = (id, st, game) => isRedId(id, game.aka) || st.doraInd.some((i) => doraOf(i >> 2) === id >> 2);
 
-/** 牌を1枚置く。side=横向き（占める大きさは 1.4w × w） */
-function put(id, x, y, w, game, { back = false, side = false, dim = false, faded = false, mark = false, battle = false, drop = false } = {}) {
-  const h = w * 1.4;
-  const t = id === null ? 0 : typeOf(id);
-  const red = id !== null && isRedId(id, game.aka);
-  const art = (battle ? `<rect x="2.5" y="4" width="${w}" height="${h}" rx="3" fill="#000" opacity="0.34"/>` : "") +
-    `<use href="${back ? (battle ? "#tfbg" : "#tfb") : faceId(t, red)}" width="${w}" height="${h}"/>` +
-    (dim ? `<rect width="${w}" height="${h}" rx="3" fill="#000" opacity="0.22"/>` : "") +
-    (mark ? `<rect width="${w}" height="${h}" rx="3" fill="none" stroke="#ffd54a" stroke-width="3"/>` : "");
-  const place = side ? `translate(${x + h} ${y}) rotate(90)` : `translate(${x} ${y})`;
-  return `<g transform="${place}"${faded ? ' opacity="0.35"' : ""} data-t="${back ? "?" : tileName(t)}">${drop ? `<g class="drop">${art}</g>` : art}</g>`;
+/** 牌の絵・色・名前 */
+function lookOf(id, st, game) {
+  const t = typeOf(id), red = isRedId(id, game.aka);
+  return { art: "#ta" + (red ? "r" : "") + t, tint: isDoraId(id, st, game) ? DORA_TINT : null, name: tileName(t) };
 }
 
-function riverSvg(river, game, last, battle, fresh) {
-  let x = 250, row = 0, col = 0, pending = false, out = "";
+function riverTiles(items, ghosts, st, q, rel, game, last, fresh) {
+  const w = RIVER_W, h = w * TILE_RATIO, river = st.rivers[q];
+  let x = 340 - 3 * w, row = 0, col = 0, pending = false;
   river.forEach((d, i) => {
-    if (col === 6 && row < 2) { row++; col = 0; x = 250; }
+    if (col === 6 && row < 2) { row++; col = 0; x = 340 - 3 * w; }
     // 立直宣言牌が鳴かれたときは、次の牌を横にする
     const side = d.riichi || pending;
     pending = side && d.called;
-    const y = 438 + row * 43;
-    out += put(d.tile, x, side ? y + 12 : y, 30, game, { side, dim: d.tsumogiri, faded: d.called, mark: last === d.tile && i === river.length - 1, battle, drop: fresh && i === river.length - 1 });
-    x += side ? 42 : 30;
+    const newest = i === river.length - 1;
+    const spec = { rel, x, y: 455 + row * (h + 1) + (side ? h - w : 0), w, side, ...lookOf(d.tile, st, game) };
+    if (d.called) ghosts.push(ghostTile(spec));
+    else items.push(solidTile({ ...spec, dim: d.tsumogiri, mark: newest && last === d.tile, cls: fresh && newest ? "drop" : "" }));
+    x += side ? h : w;
     col++;
+  });
+}
+
+/** 鳴いた牌。右端から順に置き、鳴いた相手の方向の牌を横にする */
+function meldTiles(items, st, q, rel, game, push) {
+  const w = MELD_W, h = w * TILE_RATIO, bottom = 674 + push;
+  let right = 676;
+  for (const m of st.melds[q]) {
+    let parts;
+    if (m.type === "ankan") {
+      const face = [...m.tiles].sort((a, b) => isRedId(b, game.aka) - isRedId(a, game.aka));
+      parts = [{ id: null }, { id: face[0] }, { id: face[1] }, { id: null }];
+    } else {
+      const from = (m.from - q + 4) % 4; // 3=上家 2=対面 1=下家
+      parts = m.tiles.filter((x) => x !== m.called && x !== m.added).map((id) => ({ id }));
+      const at = from === 3 ? 0 : from === 2 ? 1 : parts.length;
+      parts.splice(at, 0, { id: m.called, side: true, added: m.added });
+    }
+    let x = right - parts.reduce((s, p) => s + (p.side ? h : w), 0);
+    right = x - 6;
+    for (const p of parts) {
+      const look = p.id === null ? { pose: "down", name: "?" } : lookOf(p.id, st, game);
+      items.push(solidTile({ rel, x, y: bottom - (p.side ? w : h), w, side: p.side, ...look }));
+      if (p.added !== undefined) items.push(solidTile({ rel, x, y: bottom - 2 * w, w, side: true, ...lookOf(p.added, st, game) }));
+      x += p.side ? h : w;
+    }
+  }
+}
+
+function handTiles(items, st, q, rel, game, open, push) {
+  const hand = st.hands[q], w = HAND_W;
+  const drawn = st.draw !== null && hand.includes(st.draw) ? st.draw : null;
+  const ids = [...hand.filter((id) => id !== drawn), ...(drawn !== null ? [drawn] : [])];
+  ids.forEach((id, i) => {
+    const x = 84 + i * w + (id === drawn ? 10 : 0);
+    items.push(solidTile(open ? { rel, x, y: 630 + push, w, ...lookOf(id, st, game) } : { rel, x, y: 640 + push, w, pose: "stand", name: "?" }));
+  });
+}
+
+/** 自分の手牌は、こちらを向けて大きく並べる */
+function ownHand(st, q, game, bottom) {
+  const hand = st.hands[q], w = 48, h = 66, y = bottom - h;
+  const drawn = st.draw !== null && hand.includes(st.draw) ? st.draw : null;
+  const ids = [...hand.filter((id) => id !== drawn), ...(drawn !== null ? [drawn] : [])];
+  let x = st.melds[q].length ? -338 : -(ids.length * w) / 2;
+  return ids.map((id) => {
+    if (id === drawn) x += 10;
+    const { art, tint, name } = lookOf(id, st, game);
+    const svg = `<g data-t="${name}" transform="translate(${x} ${y})"><rect x="3" y="-4" width="${w}" height="${h + 6}" rx="5" fill="#020614" opacity=".4"/><rect y="-11" width="${w - 1}" height="24" rx="4" fill="#ad720d"/><rect y="-7" width="${w - 1}" height="24" rx="4" fill="#fffef8"/><rect width="${w - 1}" height="${h}" rx="4.5" fill="${tint || "#fbf8ee"}" stroke="#a79d80" stroke-width=".8"/><use href="${art}" transform="translate(1.5 1.5) scale(1.48 1.5)"/></g>`;
+    x += w;
+    return svg;
+  }).join("");
+}
+
+/** 右に積んだ牌山。ahead（牌譜から分かる、これから引く牌）があれば開いて並べる */
+function wallTiles(items, st, game, ahead, seat) {
+  const kans = st.melds.flat().filter((m) => /kan/.test(m.type)).length;
+  const w = WALL_W, h = w * TILE_RATIO, t = w * 0.56, end = 70 - kans, start = Math.max(0, end - st.wall);
+  const dora = (i) => (st.doraInd[i] === undefined ? { pose: "down", name: "?" } : lookOf(st.doraInd[i], st, game));
+  const put = (look, col, row, gap, z = 0) => items.push(solidTile({ rel: 0, x: 634 + col * (h + 1), y: 46 + row * w + gap, z, w, side: true, pose: "down", name: "?", ...look }));
+  if (ahead) {
+    for (let i = start; i < end; i++) {
+      const next = ahead[i - start];
+      let look = {};
+      if (next) { look = { pose: "up", ...lookOf(next.tile, st, game) }; if (next.p === seat) look.tint = MINE_TINT; }
+      put(look, i % 4, (i / 4) | 0, 0);
+    }
+    for (let i = 0; i < 14; i++) put(i < 5 ? { ...(st.doraInd[i] === undefined ? {} : { pose: "up" }), ...dora(i) } : {}, i % 4, 18 + ((i / 4) | 0), 12);
+    return;
+  }
+  // 2段に積む。偶数番が上の段で、先に引かれる
+  for (let i = start; i < end; i++) { const s = i >> 1; put({}, s < 21 ? 1 : 0, s < 21 ? s : 41 - s, s < 21 ? 0 : 12, i % 2 ? 0 : t); }
+  for (let s = 0; s < 7; s++) {
+    put({}, 0, s, 0);
+    put(s >= 1 && s <= 5 && st.doraInd[s - 1] !== undefined ? { pose: "up", ...dora(s - 1) } : {}, 0, s, 0, t);
+  }
+}
+
+/** これから引かれる牌（牌譜の続きから。嶺上牌は除く） */
+function drawsAhead(kyoku, index) {
+  let kan = false;
+  const out = [];
+  kyoku.events.forEach((e, i) => {
+    if (e.type === "call") kan = /kan/.test(e.meld.type);
+    else if (e.type === "draw") { if (!kan && i > index) out.push({ tile: e.tile, p: e.p }); kan = false; }
   });
   return out;
 }
 
-/** 鳴いた牌。右端から順に置き、鳴いた相手の方向の牌を横にする */
-function meldSvg(melds, p, game, battle) {
-  let right = 674, out = "";
-  const w = 27, h = w * 1.4, bottom = 668.8;
-  for (const m of melds) {
-    let parts;
-    if (m.type === "ankan") {
-      const face = [...m.tiles].sort((a, b) => isRedId(b, game.aka) - isRedId(a, game.aka));
-      parts = [{ id: null, back: true }, { id: face[0] }, { id: face[1] }, { id: null, back: true }];
-    } else {
-      const rel = (m.from - p + 4) % 4; // 3=上家 2=対面 1=下家
-      parts = m.tiles.filter((x) => x !== m.called && x !== m.added).map((id) => ({ id }));
-      const at = rel === 3 ? 0 : rel === 2 ? 1 : parts.length;
-      parts.splice(at, 0, { id: m.called, side: true, added: m.added });
-    }
-    let x = right - parts.reduce((s, q) => s + (q.side ? h : w), 0);
-    right = x - 6;
-    for (const q of parts) {
-      out += put(q.id, x, q.side ? bottom - w : bottom - h, w, game, { side: q.side, back: q.back, battle });
-      if (q.added !== undefined) out += put(q.added, x, bottom - 2 * w, w, game, { side: true, battle });
-      x += q.side ? h : w;
-    }
-  }
-  return out;
-}
-
-function handSvg(st, p, game, open, hidden, battle) {
-  const hand = hidden ? [] : st.hands[p];
-  const drawn = !hidden && st.draw !== null && hand.includes(st.draw) ? st.draw : null;
-  let x = 80, out = "";
-  for (const id of hand) {
-    if (id === drawn) continue;
-    out += put(id, x, 624, 32, game, { back: !open, battle });
-    x += 32;
-  }
-  if (drawn !== null) out += put(drawn, x + 10, 624, 32, game, { back: !open, battle });
-  return out;
+const PANEL = 100;
+function centerPanel(game, kyoku, st, seat, actor) {
+  const text = (s, x, y, size, rel = 0, fill = "#1b2130", extra = "") => {
+    const [X, Y] = seatXY(rel, x, y);
+    return `<text transform="${onPlane(X, Y, rel)}" font-size="${size}" fill="${fill}" text-anchor="middle" font-weight="700"${extra}>${s}</text>`;
+  };
+  const corners = (r, z = 0) => [[-r, -r], [r, -r], [r, r], [-r, r]].map(([a, b]) => project(340 + a, 340 + b, z).map((v) => v.toFixed(1)).join(",")).join(" ");
+  const base = `<polygon points="${corners(PANEL, -5)}" fill="#05070d" stroke="#05070d" stroke-width="16" stroke-linejoin="round" opacity=".75"/>
+    <polygon points="${corners(PANEL - 3)}" fill="#2a3040" stroke="#2a3040" stroke-width="14" stroke-linejoin="round"/><polygon points="${corners(PANEL - 5)}" fill="url(#gPanel)" stroke="url(#gPanel)" stroke-width="8" stroke-linejoin="round"/>`;
+  const seats = [0, 1, 2, 3].map((q) => {
+    const rel = (q - seat + 4) % 4, dealer = q === kyoku.oya;
+    const turn = actor === q ? (([a, b]) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#ff9d00" stroke-width="7" stroke-linecap="round"/>`)([[262, 340 + PANEL - 2], [418, 340 + PANEL - 2]].map(([x, y]) => project(...seatXY(rel, x, y)))) : "";
+    // 対面の点数だけは、読めるように逆さにしない
+    const [r, y] = rel === 2 ? [0, 340 - PANEL + 25] : [rel, 340 + PANEL - 10];
+    return turn + text(`<tspan fill="${dealer ? "#d0142c" : "#1b2130"}" font-size="25">${WINDS[(q - kyoku.oya + 4) % 4]}</tspan> ${st.scores[q].toLocaleString("ja-JP")}`, 340, y, 21, r);
+  }).join("");
+  const dora = [0, 1, 2, 3, 4].map((i) => {
+    const id = st.doraInd[i], at = onPlane(287 + i * 21.5, 332);
+    return id === undefined
+      ? `<g transform="${at}"><rect width="19.5" height="27" rx="2.5" fill="#d99a22" stroke="#845505"/></g>`
+      : `<g transform="${at}" data-t="ドラ表示"><use href="${faceId(typeOf(id), isRedId(id, game.aka))}" width="20" height="28"/></g>`;
+  }).join("");
+  return base + text(roundName(kyoku.round), 340, 303, 29) + text(`${kyoku.honba}本場　供託${st.sticks}`, 340, 324, 15, 0, "#465067") + dora + text(`残り ${st.wall}`, 340, 385, 18, 0, "#1b2130") + seats;
 }
 
 /**
  * 卓全体の SVG。seat が手前。
- * open: 他の3人の手牌を見せる（true か、見せる席の Set）／hideOwn: 自分の手牌を描かない／notes: 席ごとの名前の下の一言／banner: {p, text}
+ * open: 他の3人の手牌を見せる（true か、見せる席の Set）／hideOwn: 自分の手牌を描かない／notes: 席ごとの名前の下の一言
+ * banner: {p, text}／wall: 右に牌山を積む／ahead: 開いて見せる牌山（drawsAhead の結果）／fresh: いま捨てた席
  */
-function tableSvg(game, kyoku, st, seat, { open = false, hideOwn = false, notes = [], banner = null, actor = null, battle = false, fresh = null } = {}) {
-  const rel = (q) => (q - seat + 4) % 4;
-  const turn = (q) => `rotate(${-90 * rel(q)} 340 340)`;
-  const last = st.lastDiscard;
-  const all = [0, 1, 2, 3];
-  const zones = all.map((q) => `<g transform="${turn(q)}">
-    ${handSvg(st, q, game, open === true || !!open.has?.(q) || q === seat, hideOwn && q === seat, battle)}${meldSvg(st.melds[q], q, game, battle)}${riverSvg(st.rivers[q], game, last?.p === q ? last.tile : null, battle, fresh === q)}
-    ${st.riichi[q] ? `<rect x="300" y="431" width="80" height="6" rx="3" fill="#fff"/><circle cx="340" cy="434" r="2.6" fill="${INK_RED}"/>` : ""}
-    ${actor === q ? `<rect x="262" y="424" width="156" height="4" rx="2" fill="#ffd54a"/>` : ""}</g>`).join("");
+function tableSvg(game, kyoku, st, seat, { open = false, hideOwn = false, notes = [], banner = null, actor = null, wall = false, ahead = null, fresh = null } = {}) {
+  setTilt(wall || ahead ? 40 : 30);
+  const items = [], ghosts = [];
+  const push = ahead ? 4 * (WALL_W * TILE_RATIO + 1) + 8 : wall ? 2 * (WALL_W * TILE_RATIO + 1) + 8 : 0;
+  const near = project(0, 680), right = project(680 + push, 680), top = project(340, 8, 46)[1];
+  const all = [0, 1, 2, 3], last = st.lastDiscard;
+  for (const q of all) {
+    const rel = (q - seat + 4) % 4, far = rel === 1 ? push : 0;
+    riverTiles(items, ghosts, st, q, rel, game, last?.p === q ? last.tile : null, fresh === q);
+    meldTiles(items, st, q, rel, game, far);
+    if (rel) handTiles(items, st, q, rel, game, open === true || !!open.has?.(q), far);
+    if (st.riichi[q]) ghosts.push(solidStick(rel, 292, 446));
+  }
+  if (wall || ahead) wallTiles(items, st, game, ahead, seat);
 
-  // 中央：局・ドラ・残り枚数・点数
-  const wind = (q) => WINDS[(q - kyoku.oya + 4) % 4];
-  const spot = [[340, 418, "middle"], [424, 380, "end"], [340, 267, "middle"], [256, 380, "start"]];
-  const scores = all.map((q) => {
-    const [x, y, anchor] = spot[rel(q)];
-    return svgText(`<tspan fill="${q === kyoku.oya ? "#ff9d8a" : "#9fd3b4"}">${wind(q)}</tspan> ${st.scores[q].toLocaleString("ja-JP")}`, x, y, 14, { anchor, bold: true });
-  }).join("");
-  const dora = [0, 1, 2, 3, 4].map((i) => put(st.doraInd[i] ?? null, 297.5 + i * 17, 300, 17, game, { back: st.doraInd[i] === undefined })).join("");
-  const center = `<rect x="250" y="250" width="180" height="180" rx="10" fill="${battle ? "#0a0f14" : "#0d2a1e"}" stroke="${battle ? "url(#gRim)" : "#4f8a6c"}" stroke-width="${battle ? 3 : 1}"/>
-    ${svgText(`${roundName(kyoku.round)} ${kyoku.honba}本場`, 340, 292, 18, { bold: true })}${dora}
-    ${svgText(`残り ${st.wall}　供託 ${st.sticks}`, 340, 344, 13, { fill: "#cfe3d8" })}${scores}`;
-
-  // 名前は回さず、四隅に置く
-  const corner = [[72, 592, "start"], [608, 592, "end"], [608, 82, "end"], [72, 82, "start"]];
+  // 名前は傾けず、四隅に置く
+  const corner = [[70, 612, "start"], [612, 600, "end"], [612, 92, "end"], [70, 92, "start"]];
+  const label = (s, x, y, size, anchor, fill) => `<text class="tag3" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size}" text-anchor="${anchor}" fill="${fill}">${escSvg(s)}</text>`;
   const names = all.map((q) => {
-    const [x, y, anchor] = corner[rel(q)];
+    const rel = (q - seat + 4) % 4, [cx, cy, anchor] = corner[rel], [x, y0] = project(cx, cy);
+    const y = rel < 2 && (!hideOwn || wall) ? near[1] - (rel ? 118 : 104) : y0;
     const name = game.names[q] || "";
-    return svgText(escSvg(name.length > 10 ? name.slice(0, 10) + "…" : name), x, y, 14, { anchor, bold: true }) +
-      svgText(escSvg([game.dans[q], q === kyoku.oya ? "親" : "", st.riichi[q] ? "立直" : ""].filter(Boolean).join("・")), x, y + 16, 12, { anchor, fill: "#cfe3d8" }) +
-      (notes[q] ? svgText(escSvg(notes[q]), x, rel(q) >= 2 ? y + 32 : y - 18, 13, { anchor, fill: "#ffe08a", bold: true }) : "");
+    const sub = [game.dans[q], q === kyoku.oya ? "親" : "", st.riichi[q] ? "立直" : ""].filter(Boolean).join("・");
+    return label(name.length > 9 ? name.slice(0, 9) + "…" : name, x, y, 20, anchor, "#ffffff") + label(sub, x, y + 19, 16, anchor, st.riichi[q] ? "#ffb3a6" : "#cbd8f5") +
+      (notes[q] ? label(notes[q], x, rel >= 2 ? y + 39 : y - 22, 18, anchor, "#ffe08a") : "");
   }).join("");
 
-  const at = [[340, 596], [596, 346], [340, 106], [84, 346]];
-  const shout = banner ? (([x, y]) => `<rect x="${x - 32}" y="${y - 21}" width="64" height="28" rx="14" fill="#c0202c" stroke="#fff"/>${svgText(banner.text, x, y, 16, { bold: true })}`)(at[rel(banner.p)]) : "";
+  const at = [[340, 606], [606, 340], [340, 100], [74, 340]];
+  const shout = banner ? (([x, y]) => `<rect x="${x - 48}" y="${y - 28}" width="96" height="40" rx="20" fill="#c0202c" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y}" font-size="23" font-weight="700" fill="#fff" text-anchor="middle">${banner.text}</text>`)(project(...at[(banner.p - seat + 4) % 4])) : "";
 
-  return `<svg class="table" viewBox="0 0 680 680" role="img" aria-label="${roundName(kyoku.round)}の卓">
-    ${battle
-      ? `<rect width="680" height="680" rx="18" fill="url(#gFelt)"/><rect x="3" y="3" width="674" height="674" rx="16" fill="none" stroke="url(#gRim)" stroke-width="6"/><rect x="11" y="11" width="658" height="658" rx="11" fill="none" stroke="#ffd86a" stroke-opacity="0.25" stroke-width="1.5"/>`
-      : `<rect width="680" height="680" rx="16" fill="#1b5a41"/>`}${zones}${center}${names}${shout}</svg>`;
+  const box = [near[0] - 6, top - 6, right[0] - near[0] + 12, near[1] - top + 12].map((v) => v.toFixed(1));
+  return `<svg class="table" viewBox="${box.join(" ")}" role="img" aria-label="${roundName(kyoku.round)}の卓" stroke-linejoin="round">
+    ${centerPanel(game, kyoku, st, seat, actor)}${ghosts.join("")}${stackScene(items)}${hideOwn ? "" : ownHand(st, seat, game, near[1])}${names}${shout}</svg>`;
 }
 
 // ---------- 再生 ----------
@@ -3326,6 +3493,8 @@ function setupPlay(hooks) {
 }
 
 const el = (id) => document.getElementById(id);
+/** 横長の画面では、牌山も並べる */
+const roomy = () => matchMedia("(min-width:761px),(orientation:landscape)").matches;
 const savePlayCfg = () => playHooks.pref.set("play", playCfg);
 const options = (list, value) => list.map(([label, v]) => `<option value="${v}" ${String(v) === String(value) ? "selected" : ""}>${label}</option>`).join("");
 
@@ -3370,7 +3539,7 @@ function drawTable() {
   }
   const actor = y.type === "show" ? y.seat : y.type === "turn" ? y.seat : y.type === "react" ? y.from : null;
   const fresh = playCfg.fx && y.type === "show" && (y.what === "discard" || y.what === "riichi") ? y.seat : null;
-  el("ptable").innerHTML = tableSvg(game, kyoku, st, 0, { open, hideOwn: true, actor, battle: true, fresh }) +
+  el("ptable").innerHTML = tableSvg(game, kyoku, st, 0, { open, hideOwn: true, actor, fresh, wall: roomy() }) +
     (phase === "kyokuEnd" ? resultPanel() : "");
   el("ptable").parentElement.classList.toggle("tense", phase === "play" && st.riichi.some(Boolean));
   el("pstatus").textContent = `${roundName(kyoku.round)} ${kyoku.honba}本場　残り${st.wall}枚　あなた ${st.scores[0].toLocaleString("ja-JP")}点`;
@@ -3449,7 +3618,7 @@ function drawHand() {
   const drawn = st.draw !== null && hand.includes(st.draw) ? st.draw : null;
   const ids = [...hand.filter((id) => id !== drawn), ...(drawn !== null ? [drawn] : [])];
   const usable = myTurn() ? new Set(playing.riichi ? y.riichiTiles : y.discardable) : null;
-  el("phand").innerHTML = ids.map((id) => `<button class="ptile${id === drawn ? " drawn" : ""}${playing.selected === id ? " sel" : ""}${usable && !usable.has(id) ? " off" : ""}" data-tile="${id}" ${usable?.has(id) ? "" : 'aria-disabled="true"'}>${playHooks.idHtml(id, playing.game)}</button>`).join("");
+  el("phand").innerHTML = ids.map((id) => `<button class="ptile${id === drawn ? " drawn" : ""}${playing.selected === id ? " sel" : ""}${usable && !usable.has(id) ? " off" : ""}${isDoraId(id, st, playing.game) ? " dora" : ""}" data-tile="${id}" ${usable?.has(id) ? "" : 'aria-disabled="true"'}>${playHooks.idHtml(id, playing.game)}</button>`).join("");
 }
 
 // ---------- 進行 ----------
@@ -3650,7 +3819,7 @@ const state = {
   rates: { ...DEFAULT_RATES },
   weights: { ...DEFAULT_WEIGHTS },
   styleOpen: false,
-  replay: { log: null, kyoku: 0, step: 0, seat: null, open: true, speed: 600, timer: null },
+  replay: { log: null, kyoku: 0, step: 0, seat: null, open: true, speed: 600, wall: null, timer: null },
   results: [],
   view: { log: null, kyoku: 0, point: 0, reveal: false, flagKind: "すべて", flagLimit: 100, level: "すべて" },
   drill: { mode: "気になった局面", list: null, current: null, answer: null },
@@ -3985,7 +4154,7 @@ function renderBoard(log, seat, kyoku, p, reveal = state.view.reveal) {
     const u = ukeire(c, st.melds[q].length, c);
     return u.shanten === 0 ? `待ち ${u.tiles.map((x) => tileName(x.t)).join(" ")}` : `${u.shanten}向聴`;
   });
-  return `<div class="tablebox">${tableSvg(log.game, kyoku, st, seat, { open: reveal, notes, actor: p.kind === "discard" ? seat : p.from })}</div>`;
+  return `<div class="tablebox">${tableSvg(log.game, kyoku, st, seat, { open: reveal, hideOwn: true, notes, actor: p.kind === "discard" ? seat : p.from })}</div>`;
 }
 
 function renderDiscardAdvice(ctx, p, game) {
@@ -4099,9 +4268,8 @@ function drawReplay(data = replayData()) {
     const u = ukeire(c, f.state.melds[q].length, c);
     return u.shanten === 0 ? `待ち ${u.tiles.map((x) => tileName(x.t)).join(" ")}` : "";
   });
-  $("rtable").innerHTML = tableSvg(log.game, kyoku, f.state, seat, { open: r.open, notes, banner: f.banner, actor: f.actor }) +
+  $("rtable").innerHTML = tableSvg(log.game, kyoku, f.state, seat, { open: r.open, notes, banner: f.banner, actor: f.actor, ahead: r.wall ?? roomy() ? drawsAhead(kyoku, f.index) : null }) +
     (f.type === "end" ? `<div class="result">${resultHtml(log.game, kyoku)}</div>` : "");
-  $("rhand").innerHTML = f.state.hands[seat].map((id) => idHtml(id, log.game, id === f.state.draw ? "drawn" : "")).join("");
   $("rpos").textContent = `${r.step + 1}/${frames.length}`;
   $("rslider").value = r.step;
   $("rplay").textContent = r.timer ? "⏸ 停止" : "▶ 再生";
@@ -4116,9 +4284,9 @@ function renderReplay() {
       <select id="rLog" aria-label="対局">${logs.map((l, i) => `<option value="${esc(l.id)}" ${l.id === log.id ? "selected" : ""}>${gameDate(l.id) || "対局"} #${i + 1} ${LEVEL_NAMES[l.game.level]}</option>`).join("")}</select>
       <select id="rKyoku" aria-label="局">${log.game.kyokus.map((k, i) => `<option value="${i}" ${i === r.kyoku ? "selected" : ""}>${roundName(k.round)} ${k.honba}本場</option>`).join("")}</select>
       <label>手前 <select id="rSeat">${[0, 1, 2, 3].map((q) => `<option value="${q}" ${q === seat ? "selected" : ""}>${esc(log.game.names[q])}</option>`).join("")}</select></label>
-      <label><input type="checkbox" id="rOpen" ${r.open ? "checked" : ""}> 全員の手を開く</label></div>
+      <label><input type="checkbox" id="rOpen" ${r.open ? "checked" : ""}> 全員の手を開く</label>
+      <label><input type="checkbox" id="rWall" ${r.wall ?? roomy() ? "checked" : ""}> 牌山を開く</label></div>
     <div class="tablebox" id="rtable"></div>
-    <div class="hand rhand" id="rhand"></div>
     <div class="player">
       <input type="range" id="rslider" min="0" max="${frames.length - 1}" value="${r.step}" aria-label="再生の位置">
       <div class="buttons">
@@ -4129,7 +4297,7 @@ function renderReplay() {
       <div class="controls"><span class="num" id="rpos"></span>
         <label>速さ <select id="rSpeed">${SPEEDS.map(([n, v]) => `<option value="${v}" ${v === r.speed ? "selected" : ""}>${n}</option>`).join("")}</select></label>
         ${seatOf(log) === null ? "" : `<button id="toReview">この場面を検討する</button>`}</div>
-      <p class="muted">卓の右半分を押すと進み、左半分で戻ります。キーは ← → が1手、↑ ↓ が1巡、スペースが再生です。暗い捨て牌はツモ切り、薄い牌は鳴かれた牌です。</p>
+      <p class="muted">卓の右半分を押すと進み、左半分で戻ります。キーは ← → が1手、↑ ↓ が1巡、スペースが再生です。暗い捨て牌はツモ切り、薄い牌は鳴かれた牌、橙の牌はドラです。牌山は牌譜の続きから分かる範囲で開き、緑が手前の人の引く牌です。</p>
     </div>`;
   drawReplay(data);
 }
@@ -4415,6 +4583,7 @@ document.addEventListener("change", async (e) => {
   else if (el.id === "rKyoku") { stopReplay(); Object.assign(state.replay, { kyoku: Number(el.value), step: 0 }); renderReplay(); }
   else if (el.id === "rSeat") { state.replay.seat = Number(el.value); drawReplay(); }
   else if (el.id === "rOpen") { state.replay.open = el.checked; drawReplay(); }
+  else if (el.id === "rWall") { state.replay.wall = el.checked; drawReplay(); }
   else if (el.id === "rSpeed") { state.replay.speed = Number(el.value); if (state.replay.timer) { stopReplay(); replayMove("play"); } }
   else if (el.dataset.weight) await setWeights({ ...state.weights, [el.dataset.weight]: Number(el.value) });
   else if (el.dataset.rate) { state.rates[el.dataset.rate] = Number(el.value) || 0; pref.set("rates", state.rates); await refresh(); }

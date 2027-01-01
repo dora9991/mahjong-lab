@@ -16,7 +16,7 @@ import { pickComment, overallComment, compareComment, callComment, sectionCommen
 import { gameSummary, mergeStats, detail } from "../src/stats.js";
 import { playGame, makeRng } from "../src/game.js";
 import { aiTurn, aiReact, AI_STYLES } from "../src/ai.js";
-import { replayFrames, tableSvg, resultHtml, TILE_SPRITE } from "../src/table.js";
+import { replayFrames, tableSvg, resultHtml, TILE_SPRITE, drawsAhead } from "../src/table.js";
 import { levelRows, danRows, levelComment } from "../src/levels.js";
 import { STYLES, blendStyle, styleScore, nearestStyle, styleLabel } from "../src/styles.js";
 
@@ -264,7 +264,7 @@ test("卓の分類：GOのtypeから般・上級・特上・鳳凰を読み、�
 
 test("牌譜再生：全局を最後まで再生でき、卓の牌の枚数が合う", () => {
   const game = parseMjlog(makeGame(3, false), sampleId(1));
-  assert.equal((TILE_SPRITE.match(/<symbol /g) || []).length, 39);
+  assert.equal((TILE_SPRITE.match(/<symbol /g) || []).length, 37);
   for (const kyoku of game.kyokus) {
     const frames = replayFrames(kyoku);
     assert.equal(frames[0].type, "start");
@@ -295,6 +295,21 @@ function cpuGame(seed, strength) {
   }
   return r.value;
 }
+
+test("牌山を開く：先のツモが場の牌と重ならず、残り枚数に収まる", () => {
+  for (const game of [parseMjlog(makeGame(3, false), sampleId(1)), ...[4, 5, 6].map((s) => cpuGame(s, 1).game)]) {
+    for (const kyoku of game.kyokus) {
+      for (const f of replayFrames(kyoku)) {
+        const st = f.state, ahead = drawsAhead(kyoku, f.index);
+        const seen = [...st.hands.flat(), ...st.rivers.flat().filter((d) => !d.called).map((d) => d.tile), ...st.melds.flat().flatMap((m) => m.tiles), ...st.doraInd];
+        assert.equal(new Set([...seen, ...ahead.map((a) => a.tile)]).size, seen.length + ahead.length);
+        assert.ok(ahead.length <= st.wall, `${ahead.length} > ${st.wall}`);
+        assert.doesNotMatch(tableSvg(game, kyoku, st, 0, { open: true, ahead }), /NaN|undefined/);
+        assert.doesNotMatch(tableSvg(game, kyoku, st, 0, { wall: true, hideOwn: true }), /NaN|undefined/);
+      }
+    }
+  }
+});
 
 test("対局：CPU同士で最後まで打てて、記録を読み直すと同じ内容になる", () => {
   for (const [seed, strength] of [[1, 0], [2, 1], [3, 2]]) {

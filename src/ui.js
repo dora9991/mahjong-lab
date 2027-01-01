@@ -9,8 +9,8 @@ import { DEFAULT_RATES, CLASS_LABEL, sujiTrap } from "./danger.js";
 import { goalList } from "./goals.js";
 import { roundName, overtakeConditions, policy, isAllLast } from "./situation.js";
 import { SAMPLE_GAMES } from "./sample-data.js";
-import { setupPlay } from "./play.js";
-import { TILE_SPRITE, faceId, tableSvg, replayFrames, resultHtml } from "./table.js";
+import { setupPlay, roomy } from "./play.js";
+import { TILE_SPRITE, faceId, tableSvg, replayFrames, resultHtml, drawsAhead } from "./table.js";
 import { LEVEL_NAMES, levelRows, danRows, levelComment } from "./levels.js";
 import { STYLES, DEFAULT_WEIGHTS, styleShares, styleLabel, leanLabel, blendStyle, styleScore } from "./styles.js";
 import { overallComment, agreementComment, compareComment, callComment, dayComment, conditionComment, sectionComment, placeComment, yakuComment, haipaiComment, flagsComment, pickComment } from "./comments.js";
@@ -30,7 +30,7 @@ const state = {
   rates: { ...DEFAULT_RATES },
   weights: { ...DEFAULT_WEIGHTS },
   styleOpen: false,
-  replay: { log: null, kyoku: 0, step: 0, seat: null, open: true, speed: 600, timer: null },
+  replay: { log: null, kyoku: 0, step: 0, seat: null, open: true, speed: 600, wall: null, timer: null },
   results: [],
   view: { log: null, kyoku: 0, point: 0, reveal: false, flagKind: "すべて", flagLimit: 100, level: "すべて" },
   drill: { mode: "気になった局面", list: null, current: null, answer: null },
@@ -365,7 +365,7 @@ function renderBoard(log, seat, kyoku, p, reveal = state.view.reveal) {
     const u = ukeire(c, st.melds[q].length, c);
     return u.shanten === 0 ? `待ち ${u.tiles.map((x) => tileName(x.t)).join(" ")}` : `${u.shanten}向聴`;
   });
-  return `<div class="tablebox">${tableSvg(log.game, kyoku, st, seat, { open: reveal, notes, actor: p.kind === "discard" ? seat : p.from })}</div>`;
+  return `<div class="tablebox">${tableSvg(log.game, kyoku, st, seat, { open: reveal, hideOwn: true, notes, actor: p.kind === "discard" ? seat : p.from })}</div>`;
 }
 
 function renderDiscardAdvice(ctx, p, game) {
@@ -479,9 +479,8 @@ function drawReplay(data = replayData()) {
     const u = ukeire(c, f.state.melds[q].length, c);
     return u.shanten === 0 ? `待ち ${u.tiles.map((x) => tileName(x.t)).join(" ")}` : "";
   });
-  $("rtable").innerHTML = tableSvg(log.game, kyoku, f.state, seat, { open: r.open, notes, banner: f.banner, actor: f.actor }) +
+  $("rtable").innerHTML = tableSvg(log.game, kyoku, f.state, seat, { open: r.open, notes, banner: f.banner, actor: f.actor, ahead: r.wall ?? roomy() ? drawsAhead(kyoku, f.index) : null }) +
     (f.type === "end" ? `<div class="result">${resultHtml(log.game, kyoku)}</div>` : "");
-  $("rhand").innerHTML = f.state.hands[seat].map((id) => idHtml(id, log.game, id === f.state.draw ? "drawn" : "")).join("");
   $("rpos").textContent = `${r.step + 1}/${frames.length}`;
   $("rslider").value = r.step;
   $("rplay").textContent = r.timer ? "⏸ 停止" : "▶ 再生";
@@ -496,9 +495,9 @@ function renderReplay() {
       <select id="rLog" aria-label="対局">${logs.map((l, i) => `<option value="${esc(l.id)}" ${l.id === log.id ? "selected" : ""}>${gameDate(l.id) || "対局"} #${i + 1} ${LEVEL_NAMES[l.game.level]}</option>`).join("")}</select>
       <select id="rKyoku" aria-label="局">${log.game.kyokus.map((k, i) => `<option value="${i}" ${i === r.kyoku ? "selected" : ""}>${roundName(k.round)} ${k.honba}本場</option>`).join("")}</select>
       <label>手前 <select id="rSeat">${[0, 1, 2, 3].map((q) => `<option value="${q}" ${q === seat ? "selected" : ""}>${esc(log.game.names[q])}</option>`).join("")}</select></label>
-      <label><input type="checkbox" id="rOpen" ${r.open ? "checked" : ""}> 全員の手を開く</label></div>
+      <label><input type="checkbox" id="rOpen" ${r.open ? "checked" : ""}> 全員の手を開く</label>
+      <label><input type="checkbox" id="rWall" ${r.wall ?? roomy() ? "checked" : ""}> 牌山を開く</label></div>
     <div class="tablebox" id="rtable"></div>
-    <div class="hand rhand" id="rhand"></div>
     <div class="player">
       <input type="range" id="rslider" min="0" max="${frames.length - 1}" value="${r.step}" aria-label="再生の位置">
       <div class="buttons">
@@ -509,7 +508,7 @@ function renderReplay() {
       <div class="controls"><span class="num" id="rpos"></span>
         <label>速さ <select id="rSpeed">${SPEEDS.map(([n, v]) => `<option value="${v}" ${v === r.speed ? "selected" : ""}>${n}</option>`).join("")}</select></label>
         ${seatOf(log) === null ? "" : `<button id="toReview">この場面を検討する</button>`}</div>
-      <p class="muted">卓の右半分を押すと進み、左半分で戻ります。キーは ← → が1手、↑ ↓ が1巡、スペースが再生です。暗い捨て牌はツモ切り、薄い牌は鳴かれた牌です。</p>
+      <p class="muted">卓の右半分を押すと進み、左半分で戻ります。キーは ← → が1手、↑ ↓ が1巡、スペースが再生です。暗い捨て牌はツモ切り、薄い牌は鳴かれた牌、橙の牌はドラです。牌山は牌譜の続きから分かる範囲で開き、緑が手前の人の引く牌です。</p>
     </div>`;
   drawReplay(data);
 }
@@ -795,6 +794,7 @@ document.addEventListener("change", async (e) => {
   else if (el.id === "rKyoku") { stopReplay(); Object.assign(state.replay, { kyoku: Number(el.value), step: 0 }); renderReplay(); }
   else if (el.id === "rSeat") { state.replay.seat = Number(el.value); drawReplay(); }
   else if (el.id === "rOpen") { state.replay.open = el.checked; drawReplay(); }
+  else if (el.id === "rWall") { state.replay.wall = el.checked; drawReplay(); }
   else if (el.id === "rSpeed") { state.replay.speed = Number(el.value); if (state.replay.timer) { stopReplay(); replayMove("play"); } }
   else if (el.dataset.weight) await setWeights({ ...state.weights, [el.dataset.weight]: Number(el.value) });
   else if (el.dataset.rate) { state.rates[el.dataset.rate] = Number(el.value) || 0; pref.set("rates", state.rates); await refresh(); }

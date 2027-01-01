@@ -1,8 +1,9 @@
 // 天鳳の牌譜ビューアに近い配置の卓。牌も卓も、このファイルで描く（外部の画像は使わない）
-import { typeOf, isRedId, tileName } from "./tiles.js";
+import { typeOf, isRedId, tileName, doraOf } from "./tiles.js";
 import { initState, applyEvent, snapshot } from "./replay.js";
 import { roundName } from "./situation.js";
 import { YAKU_NAMES } from "./analyze.js";
+import { setTilt, project, seatXY, onPlane, solidTile, ghostTile, solidStick, stackScene, TILE_RATIO } from "./scene.js";
 
 // ---------- 牌の絵（30×42） ----------
 const INK_BLUE = "#1f4fa8", INK_GREEN = "#17743a", INK_RED = "#c0202c", INK_BLACK = "#16161a";
@@ -54,137 +55,196 @@ function faceArt(t, red) {
     return `<rect x="${x - 2}" y="${y - h / 2}" width="4" height="${h - 1}" rx="2" fill="${c}"/><rect x="${x - 2.6}" y="${y - 0.9}" width="5.2" height="1.6" fill="${c}"/>`;
   }).join("");
 }
-const tileSymbol = (id, inner, fill = "url(#gFace)") => `<symbol id="${id}" viewBox="0 0 30 42"><rect x="0.5" y="0.5" width="29" height="41" rx="3.5" fill="#b3a57c"/><rect x="0.5" y="0.5" width="29" height="39" rx="3.5" fill="${fill}" stroke="#8d876f" stroke-width="0.8"/>${inner}</symbol>`;
+// ta*=絵だけ（立体の牌に貼る） tf*=牌の形つき（画面の部品に使う）
+const FACES = [...Array.from({ length: 34 }, (_, t) => [String(t), t, false]), ...[4, 13, 22].map((t) => ["r" + t, t, true])];
 export const TILE_SPRITE = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gFace" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.7" stop-color="#f8f4e6"/><stop offset="1" stop-color="#e4dcc2"/></linearGradient>
-<linearGradient id="gBack" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd86a"/><stop offset="0.5" stop-color="#c78a14"/><stop offset="1" stop-color="#7a4d00"/></linearGradient>
-<radialGradient id="gFelt" cx="0.5" cy="0.5" r="0.7"><stop offset="0" stop-color="#1d7a5c"/><stop offset="0.65" stop-color="#0e4636"/><stop offset="1" stop-color="#061c17"/></radialGradient>
-<linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="0.3" stop-color="#b8860b"/><stop offset="0.6" stop-color="#ffe28a"/><stop offset="1" stop-color="#7a5200"/></linearGradient>
-</defs>${
-  Array.from({ length: 34 }, (_, t) => tileSymbol("tf" + t, faceArt(t, false))).join("")
-}${[4, 13, 22].map((t) => tileSymbol("tfr" + t, faceArt(t, true), "#fff0ec")).join("")}${
-  tileSymbol("tfb", `<rect x="3" y="3" width="24" height="33" rx="2" fill="#2f6f8f"/>`, "#3d84a6")
-}${
-  tileSymbol("tfbg", `<rect x="3" y="3" width="24" height="33" rx="2" fill="url(#gBack)"/><path d="M15 9 L22 20 L15 31 L8 20 Z" fill="none" stroke="#fff3c4" stroke-width="1.2" opacity="0.7"/>`, "#9a6a08")
+<linearGradient id="gPanel" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="0.6" stop-color="#d3d8de"/><stop offset="1" stop-color="#aab1bb"/></linearGradient>
+${FACES.map(([k, t, red]) => `<g id="ta${k}">${faceArt(t, red)}</g>`).join("")}</defs>${
+  FACES.map(([k, , red]) => `<symbol id="tf${k}" viewBox="0 0 30 42"><rect x="0.5" y="0.5" width="29" height="41" rx="3.5" fill="#b3a57c"/><rect x="0.5" y="0.5" width="29" height="39" rx="3.5" fill="${red ? "#fff0ec" : "url(#gFace)"}" stroke="#8d876f" stroke-width="0.8"/><use href="#ta${k}"/></symbol>`).join("")
 }</svg>`;
 export const faceId = (t, red) => "#tf" + (red ? "r" : "") + t;
 
-// ---------- 卓（680×680。自分の席を下にした座標で描いて、回して置く） ----------
+// ---------- 卓 ----------
 const WINDS = "東南西北";
-const svgText = (s, x, y, size, { anchor = "middle", fill = "#fff", bold = false } = {}) =>
-  `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="${anchor}"${bold ? ' font-weight="700"' : ""}>${s}</text>`;
 const escSvg = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const RIVER_W = 36, MELD_W = 31, HAND_W = 32, WALL_W = 26;
+const DORA_TINT = "#ffd9a6", MINE_TINT = "#c4efb4";
+/** 赤と、表示牌から分かるドラ */
+export const isDoraId = (id, st, game) => isRedId(id, game.aka) || st.doraInd.some((i) => doraOf(i >> 2) === id >> 2);
 
-/** 牌を1枚置く。side=横向き（占める大きさは 1.4w × w） */
-function put(id, x, y, w, game, { back = false, side = false, dim = false, faded = false, mark = false, battle = false, drop = false } = {}) {
-  const h = w * 1.4;
-  const t = id === null ? 0 : typeOf(id);
-  const red = id !== null && isRedId(id, game.aka);
-  const art = (battle ? `<rect x="2.5" y="4" width="${w}" height="${h}" rx="3" fill="#000" opacity="0.34"/>` : "") +
-    `<use href="${back ? (battle ? "#tfbg" : "#tfb") : faceId(t, red)}" width="${w}" height="${h}"/>` +
-    (dim ? `<rect width="${w}" height="${h}" rx="3" fill="#000" opacity="0.22"/>` : "") +
-    (mark ? `<rect width="${w}" height="${h}" rx="3" fill="none" stroke="#ffd54a" stroke-width="3"/>` : "");
-  const place = side ? `translate(${x + h} ${y}) rotate(90)` : `translate(${x} ${y})`;
-  return `<g transform="${place}"${faded ? ' opacity="0.35"' : ""} data-t="${back ? "?" : tileName(t)}">${drop ? `<g class="drop">${art}</g>` : art}</g>`;
+/** 牌の絵・色・名前 */
+function lookOf(id, st, game) {
+  const t = typeOf(id), red = isRedId(id, game.aka);
+  return { art: "#ta" + (red ? "r" : "") + t, tint: isDoraId(id, st, game) ? DORA_TINT : null, name: tileName(t) };
 }
 
-function riverSvg(river, game, last, battle, fresh) {
-  let x = 250, row = 0, col = 0, pending = false, out = "";
+function riverTiles(items, ghosts, st, q, rel, game, last, fresh) {
+  const w = RIVER_W, h = w * TILE_RATIO, river = st.rivers[q];
+  let x = 340 - 3 * w, row = 0, col = 0, pending = false;
   river.forEach((d, i) => {
-    if (col === 6 && row < 2) { row++; col = 0; x = 250; }
+    if (col === 6 && row < 2) { row++; col = 0; x = 340 - 3 * w; }
     // 立直宣言牌が鳴かれたときは、次の牌を横にする
     const side = d.riichi || pending;
     pending = side && d.called;
-    const y = 438 + row * 43;
-    out += put(d.tile, x, side ? y + 12 : y, 30, game, { side, dim: d.tsumogiri, faded: d.called, mark: last === d.tile && i === river.length - 1, battle, drop: fresh && i === river.length - 1 });
-    x += side ? 42 : 30;
+    const newest = i === river.length - 1;
+    const spec = { rel, x, y: 455 + row * (h + 1) + (side ? h - w : 0), w, side, ...lookOf(d.tile, st, game) };
+    if (d.called) ghosts.push(ghostTile(spec));
+    else items.push(solidTile({ ...spec, dim: d.tsumogiri, mark: newest && last === d.tile, cls: fresh && newest ? "drop" : "" }));
+    x += side ? h : w;
     col++;
+  });
+}
+
+/** 鳴いた牌。右端から順に置き、鳴いた相手の方向の牌を横にする */
+function meldTiles(items, st, q, rel, game, push) {
+  const w = MELD_W, h = w * TILE_RATIO, bottom = 674 + push;
+  let right = 676;
+  for (const m of st.melds[q]) {
+    let parts;
+    if (m.type === "ankan") {
+      const face = [...m.tiles].sort((a, b) => isRedId(b, game.aka) - isRedId(a, game.aka));
+      parts = [{ id: null }, { id: face[0] }, { id: face[1] }, { id: null }];
+    } else {
+      const from = (m.from - q + 4) % 4; // 3=上家 2=対面 1=下家
+      parts = m.tiles.filter((x) => x !== m.called && x !== m.added).map((id) => ({ id }));
+      const at = from === 3 ? 0 : from === 2 ? 1 : parts.length;
+      parts.splice(at, 0, { id: m.called, side: true, added: m.added });
+    }
+    let x = right - parts.reduce((s, p) => s + (p.side ? h : w), 0);
+    right = x - 6;
+    for (const p of parts) {
+      const look = p.id === null ? { pose: "down", name: "?" } : lookOf(p.id, st, game);
+      items.push(solidTile({ rel, x, y: bottom - (p.side ? w : h), w, side: p.side, ...look }));
+      if (p.added !== undefined) items.push(solidTile({ rel, x, y: bottom - 2 * w, w, side: true, ...lookOf(p.added, st, game) }));
+      x += p.side ? h : w;
+    }
+  }
+}
+
+function handTiles(items, st, q, rel, game, open, push) {
+  const hand = st.hands[q], w = HAND_W;
+  const drawn = st.draw !== null && hand.includes(st.draw) ? st.draw : null;
+  const ids = [...hand.filter((id) => id !== drawn), ...(drawn !== null ? [drawn] : [])];
+  ids.forEach((id, i) => {
+    const x = 84 + i * w + (id === drawn ? 10 : 0);
+    items.push(solidTile(open ? { rel, x, y: 630 + push, w, ...lookOf(id, st, game) } : { rel, x, y: 640 + push, w, pose: "stand", name: "?" }));
+  });
+}
+
+/** 自分の手牌は、こちらを向けて大きく並べる */
+function ownHand(st, q, game, bottom) {
+  const hand = st.hands[q], w = 48, h = 66, y = bottom - h;
+  const drawn = st.draw !== null && hand.includes(st.draw) ? st.draw : null;
+  const ids = [...hand.filter((id) => id !== drawn), ...(drawn !== null ? [drawn] : [])];
+  let x = st.melds[q].length ? -338 : -(ids.length * w) / 2;
+  return ids.map((id) => {
+    if (id === drawn) x += 10;
+    const { art, tint, name } = lookOf(id, st, game);
+    const svg = `<g data-t="${name}" transform="translate(${x} ${y})"><rect x="3" y="-4" width="${w}" height="${h + 6}" rx="5" fill="#020614" opacity=".4"/><rect y="-11" width="${w - 1}" height="24" rx="4" fill="#ad720d"/><rect y="-7" width="${w - 1}" height="24" rx="4" fill="#fffef8"/><rect width="${w - 1}" height="${h}" rx="4.5" fill="${tint || "#fbf8ee"}" stroke="#a79d80" stroke-width=".8"/><use href="${art}" transform="translate(1.5 1.5) scale(1.48 1.5)"/></g>`;
+    x += w;
+    return svg;
+  }).join("");
+}
+
+/** 右に積んだ牌山。ahead（牌譜から分かる、これから引く牌）があれば開いて並べる */
+function wallTiles(items, st, game, ahead, seat) {
+  const kans = st.melds.flat().filter((m) => /kan/.test(m.type)).length;
+  const w = WALL_W, h = w * TILE_RATIO, t = w * 0.56, end = 70 - kans, start = Math.max(0, end - st.wall);
+  const dora = (i) => (st.doraInd[i] === undefined ? { pose: "down", name: "?" } : lookOf(st.doraInd[i], st, game));
+  const put = (look, col, row, gap, z = 0) => items.push(solidTile({ rel: 0, x: 634 + col * (h + 1), y: 46 + row * w + gap, z, w, side: true, pose: "down", name: "?", ...look }));
+  if (ahead) {
+    for (let i = start; i < end; i++) {
+      const next = ahead[i - start];
+      let look = {};
+      if (next) { look = { pose: "up", ...lookOf(next.tile, st, game) }; if (next.p === seat) look.tint = MINE_TINT; }
+      put(look, i % 4, (i / 4) | 0, 0);
+    }
+    for (let i = 0; i < 14; i++) put(i < 5 ? { ...(st.doraInd[i] === undefined ? {} : { pose: "up" }), ...dora(i) } : {}, i % 4, 18 + ((i / 4) | 0), 12);
+    return;
+  }
+  // 2段に積む。偶数番が上の段で、先に引かれる
+  for (let i = start; i < end; i++) { const s = i >> 1; put({}, s < 21 ? 1 : 0, s < 21 ? s : 41 - s, s < 21 ? 0 : 12, i % 2 ? 0 : t); }
+  for (let s = 0; s < 7; s++) {
+    put({}, 0, s, 0);
+    put(s >= 1 && s <= 5 && st.doraInd[s - 1] !== undefined ? { pose: "up", ...dora(s - 1) } : {}, 0, s, 0, t);
+  }
+}
+
+/** これから引かれる牌（牌譜の続きから。嶺上牌は除く） */
+export function drawsAhead(kyoku, index) {
+  let kan = false;
+  const out = [];
+  kyoku.events.forEach((e, i) => {
+    if (e.type === "call") kan = /kan/.test(e.meld.type);
+    else if (e.type === "draw") { if (!kan && i > index) out.push({ tile: e.tile, p: e.p }); kan = false; }
   });
   return out;
 }
 
-/** 鳴いた牌。右端から順に置き、鳴いた相手の方向の牌を横にする */
-function meldSvg(melds, p, game, battle) {
-  let right = 674, out = "";
-  const w = 27, h = w * 1.4, bottom = 668.8;
-  for (const m of melds) {
-    let parts;
-    if (m.type === "ankan") {
-      const face = [...m.tiles].sort((a, b) => isRedId(b, game.aka) - isRedId(a, game.aka));
-      parts = [{ id: null, back: true }, { id: face[0] }, { id: face[1] }, { id: null, back: true }];
-    } else {
-      const rel = (m.from - p + 4) % 4; // 3=上家 2=対面 1=下家
-      parts = m.tiles.filter((x) => x !== m.called && x !== m.added).map((id) => ({ id }));
-      const at = rel === 3 ? 0 : rel === 2 ? 1 : parts.length;
-      parts.splice(at, 0, { id: m.called, side: true, added: m.added });
-    }
-    let x = right - parts.reduce((s, q) => s + (q.side ? h : w), 0);
-    right = x - 6;
-    for (const q of parts) {
-      out += put(q.id, x, q.side ? bottom - w : bottom - h, w, game, { side: q.side, back: q.back, battle });
-      if (q.added !== undefined) out += put(q.added, x, bottom - 2 * w, w, game, { side: true, battle });
-      x += q.side ? h : w;
-    }
-  }
-  return out;
-}
-
-function handSvg(st, p, game, open, hidden, battle) {
-  const hand = hidden ? [] : st.hands[p];
-  const drawn = !hidden && st.draw !== null && hand.includes(st.draw) ? st.draw : null;
-  let x = 80, out = "";
-  for (const id of hand) {
-    if (id === drawn) continue;
-    out += put(id, x, 624, 32, game, { back: !open, battle });
-    x += 32;
-  }
-  if (drawn !== null) out += put(drawn, x + 10, 624, 32, game, { back: !open, battle });
-  return out;
+const PANEL = 100;
+function centerPanel(game, kyoku, st, seat, actor) {
+  const text = (s, x, y, size, rel = 0, fill = "#1b2130", extra = "") => {
+    const [X, Y] = seatXY(rel, x, y);
+    return `<text transform="${onPlane(X, Y, rel)}" font-size="${size}" fill="${fill}" text-anchor="middle" font-weight="700"${extra}>${s}</text>`;
+  };
+  const corners = (r, z = 0) => [[-r, -r], [r, -r], [r, r], [-r, r]].map(([a, b]) => project(340 + a, 340 + b, z).map((v) => v.toFixed(1)).join(",")).join(" ");
+  const base = `<polygon points="${corners(PANEL, -5)}" fill="#05070d" stroke="#05070d" stroke-width="16" stroke-linejoin="round" opacity=".75"/>
+    <polygon points="${corners(PANEL - 3)}" fill="#2a3040" stroke="#2a3040" stroke-width="14" stroke-linejoin="round"/><polygon points="${corners(PANEL - 5)}" fill="url(#gPanel)" stroke="url(#gPanel)" stroke-width="8" stroke-linejoin="round"/>`;
+  const seats = [0, 1, 2, 3].map((q) => {
+    const rel = (q - seat + 4) % 4, dealer = q === kyoku.oya;
+    const turn = actor === q ? (([a, b]) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#ff9d00" stroke-width="7" stroke-linecap="round"/>`)([[262, 340 + PANEL - 2], [418, 340 + PANEL - 2]].map(([x, y]) => project(...seatXY(rel, x, y)))) : "";
+    // 対面の点数だけは、読めるように逆さにしない
+    const [r, y] = rel === 2 ? [0, 340 - PANEL + 25] : [rel, 340 + PANEL - 10];
+    return turn + text(`<tspan fill="${dealer ? "#d0142c" : "#1b2130"}" font-size="25">${WINDS[(q - kyoku.oya + 4) % 4]}</tspan> ${st.scores[q].toLocaleString("ja-JP")}`, 340, y, 21, r);
+  }).join("");
+  const dora = [0, 1, 2, 3, 4].map((i) => {
+    const id = st.doraInd[i], at = onPlane(287 + i * 21.5, 332);
+    return id === undefined
+      ? `<g transform="${at}"><rect width="19.5" height="27" rx="2.5" fill="#d99a22" stroke="#845505"/></g>`
+      : `<g transform="${at}" data-t="ドラ表示"><use href="${faceId(typeOf(id), isRedId(id, game.aka))}" width="20" height="28"/></g>`;
+  }).join("");
+  return base + text(roundName(kyoku.round), 340, 303, 29) + text(`${kyoku.honba}本場　供託${st.sticks}`, 340, 324, 15, 0, "#465067") + dora + text(`残り ${st.wall}`, 340, 385, 18, 0, "#1b2130") + seats;
 }
 
 /**
  * 卓全体の SVG。seat が手前。
- * open: 他の3人の手牌を見せる（true か、見せる席の Set）／hideOwn: 自分の手牌を描かない／notes: 席ごとの名前の下の一言／banner: {p, text}
+ * open: 他の3人の手牌を見せる（true か、見せる席の Set）／hideOwn: 自分の手牌を描かない／notes: 席ごとの名前の下の一言
+ * banner: {p, text}／wall: 右に牌山を積む／ahead: 開いて見せる牌山（drawsAhead の結果）／fresh: いま捨てた席
  */
-export function tableSvg(game, kyoku, st, seat, { open = false, hideOwn = false, notes = [], banner = null, actor = null, battle = false, fresh = null } = {}) {
-  const rel = (q) => (q - seat + 4) % 4;
-  const turn = (q) => `rotate(${-90 * rel(q)} 340 340)`;
-  const last = st.lastDiscard;
-  const all = [0, 1, 2, 3];
-  const zones = all.map((q) => `<g transform="${turn(q)}">
-    ${handSvg(st, q, game, open === true || !!open.has?.(q) || q === seat, hideOwn && q === seat, battle)}${meldSvg(st.melds[q], q, game, battle)}${riverSvg(st.rivers[q], game, last?.p === q ? last.tile : null, battle, fresh === q)}
-    ${st.riichi[q] ? `<rect x="300" y="431" width="80" height="6" rx="3" fill="#fff"/><circle cx="340" cy="434" r="2.6" fill="${INK_RED}"/>` : ""}
-    ${actor === q ? `<rect x="262" y="424" width="156" height="4" rx="2" fill="#ffd54a"/>` : ""}</g>`).join("");
+export function tableSvg(game, kyoku, st, seat, { open = false, hideOwn = false, notes = [], banner = null, actor = null, wall = false, ahead = null, fresh = null } = {}) {
+  setTilt(wall || ahead ? 40 : 30);
+  const items = [], ghosts = [];
+  const push = ahead ? 4 * (WALL_W * TILE_RATIO + 1) + 8 : wall ? 2 * (WALL_W * TILE_RATIO + 1) + 8 : 0;
+  const near = project(0, 680), right = project(680 + push, 680), top = project(340, 8, 46)[1];
+  const all = [0, 1, 2, 3], last = st.lastDiscard;
+  for (const q of all) {
+    const rel = (q - seat + 4) % 4, far = rel === 1 ? push : 0;
+    riverTiles(items, ghosts, st, q, rel, game, last?.p === q ? last.tile : null, fresh === q);
+    meldTiles(items, st, q, rel, game, far);
+    if (rel) handTiles(items, st, q, rel, game, open === true || !!open.has?.(q), far);
+    if (st.riichi[q]) ghosts.push(solidStick(rel, 292, 446));
+  }
+  if (wall || ahead) wallTiles(items, st, game, ahead, seat);
 
-  // 中央：局・ドラ・残り枚数・点数
-  const wind = (q) => WINDS[(q - kyoku.oya + 4) % 4];
-  const spot = [[340, 418, "middle"], [424, 380, "end"], [340, 267, "middle"], [256, 380, "start"]];
-  const scores = all.map((q) => {
-    const [x, y, anchor] = spot[rel(q)];
-    return svgText(`<tspan fill="${q === kyoku.oya ? "#ff9d8a" : "#9fd3b4"}">${wind(q)}</tspan> ${st.scores[q].toLocaleString("ja-JP")}`, x, y, 14, { anchor, bold: true });
-  }).join("");
-  const dora = [0, 1, 2, 3, 4].map((i) => put(st.doraInd[i] ?? null, 297.5 + i * 17, 300, 17, game, { back: st.doraInd[i] === undefined })).join("");
-  const center = `<rect x="250" y="250" width="180" height="180" rx="10" fill="${battle ? "#0a0f14" : "#0d2a1e"}" stroke="${battle ? "url(#gRim)" : "#4f8a6c"}" stroke-width="${battle ? 3 : 1}"/>
-    ${svgText(`${roundName(kyoku.round)} ${kyoku.honba}本場`, 340, 292, 18, { bold: true })}${dora}
-    ${svgText(`残り ${st.wall}　供託 ${st.sticks}`, 340, 344, 13, { fill: "#cfe3d8" })}${scores}`;
-
-  // 名前は回さず、四隅に置く
-  const corner = [[72, 592, "start"], [608, 592, "end"], [608, 82, "end"], [72, 82, "start"]];
+  // 名前は傾けず、四隅に置く
+  const corner = [[70, 612, "start"], [612, 600, "end"], [612, 92, "end"], [70, 92, "start"]];
+  const label = (s, x, y, size, anchor, fill) => `<text class="tag3" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size}" text-anchor="${anchor}" fill="${fill}">${escSvg(s)}</text>`;
   const names = all.map((q) => {
-    const [x, y, anchor] = corner[rel(q)];
+    const rel = (q - seat + 4) % 4, [cx, cy, anchor] = corner[rel], [x, y0] = project(cx, cy);
+    const y = rel < 2 && (!hideOwn || wall) ? near[1] - (rel ? 118 : 104) : y0;
     const name = game.names[q] || "";
-    return svgText(escSvg(name.length > 10 ? name.slice(0, 10) + "…" : name), x, y, 14, { anchor, bold: true }) +
-      svgText(escSvg([game.dans[q], q === kyoku.oya ? "親" : "", st.riichi[q] ? "立直" : ""].filter(Boolean).join("・")), x, y + 16, 12, { anchor, fill: "#cfe3d8" }) +
-      (notes[q] ? svgText(escSvg(notes[q]), x, rel(q) >= 2 ? y + 32 : y - 18, 13, { anchor, fill: "#ffe08a", bold: true }) : "");
+    const sub = [game.dans[q], q === kyoku.oya ? "親" : "", st.riichi[q] ? "立直" : ""].filter(Boolean).join("・");
+    return label(name.length > 9 ? name.slice(0, 9) + "…" : name, x, y, 20, anchor, "#ffffff") + label(sub, x, y + 19, 16, anchor, st.riichi[q] ? "#ffb3a6" : "#cbd8f5") +
+      (notes[q] ? label(notes[q], x, rel >= 2 ? y + 39 : y - 22, 18, anchor, "#ffe08a") : "");
   }).join("");
 
-  const at = [[340, 596], [596, 346], [340, 106], [84, 346]];
-  const shout = banner ? (([x, y]) => `<rect x="${x - 32}" y="${y - 21}" width="64" height="28" rx="14" fill="#c0202c" stroke="#fff"/>${svgText(banner.text, x, y, 16, { bold: true })}`)(at[rel(banner.p)]) : "";
+  const at = [[340, 606], [606, 340], [340, 100], [74, 340]];
+  const shout = banner ? (([x, y]) => `<rect x="${x - 48}" y="${y - 28}" width="96" height="40" rx="20" fill="#c0202c" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y}" font-size="23" font-weight="700" fill="#fff" text-anchor="middle">${banner.text}</text>`)(project(...at[(banner.p - seat + 4) % 4])) : "";
 
-  return `<svg class="table" viewBox="0 0 680 680" role="img" aria-label="${roundName(kyoku.round)}の卓">
-    ${battle
-      ? `<rect width="680" height="680" rx="18" fill="url(#gFelt)"/><rect x="3" y="3" width="674" height="674" rx="16" fill="none" stroke="url(#gRim)" stroke-width="6"/><rect x="11" y="11" width="658" height="658" rx="11" fill="none" stroke="#ffd86a" stroke-opacity="0.25" stroke-width="1.5"/>`
-      : `<rect width="680" height="680" rx="16" fill="#1b5a41"/>`}${zones}${center}${names}${shout}</svg>`;
+  const box = [near[0] - 6, top - 6, right[0] - near[0] + 12, near[1] - top + 12].map((v) => v.toFixed(1));
+  return `<svg class="table" viewBox="${box.join(" ")}" role="img" aria-label="${roundName(kyoku.round)}の卓" stroke-linejoin="round">
+    ${centerPanel(game, kyoku, st, seat, actor)}${ghosts.join("")}${stackScene(items)}${hideOwn ? "" : ownHand(st, seat, game, near[1])}${names}${shout}</svg>`;
 }
 
 // ---------- 再生 ----------

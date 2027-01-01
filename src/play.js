@@ -1,7 +1,7 @@
 // 対局の画面。進行は game.js、相手の判断は ai.js
 import { playGame, makeRng } from "./game.js";
 import { aiTurn, aiReact, STRENGTHS, AI_STYLES } from "./ai.js";
-import { tableSvg, resultHtml } from "./table.js";
+import { tableSvg, resultHtml, isDoraId } from "./table.js";
 import { roundName } from "./situation.js";
 import { fxUnlock, fxSound, fxCutIn, fxBurst, fxShake, fxRank } from "./fx.js";
 
@@ -28,6 +28,8 @@ export function setupPlay(hooks) {
 }
 
 const el = (id) => document.getElementById(id);
+/** 横長の画面では、牌山も並べる */
+export const roomy = () => matchMedia("(min-width:761px),(orientation:landscape)").matches;
 const savePlayCfg = () => playHooks.pref.set("play", playCfg);
 const options = (list, value) => list.map(([label, v]) => `<option value="${v}" ${String(v) === String(value) ? "selected" : ""}>${label}</option>`).join("");
 
@@ -72,7 +74,7 @@ function drawTable() {
   }
   const actor = y.type === "show" ? y.seat : y.type === "turn" ? y.seat : y.type === "react" ? y.from : null;
   const fresh = playCfg.fx && y.type === "show" && (y.what === "discard" || y.what === "riichi") ? y.seat : null;
-  el("ptable").innerHTML = tableSvg(game, kyoku, st, 0, { open, hideOwn: true, actor, battle: true, fresh }) +
+  el("ptable").innerHTML = tableSvg(game, kyoku, st, 0, { open, hideOwn: true, actor, fresh, wall: roomy() }) +
     (phase === "kyokuEnd" ? resultPanel() : "");
   el("ptable").parentElement.classList.toggle("tense", phase === "play" && st.riichi.some(Boolean));
   el("pstatus").textContent = `${roundName(kyoku.round)} ${kyoku.honba}本場　残り${st.wall}枚　あなた ${st.scores[0].toLocaleString("ja-JP")}点`;
@@ -151,7 +153,7 @@ function drawHand() {
   const drawn = st.draw !== null && hand.includes(st.draw) ? st.draw : null;
   const ids = [...hand.filter((id) => id !== drawn), ...(drawn !== null ? [drawn] : [])];
   const usable = myTurn() ? new Set(playing.riichi ? y.riichiTiles : y.discardable) : null;
-  el("phand").innerHTML = ids.map((id) => `<button class="ptile${id === drawn ? " drawn" : ""}${playing.selected === id ? " sel" : ""}${usable && !usable.has(id) ? " off" : ""}" data-tile="${id}" ${usable?.has(id) ? "" : 'aria-disabled="true"'}>${playHooks.idHtml(id, playing.game)}</button>`).join("");
+  el("phand").innerHTML = ids.map((id) => `<button class="ptile${id === drawn ? " drawn" : ""}${playing.selected === id ? " sel" : ""}${usable && !usable.has(id) ? " off" : ""}${isDoraId(id, st, playing.game) ? " dora" : ""}" data-tile="${id}" ${usable?.has(id) ? "" : 'aria-disabled="true"'}>${playHooks.idHtml(id, playing.game)}</button>`).join("");
 }
 
 // ---------- 進行 ----------
